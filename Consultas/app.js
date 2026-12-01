@@ -1,0 +1,96 @@
+const DELEGATES = [
+  {id:"TOSCANO",name:"Toscano",photo:"assets/toscano.png"},
+  {id:"RUMY",name:"Rumy",photo:"assets/rumy.png"},
+  {id:"NENO",name:"Neno",photo:"assets/neno.png"},
+  {id:"JOSE",name:"Jose",photo:"assets/jose.png"},
+  {id:"BINETA",name:"Bineta",photo:"assets/bineta.png"},
+  {id:"MARCELO",name:"Marcelo",photo:"assets/marcelo.png"},
+  {id:"JUANMA",name:"Juanma",photo:"assets/juanma.png"},
+  {id:"RAFA",name:"Rafa",photo:"assets/rafa.png"}
+];
+const $ = s => document.querySelector(s);
+const people = $("#people");
+const reveal = id => $("#"+id).classList.remove("step-hidden");
+const conceal = id => $("#"+id).classList.add("step-hidden");
+
+DELEGATES.forEach(d => {
+  const label=document.createElement("label");
+  label.className="person";
+  label.dataset.delegate=d.id;
+  label.innerHTML=`<input type="radio" name="recipient" value="${d.id}" required><span class="person-card"><img src="${d.photo}" alt=""><span><b>${d.name}</b><small>Delegado UGT</small></span></span>`;
+  label.querySelector("input").addEventListener("change",()=>selectDelegate(d));
+  people.appendChild(label);
+});
+
+let animationLock=false;
+function selectDelegate(delegate){
+  if(animationLock) return;
+  animationLock=true;
+  const cards=[...people.querySelectorAll(".person")];
+  cards.forEach(card=>{
+    if(card.dataset.delegate===delegate.id) card.classList.add("chosen-card");
+    else {
+      const index=cards.indexOf(card);
+      card.classList.add("fly-away",`fly-${index%8}`);
+    }
+  });
+  window.setTimeout(()=>{
+    people.classList.add("people-dismissed");
+    $("#chosenPhoto").src=delegate.photo;
+    $("#chosenPhoto").alt=delegate.name;
+    $("#chosenName").textContent=delegate.name;
+    $("#chosenDelegate").classList.remove("hidden");
+    reveal("categoryStep");
+    $("#categoryStep").scrollIntoView({behavior:"smooth",block:"center"});
+    animationLock=false;
+  },1650);
+}
+
+$("#changeDelegate").addEventListener("click",()=>{
+  people.classList.remove("people-dismissed");
+  people.querySelectorAll(".person").forEach(card=>card.classList.remove("chosen-card","fly-away",...Array.from({length:8},(_,i)=>`fly-${i}`)));
+  $("#chosenDelegate").classList.add("hidden");
+  conceal("categoryStep"); conceal("questionStep"); conceal("privacyStep"); conceal("trapStep"); conceal("sendButton"); conceal("formNote");
+  document.querySelectorAll('input[name="recipient"]').forEach(r=>r.checked=false);
+  document.querySelectorAll('input[name="category"]').forEach(r=>r.checked=false);
+  $("#question").value=""; $("#counter").textContent="0";
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+
+document.querySelectorAll('input[name="category"]').forEach(r=>r.addEventListener("change",()=>{
+  reveal("questionStep"); reveal("privacyStep"); reveal("trapStep"); reveal("sendButton"); reveal("formNote");
+  $("#questionStep").scrollIntoView({behavior:"smooth",block:"center"});
+}));
+$("#question").addEventListener("input",e=>$("#counter").textContent=e.target.value.length);
+$("#newQuestion").addEventListener("click",()=>{
+  $("#success").classList.add("hidden"); $("#consultForm").classList.remove("hidden");
+  $("#consultForm").reset(); $("#counter").textContent="0";
+  people.classList.remove("people-dismissed");
+  people.querySelectorAll(".person").forEach(card=>card.classList.remove("chosen-card","fly-away",...Array.from({length:8},(_,i)=>`fly-${i}`)));
+  $("#chosenDelegate").classList.add("hidden");
+  ["categoryStep","questionStep","privacyStep","trapStep","sendButton","formNote"].forEach(conceal);
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+$("#consultForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const recipient=document.querySelector('input[name="recipient"]:checked')?.value;
+  const question=$("#question").value.trim();
+  const category=document.querySelector('input[name="category"]:checked')?.value;
+  if(!recipient||!category||!question||!$("#privacy").checked) return;
+  if($("#website").value) return;
+  if(!window.UGT_CONFIG || window.UGT_CONFIG.workerUrl.includes("REEMPLAZAR")) {
+    alert("El formulario está preparado, pero todavía falta configurar el servicio seguro de notificaciones.");
+    return;
+  }
+  const btn=$("#sendButton"); btn.disabled=true; btn.textContent="Enviando…";
+  try{
+    const response=await fetch(window.UGT_CONFIG.workerUrl+"/send",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({recipient,category,question,website:""})
+    });
+    const data=await response.json();
+    if(!response.ok) throw new Error(data.error||"No se pudo enviar la consulta.");
+    $("#consultForm").classList.add("hidden"); $("#success").classList.remove("hidden"); window.scrollTo({top:0,behavior:"smooth"});
+  }catch(err){alert(err.message||"No se ha podido enviar. Inténtalo de nuevo.");}
+  finally{btn.disabled=false;btn.innerHTML='Enviar consulta <span>→</span>';}
+});
