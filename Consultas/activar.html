@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#c90018">
+  <title>Activar notificaciones · UGT FeSMC Sevilla</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script src="config.js"></script>
+  <script src="activar.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="brand">
+      <div class="brand-mark">UGT</div>
+      <div class="brand-copy"><strong>FeSMC Sevilla</strong><span>Carreteras, Urbanos y Logística</span></div>
+    </header>
+    <section class="intro">
+      <p class="eyebrow">ÁREA DE DELEGADOS</p>
+      <h1>Activar notificaciones</h1>
+      <p>Registra este dispositivo para recibir los avisos de consultas que correspondan a tu función.</p>
+    </section>
+    <section class="panel">
+      <label for="delegate">Selecciona tu nombre</label>
+      <select id="delegate" required>
+        <option value="">Seleccionar delegado…</option>
+        <option value="TOSCANO">Toscano</option>
+        <option value="RUMY">Rumy</option>
+        <option value="NENO">Neno</option>
+        <option value="JOSE">Jose</option>
+        <option value="BINETA">Bineta</option>
+        <option value="MARCELO">Marcelo</option>
+        <option value="JUANMA">Juanma</option>
+        <option value="RAFA">Rafa</option>
+      </select>
+      <label for="code">Código privado de activación</label>
+      <input id="code" type="password" autocomplete="one-time-code" required>
+      <button class="send" id="activate" type="button">Activar este dispositivo</button>
+      <p id="status" role="status" aria-live="polite"></p>
+      <p class="smallprint">No compartas tu código privado. Cada dispositivo debe activarse individualmente.</p>
+    </section>
+    <footer>UGT · FeSMC Sevilla <span>Activación de avisos</span></footer>
+  </main>
+</body>
+</html>
