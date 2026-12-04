@@ -11,7 +11,7 @@ let activationComplete = false;
 function describeOneSignalError(error) {
   const name = error && error.name ? error.name : "Error";
   const message = error && error.message ? error.message : String(error || "Sin detalle");
-  return `${name}: ${message.replace(/\\s+/g, " ").slice(0, 240)}`;
+  return `${name}: ${message.slice(0, 240)}`;
 }
 
 // OneSignal se inicializa al abrir la página, antes del toque que solicitará permiso.
