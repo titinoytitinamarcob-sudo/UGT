@@ -36,7 +36,7 @@
           <button type="button" id="changeDelegate" class="change-delegate">Cambiar</button>
         </div>
       </fieldset>
-      <fieldset>
+      <fieldset id="categoryStep" class="step-hidden">
         <legend><span>2</span> ¿Qué tipo de consulta es?</legend>
         <div class="type-grid">
           <label><input type="radio" name="category" value="Laboral"><span>Laboral</span></label>
@@ -45,7 +45,7 @@
           <label><input type="radio" name="category" value="Otra consulta"><span>Otra consulta</span></label>
         </div>
       </fieldset>
-      <fieldset>
+      <fieldset id="questionStep" class="step-hidden">
         <legend><span>3</span> Escribe tu pregunta</legend>
         <textarea id="question" maxlength="1800" rows="5" placeholder="Cuéntanos brevemente qué necesitas..." required></textarea>
         <div class="counter"><span id="counter">0</span>/1800</div>
