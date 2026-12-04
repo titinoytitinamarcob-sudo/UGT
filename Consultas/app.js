@@ -1,12 +1,12 @@
 const DELEGATES = [
-  {id:"TOSCANO",name:"Toscano",photo:"../Delegados/Toscano-611099805.jpg"},
-  {id:"RUMY",name:"Rumy",photo:"../Delegados/Rumy-674956345.jpg"},
-  {id:"NENO",name:"Neno",photo:"../Delegados/Neno-%20605482267.png"},
-  {id:"JOSE",name:"Jose",photo:"../Delegados/jose-658081286.jpg"},
-  {id:"BINETA",name:"Bineta",photo:"../Delegados/Bineta-652660116.jpg"},
-  {id:"MARCELO",name:"Marcelo",photo:"../Delegados/Marcelo-635609039%20%20.jpg"},
-  {id:"JUANMA",name:"Juanma",photo:"../Delegados/Juanma-600284711.png"},
-  {id:"RAFA",name:"Rafa",photo:"../Delegados/Rafa-666015778.jpg"}
+  {id:"TOSCANO",name:"Toscano",photo:"https://titinoytitinamarcob-sudo.github.io/UGT/Delegados/Toscano-611099805.jpg"},
+  {id:"RUMY",name:"Rumy",photo:"https://titinoytitinamarcob-sudo.github.io/UGT/Delegados/Rumy-674956345.jpg"},
+  {id:"NENO",name:"Neno",photo:"https://titinoytitinamarcob-sudo.github.io/UGT/Delegados/Neno-%20605482267.png"},
+  {id:"JOSE",name:"Jose",photo:"https://titinoytitinamarcob-sudo.github.io/UGT/Delegados/jose-658081286.jpg"},
+  {id:"BINETA",name:"Bineta",photo:"https://titinoytitinamarcob-sudo.github.io/UGT/Delegados/Bineta-652660116.jpg"},
+  {id:"MARCELO",name:"Marcelo",photo:"https://titinoytitinamarcob-sudo.github.io/UGT/Delegados/Marcelo-635609039%20%20.jpg"},
+  {id:"JUANMA",name:"Juanma",photo:"https://titinoytitinamarcob-sudo.github.io/UGT/Delegados/Juanma-600284711.png"},
+  {id:"RAFA",name:"Rafa",photo:"https://titinoytitinamarcob-sudo.github.io/UGT/Delegados/Rafa-666015778.jpg"}
 ];
 const avatarFallback = name => {
   const initials = name.split(/\\s+/).map(part => part[0]).join("").toUpperCase();
