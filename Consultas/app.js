@@ -22,7 +22,7 @@ DELEGATES.forEach(d => {
   const label=document.createElement("label");
   label.className="person";
   label.dataset.delegate=d.id;
-  label.innerHTML=`<input type="radio" name="recipient" value="${d.id}" required><span class="person-card"><img src="${d.photo}" alt=""><span><b>${d.name}</b><small>Delegado UGT</small></span></span>`;
+  label.innerHTML=`<input type="radio" name="recipient" value="${d.id}" required><span class="person-card"><span class="person-avatar"><img src="${d.photo}" alt=""></span><span><b>${d.name}</b><small>Delegado UGT</small></span></span>`;
   const portrait = label.querySelector("img");
   portrait.addEventListener("error", () => { portrait.src = avatarFallback(d.name); }, { once: true });
   label.querySelector("input").addEventListener("change",()=>selectDelegate(d));
