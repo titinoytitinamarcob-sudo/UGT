@@ -8,6 +8,11 @@ const DELEGATES = [
   {id:"JUANMA",name:"Juanma",photo:"assets/juanma.png"},
   {id:"RAFA",name:"Rafa",photo:"assets/rafa.png"}
 ];
+const avatarFallback = name => {
+  const initials = name.split(/\\s+/).map(part => part[0]).join("").toUpperCase();
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160"><rect width="160" height="160" rx="80" fill="#c90018"/><text x="80" y="99" text-anchor="middle" font-family="Arial,sans-serif" font-size="54" font-weight="700" fill="#fff">${initials}</text></svg>`;
+  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+};
 const $ = s => document.querySelector(s);
 const people = $("#people");
 const reveal = id => $("#"+id).classList.remove("step-hidden");
@@ -18,6 +23,8 @@ DELEGATES.forEach(d => {
   label.className="person";
   label.dataset.delegate=d.id;
   label.innerHTML=`<input type="radio" name="recipient" value="${d.id}" required><span class="person-card"><img src="${d.photo}" alt=""><span><b>${d.name}</b><small>Delegado UGT</small></span></span>`;
+  const portrait = label.querySelector("img");
+  portrait.addEventListener("error", () => { portrait.src = avatarFallback(d.name); }, { once: true });
   label.querySelector("input").addEventListener("change",()=>selectDelegate(d));
   people.appendChild(label);
 });
@@ -37,6 +44,7 @@ function selectDelegate(delegate){
   window.setTimeout(()=>{
     people.classList.add("people-dismissed");
     $("#chosenPhoto").src=delegate.photo;
+    $("#chosenPhoto").onerror=()=>{ $("#chosenPhoto").src=avatarFallback(delegate.name); };
     $("#chosenPhoto").alt=delegate.name;
     $("#chosenName").textContent=delegate.name;
     $("#chosenDelegate").classList.remove("hidden");
