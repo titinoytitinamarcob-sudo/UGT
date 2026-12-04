@@ -48,3 +48,49 @@ textarea{width:100%;margin-top:13px;padding:14px;border:1px solid #ddd;border-ra
 
 /* El estado oculto debe prevalecer sobre el display:flex de la tarjeta seleccionada */
 .chosen-delegate.hidden{display:none!important}
+
+
+/* Retratos de delegados: círculos grandes con aro rojo brillante */
+.person-card .person-avatar{
+  width:86px!important;
+  height:86px!important;
+  min-width:86px!important;
+  flex:0 0 86px!important;
+  aspect-ratio:1/1!important;
+  border:4px solid #ff001e!important;
+  border-radius:50%!important;
+  overflow:hidden!important;
+  clip-path:circle(50%)!important;
+  background:#fff!important;
+  box-shadow:0 0 0 2px #b90018,0 0 10px 3px rgba(255,0,30,.42)!important;
+  margin:0 auto 9px!important;
+}
+.person-card .person-avatar img{
+  position:absolute!important;
+  inset:-1px!important;
+  width:calc(100% + 2px)!important;
+  height:calc(100% + 2px)!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  transform:scale(1.18)!important;
+  transform-origin:center!important;
+  border:0!important;
+  border-radius:50%!important;
+}
+@media(max-width:520px){
+  .person-card .person-avatar{
+    width:64px!important;
+    height:64px!important;
+    min-width:64px!important;
+    flex:0 0 64px!important;
+    margin:0!important;
+  }
+  .person-card .person-avatar img{
+    width:calc(100% + 2px)!important;
+    height:calc(100% + 2px)!important;
+  }
+}
