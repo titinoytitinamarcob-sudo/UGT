@@ -38,11 +38,23 @@ Cambia `workerUrl` por la URL `https://...workers.dev` de tu Worker y `oneSignal
 Cada delegado abre `activar.html` desde su móvil, selecciona su nombre, introduce su código privado y permite las notificaciones.
 En iPhone, debe añadir primero la web a la pantalla de inicio y abrirla desde ese icono antes de solicitar Push. Usa HTTPS. El SDK está configurado para la ruta de proyecto `/UGT/Consultas/` de GitHub Pages.
 
-### 6. Pruebas obligatorias
-- Activar primero Neno y un delegado de prueba.
-- Enviar una consulta al delegado de prueba: deben llegar dos Push (delegado y Neno).
-- Enviar una consulta a Neno: debe llegar solo una Push.
-- Comprobar que ningún otro delegado recibe el aviso.
+### 6. Pruebas obligatorias de distribución
+La distribución configurada en `cloudflare-worker.js` debe respetar exactamente esta tabla:
+
+| Destinatario elegido | Deben recibir Push |
+|---|---|
+| TOSCANO | Toscano y Neno |
+| RUMY | Rumy y Neno |
+| NENO | Solo Neno |
+| JOSE, BINETA, MARCELO, JUANMA o RAFA | Toscano, Rumy y Neno |
+
+Comprobaciones:
+- En una consulta dirigida a Toscano, Neno recibe su copia y Rumy no recibe nada.
+- En una consulta dirigida a Rumy, Neno recibe su copia y Toscano no recibe nada.
+- En una consulta dirigida a Neno, solo Neno recibe la notificación.
+- Para cualquiera de los otros cinco delegados, reciben notificación Toscano, Rumy y Neno; el delegado elegido no recibe una notificación directa.
+- El texto de cada Push debe indicar el destinatario original elegido en el formulario.
+- Comprobar cada caso con dispositivos/suscripciones de prueba antes de abrir el formulario al público.
 - No anunciar el formulario hasta superar todas las pruebas.
 
 ## Privacidad y límites
@@ -57,4 +69,6 @@ En iPhone, debe añadir primero la web a la pantalla de inicio y abrirla desde e
 
 ## Nota sobre el flujo de activación
 La página de activación devuelve un ID externo después de validar un código privado en el Worker. OneSignal gestiona los dispositivos/suscripciones; no se guarda una base de datos propia de consultas.
-\n## Interacción visual añadida\nAl elegir delegado, las otras tarjetas hacen tres giros y salen en distintas direcciones; el delegado elegido queda destacado en una tarjeta grande. Después se habilita el tipo de consulta y, al elegirlo, aparece el campo para redactar la pregunta.\n
+
+## Interacción visual añadida
+Al elegir delegado, las otras tarjetas hacen tres giros y salen en distintas direcciones; el delegado elegido queda destacado en una tarjeta grande. Después se habilita el tipo de consulta y, al elegirlo, aparece el campo para redactar la pregunta.
