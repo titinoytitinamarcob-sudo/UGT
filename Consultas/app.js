@@ -1,12 +1,12 @@
 const DELEGATES = [
-  {id:"TOSCANO",name:"Toscano",photo:"assets/toscano.png"},
-  {id:"RUMY",name:"Rumy",photo:"assets/rumy.png"},
-  {id:"NENO",name:"Neno",photo:"assets/neno.png"},
-  {id:"JOSE",name:"Jose",photo:"assets/jose.png"},
-  {id:"BINETA",name:"Bineta",photo:"assets/bineta.png"},
-  {id:"MARCELO",name:"Marcelo",photo:"assets/marcelo.png"},
-  {id:"JUANMA",name:"Juanma",photo:"assets/juanma.png"},
-  {id:"RAFA",name:"Rafa",photo:"assets/rafa.png"}
+  {id:"TOSCANO",name:"Toscano",photo:"../Delegados/Toscano-611099805.jpg"},
+  {id:"RUMY",name:"Rumy",photo:"../Delegados/Rumy-674956345.jpg"},
+  {id:"NENO",name:"Neno",photo:"../Delegados/Neno-%20605482267.png"},
+  {id:"JOSE",name:"Jose",photo:"../Delegados/jose-658081286.jpg"},
+  {id:"BINETA",name:"Bineta",photo:"../Delegados/Bineta-652660116.jpg"},
+  {id:"MARCELO",name:"Marcelo",photo:"../Delegados/Marcelo-635609039%20%20.jpg"},
+  {id:"JUANMA",name:"Juanma",photo:"../Delegados/Juanma-600284711.png"},
+  {id:"RAFA",name:"Rafa",photo:"../Delegados/Rafa-666015778.jpg"}
 ];
 const avatarFallback = name => {
   const initials = name.split(/\\s+/).map(part => part[0]).join("").toUpperCase();
