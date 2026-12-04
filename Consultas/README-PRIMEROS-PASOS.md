@@ -35,7 +35,7 @@ Añade como secretos:
 Cambia `workerUrl` por la URL `https://...workers.dev` de tu Worker y `oneSignalAppId` por el App ID.
 
 ### 5. Activación individual
-Cada delegado abre `activar.html` desde su móvil, selecciona su nombre, introduce su código privado y permite las notificaciones.
+Cada delegado abre `activar.html` desde su móvil, selecciona su nombre e introduce su código privado. Primero pulsa «Comprobar código»; cuando sea validado, pulsa «Permitir notificaciones» para que el navegador solicite el permiso y OneSignal registre el dispositivo. Si el navegador ya tiene bloqueados los avisos, deberá permitirlos desde los ajustes del sitio y volver a intentarlo.
 En iPhone, debe añadir primero la web a la pantalla de inicio y abrirla desde ese icono antes de solicitar Push. Usa HTTPS. El SDK está configurado para la ruta de proyecto `/UGT/Consultas/` de GitHub Pages.
 
 ### 6. Pruebas obligatorias de distribución
