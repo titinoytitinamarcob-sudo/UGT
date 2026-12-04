@@ -55,12 +55,16 @@ function selectDelegate(delegate){
 }
 
 $("#changeDelegate").addEventListener("click",()=>{
+  animationLock=false;
   people.classList.remove("people-dismissed");
-  people.querySelectorAll(".person").forEach(card=>card.classList.remove("chosen-card","fly-away",...Array.from({length:8},(_,i)=>`fly-${i}`)));
+  people.querySelectorAll(".person").forEach(card=>{
+    card.classList.remove("chosen-card","fly-away",...Array.from({length:8},(_,i)=>`fly-${i}`));
+  });
   $("#chosenDelegate").classList.add("hidden");
   conceal("categoryStep"); conceal("questionStep"); conceal("privacyStep"); conceal("trapStep"); conceal("sendButton"); conceal("formNote");
-  document.querySelectorAll('input[name="recipient"]').forEach(r=>r.checked=false);
-  document.querySelectorAll('input[name="category"]').forEach(r=>r.checked=false);
+  document.querySelectorAll('input[name="recipient"]').forEach(r=>{r.checked=false;});
+  document.querySelectorAll('input[name="category"]').forEach(r=>{r.checked=false;});
+  $("#privacy").checked=false;
   $("#question").value=""; $("#counter").textContent="0";
   window.scrollTo({top:0,behavior:"smooth"});
 });
