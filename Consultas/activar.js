@@ -8,25 +8,47 @@ let oneSignalError = null;
 let verifiedExternalId = null;
 let activationComplete = false;
 
+function describeOneSignalError(error) {
+  const name = error && error.name ? error.name : "Error";
+  const message = error && error.message ? error.message : String(error || "Sin detalle");
+  return `${name}: ${message.replace(/\\s+/g, " ").slice(0, 240)}`;
+}
+
 // OneSignal se inicializa al abrir la página, antes del toque que solicitará permiso.
 window.OneSignalDeferred = window.OneSignalDeferred || [];
 window.OneSignalDeferred.push(async OneSignalSDK => {
   try {
+    if (!window.UGT_CONFIG || !window.UGT_CONFIG.oneSignalAppId) {
+      throw new Error("No se ha encontrado el App ID de OneSignal en config.js.");
+    }
+
     await OneSignalSDK.init({
       appId: window.UGT_CONFIG.oneSignalAppId,
       serviceWorkerPath: "/UGT/Consultas/OneSignalSDKWorker.js",
       serviceWorkerParam: { scope: "/UGT/Consultas/" },
       notifyButton: { enable: false }
     });
+
     oneSignal = OneSignalSDK;
     if (!verifiedExternalId) {
       status.textContent = "Servicio preparado. Selecciona tu nombre e introduce tu código.";
     }
   } catch (error) {
     oneSignalError = error;
-    status.textContent = "No se ha podido iniciar OneSignal. Comprueba la configuración y vuelve a cargar la página.";
+    console.error("[UGT Consultas] Error al iniciar OneSignal:", error);
+    status.textContent = `No se ha podido iniciar OneSignal. Diagnóstico: ${describeOneSignalError(error)}`;
   }
 });
+
+// Si el SDK externo no llega a ejecutar la cola, informamos de ello en vez de dejar
+// la activación bloqueada indefinidamente con el mensaje «Preparando el servicio».
+window.setTimeout(() => {
+  if (!oneSignal && !oneSignalError) {
+    oneSignalError = new Error("El SDK de OneSignal no respondió. Comprueba la conexión y que cdn.onesignal.com no esté bloqueado.");
+    console.error("[UGT Consultas] El SDK de OneSignal no respondió.");
+    status.textContent = `No se ha podido cargar OneSignal. Diagnóstico: ${describeOneSignalError(oneSignalError)}`;
+  }
+}, 15000);
 
 button.addEventListener("click", async () => {
   if (activationComplete) return;
@@ -80,7 +102,7 @@ button.addEventListener("click", async () => {
 
   // Paso 2: optIn se invoca directamente desde este segundo toque del usuario.
   if (oneSignalError) {
-    status.textContent = "OneSignal no ha podido iniciarse. Recarga la página y vuelve a intentarlo.";
+    status.textContent = `OneSignal no está disponible. Diagnóstico: ${describeOneSignalError(oneSignalError)}`;
     return;
   }
   if (!oneSignal) {
@@ -109,6 +131,7 @@ button.addEventListener("click", async () => {
     button.textContent = "Dispositivo activado";
     status.textContent = "Dispositivo activado correctamente. Ya puede recibir los avisos que correspondan a tu función.";
   } catch (error) {
+    console.error("[UGT Consultas] Error al activar el dispositivo:", error);
     status.textContent = error.message || "No se pudo activar este dispositivo. Comprueba los permisos y vuelve a intentarlo.";
     button.textContent = "Reintentar permiso";
     button.disabled = false;
