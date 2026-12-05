@@ -63,20 +63,6 @@ export default {
         return json({ error: "Consulta no válida" }, 400, origin);
       }
 
-      // Distribución privada:
-      // - Toscano recibe sus consultas y Neno recibe una copia.
-      // - Rumy recibe sus consultas y Neno recibe una copia.
-      // - Neno recibe en exclusiva las consultas dirigidas a él.
-      // - Los demás delegados: coordinación (Toscano, Rumy y Neno).
-      // El destinatario original no recibe información sobre las copias privadas.
-      const ids = recipient === "TOSCANO"
-        ? ["ugt-toscano", "ugt-neno"]
-        : recipient === "RUMY"
-        ? ["ugt-rumy", "ugt-neno"]
-        : recipient === "NENO"
-        ? ["ugt-neno"]
-        : ["ugt-toscano", "ugt-rumy", "ugt-neno"];
-
       const delegateNames = {
         TOSCANO: "Toscano",
         RUMY: "Rumy",
@@ -88,39 +74,70 @@ export default {
         RAFA: "Rafa"
       };
 
-      const title = "UGT · Nueva consulta";
-      const primaryLine = `Destinatario original: ${delegateNames[recipient]}`;
-      const content = `${primaryLine}\n${category}: ${question}`.slice(0, 1900);
+      // El destinatario recibe su aviso normal.
+      // Coordinación recibe un segundo aviso privado que identifica al destinatario
+      // original. El aviso dirigido al delegado no revela que existe esa copia.
+      const primaryIds = ["ugt-" + recipient.toLowerCase()];
+      let coordinationIds = [];
 
-      const payload = {
+      if (recipient === "TOSCANO" || recipient === "RUMY") {
+        // Se conserva la copia privada actual de Neno para Toscano y Rumy.
+        coordinationIds = ["ugt-neno"];
+      } else if (recipient !== "NENO") {
+        // Para el resto, la copia privada llega al grupo de coordinación.
+        coordinationIds = ["ugt-toscano", "ugt-rumy", "ugt-neno"];
+      }
+
+      const title = "UGT · Nueva consulta";
+      const primaryContent = `${category}: ${question}`.slice(0, 1900);
+      const coordinationContent =
+        `Destinatario original: ${delegateNames[recipient]}\n${category}: ${question}`.slice(0, 1900);
+
+      const makePayload = (ids, content) => ({
         app_id: env.ONESIGNAL_APP_ID,
         include_aliases: { external_id: ids },
         target_channel: "push",
         headings: { es: title, en: title },
         contents: { es: content, en: content },
         url: env.PUBLIC_SITE_URL
-      };
-
-      const result = await fetch("https://api.onesignal.com/notifications", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Key ${env.ONESIGNAL_REST_API_KEY}`
-        },
-        body: JSON.stringify(payload)
       });
 
-      const response = await result.json().catch(() => ({}));
+      const notifications = [
+        makePayload(primaryIds, primaryContent)
+      ];
 
-      if (!result.ok) {
+      if (coordinationIds.length) {
+        notifications.push(makePayload(coordinationIds, coordinationContent));
+      }
+
+      const results = await Promise.all(notifications.map(payload =>
+        fetch("https://api.onesignal.com/notifications", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Key ${env.ONESIGNAL_REST_API_KEY}`
+          },
+          body: JSON.stringify(payload)
+        })
+      ));
+
+      const responses = await Promise.all(results.map(result =>
+        result.json().catch(() => ({}))
+      ));
+
+      if (results.some(result => !result.ok)) {
         return json(
-          { error: "El servicio de notificaciones no ha aceptado el envío." },
+          { error: "El servicio de notificaciones no ha aceptado todos los envíos." },
           502,
           origin
         );
       }
 
-      return json({ ok: true, id: response.id || null }, 200, origin);
+      return json({
+        ok: true,
+        id: responses[0].id || null,
+        coordinationCopySent: coordinationIds.length > 0
+      }, 200, origin);
     }
 
     return json({ error: "Not found" }, 404, origin);
