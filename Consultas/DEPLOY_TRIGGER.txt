@@ -1,0 +1,1 @@
+Archivo inocuo para provocar una nueva compilación de Cloudflare Workers desde la rama main.
