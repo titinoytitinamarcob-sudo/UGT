@@ -36,7 +36,7 @@ function selectDelegate(delegate){
   document.body.classList.remove("delegate-screen-flash");
   void document.body.offsetWidth;
   document.body.classList.add("delegate-screen-flash");
-  window.setTimeout(()=>document.body.classList.remove("delegate-screen-flash"),2350);
+  window.setTimeout(()=>document.body.classList.remove("delegate-screen-flash"),2850);
   const cards=[...people.querySelectorAll(".person")];
   cards.forEach(card=>{
     if(card.dataset.delegate===delegate.id) {
@@ -60,7 +60,7 @@ function selectDelegate(delegate){
     reveal("categoryStep");
     $("#categoryStep").scrollIntoView({behavior:"smooth",block:"center"});
     animationLock=false;
-  },2350);
+  },2850);
 }
 
 $("#changeDelegate").addEventListener("click",()=>{
