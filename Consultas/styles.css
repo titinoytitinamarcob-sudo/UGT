@@ -299,3 +299,26 @@ textarea{width:100%;margin-top:13px;padding:14px;border:1px solid #ddd;border-ra
     flex-basis:28% !important;
   }
 }
+
+
+/* Afinar proporciones: logos más contenidos, manteniendo UGT más visible */
+.brand .official-logo{
+  width:52% !important;
+  flex-basis:52% !important;
+}
+.brand .moove-logo{
+  width:19% !important;
+  max-width:19% !important;
+  flex-basis:19% !important;
+}
+@media(max-width:520px){
+  .brand .official-logo{
+    width:48% !important;
+    flex-basis:48% !important;
+  }
+  .brand .moove-logo{
+    width:23% !important;
+    max-width:23% !important;
+    flex-basis:23% !important;
+  }
+}
