@@ -253,3 +253,49 @@ textarea{width:100%;margin-top:13px;padding:14px;border:1px solid #ddd;border-ra
     flex-basis:32%;
   }
 }
+
+
+/* Corrección definitiva: el tamaño del logo UGT lo determina el ancho,
+   sin limitar su altura; se reserva espacio propio para Moove Cars. */
+.brand{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:10px;
+}
+.brand .official-logo{
+  display:block;
+  width:76% !important;
+  max-width:none !important;
+  height:auto !important;
+  max-height:none !important;
+  flex:0 1 76% !important;
+  min-width:0;
+  object-fit:contain;
+  object-position:left bottom;
+  margin:0;
+}
+.brand .moove-logo{
+  display:block;
+  width:22% !important;
+  max-width:22% !important;
+  height:auto !important;
+  max-height:none !important;
+  flex:0 1 22% !important;
+  object-fit:contain;
+  object-position:right bottom;
+  align-self:flex-end;
+  margin:0 0 0 auto;
+}
+@media(max-width:520px){
+  .brand{gap:6px}
+  .brand .official-logo{
+    width:68% !important;
+    flex-basis:68% !important;
+  }
+  .brand .moove-logo{
+    width:28% !important;
+    max-width:28% !important;
+    flex-basis:28% !important;
+  }
+}
