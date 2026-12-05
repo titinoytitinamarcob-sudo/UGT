@@ -162,3 +162,19 @@ textarea{width:100%;margin-top:13px;padding:14px;border:1px solid #ddd;border-ra
     flex-basis:25%;
   }
 }
+
+
+/* Ajuste exclusivo de Moove Cars: ligeramente mayor y pegado a la línea roja */
+.brand .moove-logo{
+  width:25%;
+  flex-basis:25%;
+  margin-bottom:-17px;
+  align-self:flex-end;
+}
+@media(max-width:520px){
+  .brand .moove-logo{
+    width:28%;
+    flex-basis:28%;
+    margin-bottom:-17px;
+  }
+}
