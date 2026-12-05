@@ -173,29 +173,24 @@ textarea{width:100%;margin-top:13px;padding:14px;border:1px solid #ddd;border-ra
 }
 
 
-/* Fogonazo rojo visible alrededor de toda la tarjeta al acabar el giro */
-.person.chosen-card .person-card{position:relative;isolation:isolate}
-.person.chosen-card .person-card::after{
+/* Fogonazo a pantalla completa: destello rojo tras el giro y antes de mostrar al delegado */
+body.delegate-screen-flash::after{
   content:"";
-  position:absolute;
-  z-index:5;
+  position:fixed;
+  inset:0;
+  z-index:2000;
   pointer-events:none;
-  inset:-42px;
-  border-radius:50%;
   opacity:0;
-  background:radial-gradient(ellipse at center,
-    rgba(255,255,255,.98) 0%,
-    rgba(255,35,55,.98) 13%,
-    rgba(255,0,30,.88) 29%,
-    rgba(255,0,30,.42) 48%,
-    rgba(255,0,30,0) 72%);
-  filter:blur(8px);
-  mix-blend-mode:screen;
-  animation:redDelegateBurst .62s cubic-bezier(.12,.72,.22,1) 1.48s both;
+  background:
+    radial-gradient(ellipse at center,rgba(255,255,255,.98) 0%,rgba(255,45,65,.98) 22%,rgba(255,0,30,.96) 58%,rgba(180,0,22,.92) 100%);
+  animation:fullScreenRedFlash .72s cubic-bezier(.12,.72,.22,1) 1.52s both;
 }
-@keyframes redDelegateBurst{
-  0%{opacity:0;transform:scale(.22)}
-  18%{opacity:1;transform:scale(1.05)}
-  38%{opacity:1;transform:scale(1.32)}
-  100%{opacity:0;transform:scale(1.8)}
+@keyframes fullScreenRedFlash{
+  0%{opacity:0;filter:blur(18px)}
+  14%{opacity:1;filter:blur(0)}
+  32%{opacity:.94;filter:blur(1px)}
+  100%{opacity:0;filter:blur(22px)}
+}
+@media(prefers-reduced-motion:reduce){
+  body.delegate-screen-flash::after{animation:none!important;display:none!important}
 }
