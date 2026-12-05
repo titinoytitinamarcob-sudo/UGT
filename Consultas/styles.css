@@ -41,11 +41,8 @@ textarea{width:100%;margin-top:13px;padding:14px;border:1px solid #ddd;border-ra
 }
 @keyframes selectedMoveCenter{
   0%{transform:translate3d(0,0,0) scale(1)}
-  75%{transform:translate3d(var(--center-x),var(--center-y),0) scale(1.08)}
+  68%{transform:translate3d(var(--center-x),var(--center-y),0) scale(1.08)}
   100%{transform:translate3d(var(--center-x),var(--center-y),0) scale(1.08)}
-}
-.person.chosen-card .person-avatar{
-  animation:selectedAvatarSpin 1.55s cubic-bezier(.35,.05,.2,1) forwards;
 }
 @keyframes selectedAvatarSpin{
   0%{transform:rotate(0deg)}
@@ -56,9 +53,9 @@ textarea{width:100%;margin-top:13px;padding:14px;border:1px solid #ddd;border-ra
   animation:selectedAvatarSpin 1.55s cubic-bezier(.35,.05,.2,1) forwards,selectedRedFlash 1.55s ease-in-out forwards;
 }
 @keyframes selectedRedFlash{
-  0%,68%,100%{filter:drop-shadow(0 0 0 rgba(255,0,30,0))}
-  78%{filter:drop-shadow(0 0 17px rgba(255,0,30,1)) drop-shadow(0 0 30px rgba(255,0,30,.85))}
-  88%{filter:drop-shadow(0 0 8px rgba(255,0,30,.9))}
+  0%,72%,100%{filter:drop-shadow(0 0 0 rgba(255,0,30,0))}
+  80%{filter:drop-shadow(0 0 17px rgba(255,0,30,1)) drop-shadow(0 0 30px rgba(255,0,30,.85))}
+  90%{filter:drop-shadow(0 0 8px rgba(255,0,30,.9))}
 }
 .people.people-dismissed{display:none}
 .chosen-delegate{display:flex;align-items:center;gap:16px;margin:17px 0 24px;padding:17px;border:2px solid var(--red);border-radius:16px;background:linear-gradient(115deg,#fff 20%,#fff3f4 100%);box-shadow:0 12px 30px #c9001818;animation:chosenAppear .55s ease both}
