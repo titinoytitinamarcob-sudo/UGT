@@ -165,7 +165,7 @@ textarea{width:100%;margin-top:13px;padding:14px;border:1px solid #ddd;border-ra
   object-fit:contain;
   object-position:right bottom;
   margin:0;
-  transform:translateY(calc(28% - 12mm)) scale(1);
+  transform:translateY(calc(28% + 6mm)) scale(1);
   transform-origin:top right;
 }
 @media(max-width:520px){
@@ -179,7 +179,7 @@ textarea{width:100%;margin-top:13px;padding:14px;border:1px solid #ddd;border-ra
     right:0;
     bottom:-4px;
     width:34%;
-    transform:translateY(calc(28% - 12mm)) scale(1);
+    transform:translateY(calc(28% + 6mm)) scale(1);
     transform-origin:top right;
   }
 }
