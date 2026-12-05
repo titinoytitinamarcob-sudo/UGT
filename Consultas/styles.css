@@ -47,29 +47,26 @@ textarea{width:100%;margin-top:13px;padding:14px;border:1px solid #ddd;border-ra
 .person.chosen-card .person-card > span:not(.person-avatar){
   display:none!important;
 }
-.person.chosen-card .person-avatar{
+.selected-avatar-flight{
   position:fixed!important;
   left:50%!important;
   top:50%!important;
   z-index:1001!important;
   margin:0!important;
-  transform-origin:center center;
-  animation:selectedMoveCenter 1.55s cubic-bezier(.2,.7,.25,1) forwards,selectedAvatarSpin 1.55s cubic-bezier(.35,.05,.2,1) forwards,selectedAvatarAdvance .26s cubic-bezier(.08,.9,.18,1) 1.55s forwards,selectedRedFlash 1.95s ease-out forwards;
+  transform-origin:center center!important;
+  animation:selectedJourney 1.81s cubic-bezier(.2,.7,.25,1) forwards,selectedAvatarSpin 1.81s cubic-bezier(.35,.05,.2,1) forwards,selectedRedFlash 1.95s ease-out forwards;
+  pointer-events:none!important;
 }
-@keyframes selectedMoveCenter{
+@keyframes selectedJourney{
   0%{transform:translate3d(calc(-50% + var(--start-x)),calc(-50% + var(--start-y)),0) scale(1)}
+  68%{transform:translate3d(-50%,-50%,0) scale(1.32)}
   78%{transform:translate3d(-50%,-50%,0) scale(1.32)}
-  100%{transform:translate3d(-50%,-50%,0) scale(1.32)}
+  100%{transform:translate3d(-50%,-50%,0) scale(30)}
 }
 @keyframes selectedAvatarSpin{
   0%{rotate:0deg}
   100%{rotate:1260deg}
 }
-@keyframes selectedAvatarAdvance{
-  0%{scale:1}
-  100%{scale:24}
-}
-
 @keyframes selectedRedFlash{
   0%,78%{filter:drop-shadow(0 0 0 rgba(255,0,30,0))}
   86%{filter:drop-shadow(0 0 22px rgba(255,0,30,1)) drop-shadow(0 0 42px rgba(255,0,30,1)) drop-shadow(0 0 64px rgba(255,0,30,.8))}
@@ -87,7 +84,7 @@ textarea{width:100%;margin-top:13px;padding:14px;border:1px solid #ddd;border-ra
 .change-delegate{margin-left:auto;border:1px solid #e6b5bb;background:white;color:var(--red);border-radius:9px;padding:9px 11px;font-weight:700;cursor:pointer}
 #categoryStep{animation:chosenAppear .5s ease both}
 @media(max-width:520px){.chosen-delegate{gap:12px;padding:13px}.chosen-delegate img{width:90px;height:90px;flex-basis:90px}.chosen-delegate strong{font-size:21px}.change-delegate{padding:8px;font-size:11px}}
-@media(prefers-reduced-motion:reduce){.person.fly-away,.person.chosen-card,.person.chosen-card .person-avatar,.chosen-delegate,#categoryStep{animation:none!important}.person.chosen-card .person-avatar{animation:none!important;position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%) scale(1.32)!important}.person.fly-away{opacity:0}.person.chosen-card{transform:translate3d(0,0,0) scale(1.32)}}
+@media(prefers-reduced-motion:reduce){.person.fly-away,.person.chosen-card,.selected-avatar-flight,.chosen-delegate,#categoryStep{animation:none!important}.selected-avatar-flight{animation:none!important;position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%) scale(1.32)!important}.person.fly-away{opacity:0}.person.chosen-card{transform:translate3d(0,0,0) scale(1.32)}}
 
 /* El estado oculto debe prevalecer sobre el display:flex de la tarjeta seleccionada */
 .chosen-delegate.hidden{display:none!important}
