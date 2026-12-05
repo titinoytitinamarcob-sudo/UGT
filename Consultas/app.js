@@ -40,8 +40,8 @@ function selectDelegate(delegate){
   const cards=[...people.querySelectorAll(".person")];
   cards.forEach(card=>{
     if(card.dataset.delegate===delegate.id) {
-      const rect=card.getBoundingClientRect();
-      card.style.setProperty("--chosen-width",`${rect.width}px`);
+      const avatar=card.querySelector(".person-avatar");
+      const rect=avatar.getBoundingClientRect();
       card.style.setProperty("--start-x",`${rect.left+rect.width/2-window.innerWidth/2}px`);
       card.style.setProperty("--start-y",`${rect.top+rect.height/2-window.innerHeight/2}px`);
       card.classList.add("chosen-card");
