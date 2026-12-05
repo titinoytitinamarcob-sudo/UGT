@@ -59,8 +59,8 @@ textarea{width:100%;margin-top:13px;padding:14px;border:1px solid #ddd;border-ra
 }
 @keyframes selectedJourney{
   0%{transform:translate3d(calc(-50% + var(--start-x)),calc(-50% + var(--start-y)),0) scale(1)}
-  68%{transform:translate3d(-50%,-50%,0) scale(2)}
-  78%{transform:translate3d(-50%,-50%,0) scale(2)}
+  55%{transform:translate3d(-50%,-50%,0) scale(2)}
+  72%{transform:translate3d(-50%,-50%,0) scale(2)}
   100%{transform:translate3d(-50%,-50%,0) scale(30)}
 }
 @keyframes selectedAvatarSpin{
@@ -245,47 +245,32 @@ body.delegate-screen-flash::after{
   .selected-avatar-flight{width:64px!important;height:64px!important;min-width:64px!important;flex:0 0 64px!important}
 }
 
-/* Confirmación bajo la fotografía, centrada y en verde fluorescente */
-.chosen-delegate{
-  position:relative;
-  flex-direction:column;
-  justify-content:center;
-  align-items:center;
-  gap:10px;
+
+
+/* Mensaje temporal bajo la foto durante la pausa en el centro */
+.selection-flight-caption{
+  position:fixed;
+  z-index:1002;
+  left:50%;
+  top:calc(50% + 102px);
+  transform:translateX(-50%);
+  width:max-content;
+  max-width:90vw;
+  color:#ff001e;
+  font-size:clamp(17px,4vw,23px);
+  line-height:1.25;
+  font-weight:900;
   text-align:center;
+  text-shadow:0 0 4px rgba(255,0,30,.4),0 0 12px rgba(255,0,30,.25);
+  pointer-events:none;
+  opacity:0;
+  animation:selectionCaptionReveal .62s ease 1s both;
 }
-.chosen-delegate img{margin:0 auto}
-.chosen-delegate > div{width:100%;text-align:center}
-.chosen-kicker{
-  display:inline;
-  color:#39ff14!important;
-  font-size:clamp(17px,4vw,23px)!important;
-  font-weight:900!important;
-  letter-spacing:.2px!important;
-  line-height:1.35;
-  text-shadow:0 0 3px #39ff14,0 0 9px rgba(57,255,20,.72);
-  margin:0 5px 0 0!important;
-}
-.chosen-delegate strong{
-  display:inline!important;
-  color:#39ff14!important;
-  font-size:clamp(19px,4.5vw,25px)!important;
-  font-weight:900!important;
-  text-shadow:0 0 3px #39ff14,0 0 9px rgba(57,255,20,.72);
-}
-.chosen-delegate small{display:none!important}
-.change-delegate{
-  position:absolute;
-  top:12px;
-  right:12px;
-  margin:0;
+@keyframes selectionCaptionReveal{
+  0%{opacity:0;transform:translate(-50%,8px)}
+  18%,65%{opacity:1;transform:translate(-50%,0)}
+  100%{opacity:0;transform:translate(-50%,-5px)}
 }
 @media(max-width:520px){
-  .chosen-delegate{gap:10px;padding:18px 12px}
-  .chosen-delegate img{width:90px;height:90px;flex-basis:90px}
-  .chosen-delegate strong{font-size:19px!important}
-  .change-delegate{top:8px;right:8px}
-}
-@media(prefers-reduced-motion:reduce){
-  .selected-avatar-flight{width:86px!important;height:86px!important;transform:translate(-50%,-50%) scale(2)!important}
+  .selection-flight-caption{top:calc(50% + 78px);font-size:17px}
 }
