@@ -16,7 +16,7 @@ textarea{width:100%;margin-top:13px;padding:14px;border:1px solid #ddd;border-ra
 /* Flujo por pasos y animación de selección */
 .step-hidden{display:none!important}
 .people{transition:opacity .25s ease}
-.person{transform-origin:center;will-change:transform,opacity}
+.person{transform-origin:center}
 .person.fly-away{pointer-events:none;animation:delegateDeparture 1.55s cubic-bezier(.45,0,.8,.2) forwards}
 .person.fly-0{--dx:-120vw;--dy:-90vh}
 .person.fly-1{--dx:0vw;--dy:-120vh}
@@ -35,6 +35,8 @@ textarea{width:100%;margin-top:13px;padding:14px;border:1px solid #ddd;border-ra
   position:relative;
   z-index:1000;
   pointer-events:none;
+  transform:none!important;
+  will-change:auto!important;
 }
 .person.chosen-card .person-card{
   border-color:transparent!important;
@@ -52,7 +54,7 @@ textarea{width:100%;margin-top:13px;padding:14px;border:1px solid #ddd;border-ra
   z-index:1001!important;
   margin:0!important;
   transform-origin:center center;
-  animation:selectedMoveCenter 1.55s cubic-bezier(.2,.7,.25,1) forwards,selectedAvatarSpin 1.55s cubic-bezier(.35,.05,.2,1) forwards,selectedAvatarAdvance .55s cubic-bezier(.15,.75,.25,1) 1.55s forwards,selectedRedFlash 1.95s ease-out forwards;
+  animation:selectedMoveCenter 1.55s cubic-bezier(.2,.7,.25,1) forwards,selectedAvatarSpin 1.55s cubic-bezier(.35,.05,.2,1) forwards,selectedAvatarAdvance .26s cubic-bezier(.08,.9,.18,1) 1.55s forwards,selectedRedFlash 1.95s ease-out forwards;
 }
 @keyframes selectedMoveCenter{
   0%{transform:translate3d(calc(-50% + var(--start-x)),calc(-50% + var(--start-y)),0) scale(1)}
@@ -198,7 +200,7 @@ body.delegate-screen-flash::after{
   opacity:0;
   background:
     radial-gradient(ellipse at center,rgba(255,255,255,.98) 0%,rgba(255,45,65,.98) 22%,rgba(255,0,30,.96) 58%,rgba(180,0,22,.92) 100%);
-  animation:fullScreenRedFlash .72s cubic-bezier(.12,.72,.22,1) 2.05s both;
+  animation:fullScreenRedFlash .72s cubic-bezier(.12,.72,.22,1) 1.82s both;
 }
 @keyframes fullScreenRedFlash{
   0%{opacity:0;filter:blur(18px)}
