@@ -120,205 +120,45 @@ textarea{width:100%;margin-top:13px;padding:14px;border:1px solid #ddd;border-ra
 }
 
 
-/* Cabecera con logotipos equilibrados y alineados sobre la línea roja */
-.brand{
-  justify-content:space-between;
-  align-items:center;
-  gap:14px;
-}
-.brand .official-logo{
-  width:56%;
-  max-width:420px;
-  height:62px;
-  max-height:62px;
-  flex:0 1 56%;
-  object-fit:contain;
-  object-position:left center;
-  margin:0;
-}
-.brand .moove-logo{
-  display:block;
-  width:30%;
-  max-width:220px;
-  height:48px;
-  flex:0 1 30%;
-  object-fit:cover;
-  object-position:center 50%;
-  mix-blend-mode:multiply;
-  margin:0 0 0 auto;
-}
-@media(max-width:520px){
-  .brand{gap:9px}
-  .brand .official-logo{
-    width:56%;
-    height:43px;
-    max-height:43px;
-    flex-basis:56%;
-  }
-  .brand .moove-logo{
-    width:36%;
-    max-width:145px;
-    height:32px;
-    flex-basis:36%;
-  }
-}
-
-
-/* Ajuste fino solicitado: UGT más grande y Moove Cars junto a la línea roja */
-.brand{
-  padding-bottom:5px;
-  align-items:center;
-}
-.brand .official-logo{
-  width:62%;
-  max-width:460px;
-  height:78px;
-  max-height:78px;
-  flex-basis:62%;
-}
-.brand .moove-logo{
-  object-fit:contain;
-  height:48px;
-  max-height:48px;
-  align-self:flex-end;
-  margin-bottom:0;
-}
-@media(max-width:520px){
-  .brand{padding-bottom:5px}
-  .brand .official-logo{
-    width:60%;
-    height:52px;
-    max-height:52px;
-    flex-basis:60%;
-  }
-  .brand .moove-logo{
-    height:32px;
-    max-height:32px;
-    align-self:flex-end;
-  }
-}
-
-
-/* Aumentar un poco más el logotipo UGT de la izquierda */
-.brand .official-logo{
-  width:70%;
-  max-width:500px;
-  height:92px;
-  max-height:92px;
-  flex-basis:70%;
-}
-@media(max-width:520px){
-  .brand .official-logo{
-    width:66%;
-    height:62px;
-    max-height:62px;
-    flex-basis:66%;
-  }
-}
-
-
-/* Tamaño claramente mayor para el logotipo UGT de la izquierda */
-.brand{
-  gap:8px;
-}
-.brand .official-logo{
-  display:block;
-  width:73%;
-  max-width:560px;
-  height:126px;
-  max-height:126px;
-  flex:0 1 73%;
-  object-fit:contain;
-  object-position:left center;
-  margin:0;
-}
-.brand .moove-logo{
-  width:24%;
-  max-width:180px;
-  height:48px;
-  flex:0 1 24%;
-}
-@media(max-width:520px){
-  .brand{gap:6px}
-  .brand .official-logo{
-    width:65%;
-    height:76px;
-    max-height:76px;
-    flex-basis:65%;
-  }
-  .brand .moove-logo{
-    width:32%;
-    max-width:130px;
-    height:30px;
-    flex-basis:32%;
-  }
-}
-
-
-/* Corrección definitiva: el tamaño del logo UGT lo determina el ancho,
-   sin limitar su altura; se reserva espacio propio para Moove Cars. */
+/* Cabecera: tamaños sencillos y proporcionales, sin topes de altura */
 .brand{
   display:flex;
   align-items:flex-end;
   justify-content:space-between;
-  gap:10px;
+  gap:14px;
+  padding:10px 4px 17px;
 }
 .brand .official-logo{
   display:block;
-  width:76% !important;
-  max-width:none !important;
-  height:auto !important;
-  max-height:none !important;
-  flex:0 1 76% !important;
-  min-width:0;
+  width:42%;
+  height:auto;
+  max-width:none;
+  max-height:none;
+  flex:0 1 42%;
   object-fit:contain;
   object-position:left bottom;
   margin:0;
 }
 .brand .moove-logo{
   display:block;
-  width:22% !important;
-  max-width:22% !important;
-  height:auto !important;
-  max-height:none !important;
-  flex:0 1 22% !important;
+  width:22%;
+  height:auto;
+  max-width:none;
+  max-height:none;
+  flex:0 1 22%;
   object-fit:contain;
   object-position:right bottom;
   align-self:flex-end;
   margin:0 0 0 auto;
 }
 @media(max-width:520px){
-  .brand{gap:6px}
+  .brand{gap:8px}
   .brand .official-logo{
-    width:68% !important;
-    flex-basis:68% !important;
+    width:42%;
+    flex-basis:42%;
   }
   .brand .moove-logo{
-    width:28% !important;
-    max-width:28% !important;
-    flex-basis:28% !important;
-  }
-}
-
-
-/* Afinar proporciones: logos más contenidos, manteniendo UGT más visible */
-.brand .official-logo{
-  width:52% !important;
-  flex-basis:52% !important;
-}
-.brand .moove-logo{
-  width:19% !important;
-  max-width:19% !important;
-  flex-basis:19% !important;
-}
-@media(max-width:520px){
-  .brand .official-logo{
-    width:48% !important;
-    flex-basis:48% !important;
-  }
-  .brand .moove-logo{
-    width:23% !important;
-    max-width:23% !important;
-    flex-basis:23% !important;
+    width:25%;
+    flex-basis:25%;
   }
 }
