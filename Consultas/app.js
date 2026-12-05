@@ -1,3 +1,44 @@
+/* Reproducción del vídeo de bienvenida al entrar en Consultas */
+(()=>{
+  const screen=document.getElementById("introVideoScreen");
+  const video=document.getElementById("introVideo");
+  const soundButton=document.getElementById("introSound");
+  if(!screen||!video) return;
+  document.body.classList.add("intro-video-running");
+  if(soundButton) soundButton.hidden=true;
+  let finished=false;
+  const revealPage=()=>{
+    if(finished) return;
+    finished=true;
+    screen.classList.add("is-ending");
+    window.setTimeout(()=>{
+      document.body.classList.remove("intro-video-running");
+      document.body.classList.add("intro-video-revealed");
+      screen.classList.add("is-hidden");
+      window.setTimeout(()=>screen.remove(),1000);
+    },850);
+  };
+  video.addEventListener("ended",revealPage,{once:true});
+  video.addEventListener("error",revealPage,{once:true});
+  if(soundButton){
+    soundButton.addEventListener("click",()=>{
+      video.muted=false;
+      video.volume=1;
+      soundButton.hidden=true;
+      video.play().catch(()=>{});
+    });
+  }
+  video.muted=false;
+  const playback=video.play();
+  if(playback&&typeof playback.catch==="function"){
+    playback.catch(()=>{
+      video.muted=true;
+      if(soundButton) soundButton.hidden=false;
+      video.play().catch(revealPage);
+    });
+  }
+})();
+
 const DELEGATES = [
   {id:"TOSCANO",name:"Toscano",photo:"https://titinoytitinamarcob-sudo.github.io/UGT/Delegados/Toscano-611099805.jpg"},
   {id:"RUMY",name:"Rumy",photo:"https://titinoytitinamarcob-sudo.github.io/UGT/Delegados/Rumy-674956345.jpg"},
