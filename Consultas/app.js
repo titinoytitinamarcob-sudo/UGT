@@ -35,8 +35,15 @@ function selectDelegate(delegate){
   animationLock=true;
   const cards=[...people.querySelectorAll(".person")];
   cards.forEach(card=>{
-    if(card.dataset.delegate===delegate.id) card.classList.add("chosen-card");
-    else {
+    if(card.dataset.delegate===delegate.id) {
+      const rect=card.getBoundingClientRect();
+      card.style.setProperty("--chosen-left",`${rect.left}px`);
+      card.style.setProperty("--chosen-top",`${rect.top}px`);
+      card.style.setProperty("--chosen-width",`${rect.width}px`);
+      card.style.setProperty("--center-x",`${window.innerWidth/2-rect.left-rect.width/2}px`);
+      card.style.setProperty("--center-y",`${window.innerHeight/2-rect.top-rect.height/2}px`);
+      card.classList.add("chosen-card");
+    } else {
       const index=cards.indexOf(card);
       card.classList.add("fly-away",`fly-${index%8}`);
     }
@@ -59,6 +66,7 @@ $("#changeDelegate").addEventListener("click",()=>{
   people.classList.remove("people-dismissed");
   people.querySelectorAll(".person").forEach(card=>{
     card.classList.remove("chosen-card","fly-away",...Array.from({length:8},(_,i)=>`fly-${i}`));
+    card.removeAttribute("style");
   });
   $("#chosenDelegate").classList.add("hidden");
   conceal("categoryStep"); conceal("questionStep"); conceal("privacyStep"); conceal("trapStep"); conceal("sendButton"); conceal("formNote");
@@ -78,7 +86,7 @@ $("#newQuestion").addEventListener("click",()=>{
   $("#success").classList.add("hidden"); $("#consultForm").classList.remove("hidden");
   $("#consultForm").reset(); $("#counter").textContent="0";
   people.classList.remove("people-dismissed");
-  people.querySelectorAll(".person").forEach(card=>card.classList.remove("chosen-card","fly-away",...Array.from({length:8},(_,i)=>`fly-${i}`)));
+  people.querySelectorAll(".person").forEach(card=>{card.classList.remove("chosen-card","fly-away",...Array.from({length:8},(_,i)=>`fly-${i}`));card.removeAttribute("style");});
   $("#chosenDelegate").classList.add("hidden");
   ["categoryStep","questionStep","privacyStep","trapStep","sendButton","formNote"].forEach(conceal);
   window.scrollTo({top:0,behavior:"smooth"});
