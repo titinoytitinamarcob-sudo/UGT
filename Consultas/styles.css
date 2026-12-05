@@ -59,8 +59,8 @@ textarea{width:100%;margin-top:13px;padding:14px;border:1px solid #ddd;border-ra
 }
 @keyframes selectedJourney{
   0%{transform:translate3d(calc(-50% + var(--start-x)),calc(-50% + var(--start-y)),0) scale(1)}
-  68%{transform:translate3d(-50%,-50%,0) scale(1.32)}
-  78%{transform:translate3d(-50%,-50%,0) scale(1.32)}
+  68%{transform:translate3d(-50%,-50%,0) scale(2)}
+  78%{transform:translate3d(-50%,-50%,0) scale(2)}
   100%{transform:translate3d(-50%,-50%,0) scale(30)}
 }
 @keyframes selectedAvatarSpin{
@@ -207,4 +207,85 @@ body.delegate-screen-flash::after{
 }
 @media(prefers-reduced-motion:reduce){
   body.delegate-screen-flash::after{animation:none!important;display:none!important}
+}
+
+
+/* La foto mantiene su tamaño al salir de la tarjeta y quedar centrada en el viewport */
+.selected-avatar-flight{
+  width:86px!important;
+  height:86px!important;
+  min-width:86px!important;
+  flex:0 0 86px!important;
+  aspect-ratio:1/1!important;
+  border:4px solid #ff001e!important;
+  border-radius:50%!important;
+  overflow:hidden!important;
+  clip-path:circle(50%)!important;
+  background:#fff!important;
+  box-shadow:0 0 0 2px #b90018,0 0 10px 3px rgba(255,0,30,.42)!important;
+  isolation:isolate!important;
+}
+.selected-avatar-flight img{
+  position:absolute!important;
+  inset:-1px!important;
+  width:calc(100% + 2px)!important;
+  height:calc(100% + 2px)!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  transform:scale(1.18)!important;
+  transform-origin:center!important;
+  border:0!important;
+  border-radius:50%!important;
+}
+@media(max-width:520px){
+  .selected-avatar-flight{width:64px!important;height:64px!important;min-width:64px!important;flex:0 0 64px!important}
+}
+
+/* Confirmación bajo la fotografía, centrada y en verde fluorescente */
+.chosen-delegate{
+  position:relative;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:10px;
+  text-align:center;
+}
+.chosen-delegate img{margin:0 auto}
+.chosen-delegate > div{width:100%;text-align:center}
+.chosen-kicker{
+  display:inline;
+  color:#39ff14!important;
+  font-size:clamp(17px,4vw,23px)!important;
+  font-weight:900!important;
+  letter-spacing:.2px!important;
+  line-height:1.35;
+  text-shadow:0 0 3px #39ff14,0 0 9px rgba(57,255,20,.72);
+  margin:0 5px 0 0!important;
+}
+.chosen-delegate strong{
+  display:inline!important;
+  color:#39ff14!important;
+  font-size:clamp(19px,4.5vw,25px)!important;
+  font-weight:900!important;
+  text-shadow:0 0 3px #39ff14,0 0 9px rgba(57,255,20,.72);
+}
+.chosen-delegate small{display:none!important}
+.change-delegate{
+  position:absolute;
+  top:12px;
+  right:12px;
+  margin:0;
+}
+@media(max-width:520px){
+  .chosen-delegate{gap:10px;padding:18px 12px}
+  .chosen-delegate img{width:90px;height:90px;flex-basis:90px}
+  .chosen-delegate strong{font-size:19px!important}
+  .change-delegate{top:8px;right:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .selected-avatar-flight{width:86px!important;height:86px!important;transform:translate(-50%,-50%) scale(2)!important}
 }
