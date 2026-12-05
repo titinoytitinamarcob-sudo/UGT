@@ -215,3 +215,41 @@ textarea{width:100%;margin-top:13px;padding:14px;border:1px solid #ddd;border-ra
     flex-basis:66%;
   }
 }
+
+
+/* Tamaño claramente mayor para el logotipo UGT de la izquierda */
+.brand{
+  gap:8px;
+}
+.brand .official-logo{
+  display:block;
+  width:73%;
+  max-width:560px;
+  height:126px;
+  max-height:126px;
+  flex:0 1 73%;
+  object-fit:contain;
+  object-position:left center;
+  margin:0;
+}
+.brand .moove-logo{
+  width:24%;
+  max-width:180px;
+  height:48px;
+  flex:0 1 24%;
+}
+@media(max-width:520px){
+  .brand{gap:6px}
+  .brand .official-logo{
+    width:65%;
+    height:76px;
+    max-height:76px;
+    flex-basis:65%;
+  }
+  .brand .moove-logo{
+    width:32%;
+    max-width:130px;
+    height:30px;
+    flex-basis:32%;
+  }
+}
