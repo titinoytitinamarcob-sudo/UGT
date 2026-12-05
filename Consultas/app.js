@@ -37,11 +37,9 @@ function selectDelegate(delegate){
   cards.forEach(card=>{
     if(card.dataset.delegate===delegate.id) {
       const rect=card.getBoundingClientRect();
-      card.style.setProperty("--chosen-left",`${rect.left}px`);
-      card.style.setProperty("--chosen-top",`${rect.top}px`);
       card.style.setProperty("--chosen-width",`${rect.width}px`);
-      card.style.setProperty("--center-x",`${window.innerWidth/2-rect.left-rect.width/2}px`);
-      card.style.setProperty("--center-y",`${window.innerHeight/2-rect.top-rect.height/2}px`);
+      card.style.setProperty("--start-x",`${rect.left+rect.width/2-window.innerWidth/2}px`);
+      card.style.setProperty("--start-y",`${rect.top+rect.height/2-window.innerHeight/2}px`);
       card.classList.add("chosen-card");
     } else {
       const index=cards.indexOf(card);
@@ -58,7 +56,7 @@ function selectDelegate(delegate){
     reveal("categoryStep");
     $("#categoryStep").scrollIntoView({behavior:"smooth",block:"center"});
     animationLock=false;
-  },1650);
+  },2050);
 }
 
 $("#changeDelegate").addEventListener("click",()=>{
