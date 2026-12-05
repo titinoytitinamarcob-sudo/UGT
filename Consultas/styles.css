@@ -128,3 +128,49 @@ textarea{width:100%;margin-top:13px;padding:14px;border:1px solid #ddd;border-ra
   .official-logo{width:56%;height:65px;flex-basis:56%}
   .moove-logo{width:36%;height:19px;flex-basis:36%}
 }
+
+
+/* Corrección de proporciones de la cabecera: ambos logos contenidos en una sola fila */
+.brand{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-width:0;
+}
+.brand .official-logo{
+  display:block;
+  width:56%;
+  max-width:420px;
+  height:86px;
+  max-height:86px;
+  flex:0 1 56%;
+  object-fit:contain;
+  object-position:left center;
+  margin:0;
+}
+.brand .moove-logo{
+  display:block;
+  width:clamp(125px, 28%, 190px);
+  height:22px;
+  max-width:28%;
+  flex:0 0 auto;
+  object-fit:cover;
+  object-position:center;
+  margin:0 0 0 auto;
+  align-self:center;
+}
+@media(max-width:520px){
+  .brand{gap:8px;padding:8px 4px 12px}
+  .brand .official-logo{
+    width:56%;
+    height:60px;
+    max-height:60px;
+    flex-basis:56%;
+  }
+  .brand .moove-logo{
+    width:clamp(112px, 35%, 132px);
+    max-width:38%;
+    height:15px;
+  }
+}
