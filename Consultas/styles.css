@@ -120,13 +120,15 @@ textarea{width:100%;margin-top:13px;padding:14px;border:1px solid #ddd;border-ra
   right:0;
   bottom:-4px;
   display:block;
-  width:34%;
+  width:38%;
   height:auto;
   max-width:none;
   max-height:none;
   object-fit:contain;
   object-position:right bottom;
   margin:0;
+  transform:translateY(145px) scale(1.12);
+  transform-origin:top right;
 }
 @media(max-width:520px){
   .brand{min-height:82px;padding-bottom:10px}
@@ -138,6 +140,8 @@ textarea{width:100%;margin-top:13px;padding:14px;border:1px solid #ddd;border-ra
   .brand .moove-logo{
     right:0;
     bottom:-4px;
-    width:34%;
+    width:38%;
+    transform:translateY(105px) scale(1.10);
+    transform-origin:top right;
   }
 }
