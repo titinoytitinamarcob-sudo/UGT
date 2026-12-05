@@ -1,9 +1,9 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 :root{--red:#c90018;--red2:#a90015;--ink:#252525;--muted:#707070;--line:#e9e9e9;--bg:#f6f6f7}
 *{box-sizing:border-box}body{margin:0;background:
-radial-gradient(ellipse 82% 58% at 100% 0%,rgba(201,0,24,.27) 0%,rgba(201,0,24,.17) 27%,rgba(201,0,24,.055) 55%,rgba(201,0,24,0) 82%),
-linear-gradient(153deg,rgba(201,0,24,.16) 0%,rgba(201,0,24,.085) 21%,rgba(201,0,24,.025) 39%,rgba(201,0,24,0) 53%),
-radial-gradient(ellipse at 4% 72%,rgba(201,0,24,.055) 0%,rgba(201,0,24,0) 38%),
+radial-gradient(ellipse 82% 58% at 100% 0%,rgba(201,0,24,.34) 0%,rgba(201,0,24,.22) 27%,rgba(201,0,24,.075) 55%,rgba(201,0,24,0) 82%),
+linear-gradient(153deg,rgba(201,0,24,.22) 0%,rgba(201,0,24,.12) 21%,rgba(201,0,24,.035) 39%,rgba(201,0,24,0) 53%),
+radial-gradient(ellipse at 4% 72%,rgba(201,0,24,.075) 0%,rgba(201,0,24,0) 38%),
 linear-gradient(150deg,#fff 0%,#f6f6f7 65%,#f2e8e9 100%);
 color:var(--ink);font-family:Inter,system-ui,sans-serif}
 .shell{max-width:760px;margin:auto;padding:20px 16px 30px}.brand{display:flex;align-items:center;gap:13px;border-bottom:4px solid var(--red);padding:10px 4px 17px}
