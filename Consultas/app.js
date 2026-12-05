@@ -30,6 +30,15 @@ DELEGATES.forEach(d => {
 });
 
 let animationLock=false;
+let selectedAvatarHome=null;
+function restoreSelectedAvatar(){
+  if(!selectedAvatarHome) return;
+  const {avatar,placeholder}=selectedAvatarHome;
+  if(placeholder.parentNode) placeholder.parentNode.insertBefore(avatar,placeholder);
+  placeholder.remove();
+  avatar.classList.remove("selected-avatar-flight");
+  selectedAvatarHome=null;
+}
 function selectDelegate(delegate){
   if(animationLock) return;
   animationLock=true;
@@ -50,6 +59,9 @@ function selectDelegate(delegate){
       card.style.setProperty("--start-x",`${rect.left+rect.width/2-window.innerWidth/2}px`);
       card.style.setProperty("--start-y",`${rect.top+rect.height/2-window.innerHeight/2}px`);
       card.classList.add("chosen-card");
+      const placeholder=document.createComment("selected-avatar-home");
+      avatar.parentNode.insertBefore(placeholder,avatar);
+      selectedAvatarHome={avatar,placeholder};
       avatar.classList.add("selected-avatar-flight");
       document.body.appendChild(avatar);
     } else {
@@ -58,7 +70,7 @@ function selectDelegate(delegate){
     }
   });
   window.setTimeout(()=>{
-    document.querySelectorAll(".selected-avatar-flight").forEach(el=>el.remove());
+    restoreSelectedAvatar();
     people.classList.add("people-dismissed");
     $("#chosenPhoto").src=delegate.photo;
     $("#chosenPhoto").onerror=()=>{ $("#chosenPhoto").src=avatarFallback(delegate.name); };
@@ -73,7 +85,7 @@ function selectDelegate(delegate){
 
 $("#changeDelegate").addEventListener("click",()=>{
   animationLock=false;
-  document.querySelectorAll(".selected-avatar-flight").forEach(el=>el.remove());
+  restoreSelectedAvatar();
   people.classList.remove("people-dismissed");
   people.querySelectorAll(".person").forEach(card=>{
     card.classList.remove("chosen-card","fly-away",...Array.from({length:8},(_,i)=>`fly-${i}`));
@@ -94,6 +106,7 @@ document.querySelectorAll('input[name="category"]').forEach(r=>r.addEventListene
 }));
 $("#question").addEventListener("input",e=>$("#counter").textContent=e.target.value.length);
 $("#newQuestion").addEventListener("click",()=>{
+  restoreSelectedAvatar();
   $("#success").classList.add("hidden"); $("#consultForm").classList.remove("hidden");
   $("#consultForm").reset(); $("#counter").textContent="0";
   people.classList.remove("people-dismissed");
