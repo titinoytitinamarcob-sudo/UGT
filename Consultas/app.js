@@ -37,11 +37,6 @@ function selectDelegate(delegate){
   void document.body.offsetWidth;
   document.body.classList.add("delegate-screen-flash");
   window.setTimeout(()=>document.body.classList.remove("delegate-screen-flash"),2600);
-  const caption=document.createElement("div");
-  caption.className="selection-flight-caption";
-  caption.textContent="Has seleccionado a "+delegate.name;
-  document.body.appendChild(caption);
-  window.setTimeout(()=>caption.remove(),1900);
   const cards=[...people.querySelectorAll(".person")];
   cards.forEach(card=>{
     if(card.dataset.delegate===delegate.id) {
