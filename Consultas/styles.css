@@ -70,7 +70,7 @@ textarea{width:100%;margin-top:13px;padding:14px;border:1px solid #ddd;border-ra
 .change-delegate{margin-left:auto;border:1px solid #e6b5bb;background:white;color:var(--red);border-radius:9px;padding:9px 11px;font-weight:700;cursor:pointer}
 #categoryStep{animation:chosenAppear .5s ease both}
 @media(max-width:520px){.chosen-delegate{gap:12px;padding:13px}.chosen-delegate img{width:90px;height:90px;flex-basis:90px}.chosen-delegate strong{font-size:21px}.change-delegate{padding:8px;font-size:11px}}
-@media(prefers-reduced-motion:reduce){.person.fly-away,.person.chosen-card,.person.chosen-card .person-avatar,.chosen-delegate,#categoryStep{animation:none!important}.person.fly-away{opacity:0}.person.chosen-card{transform:translate3d(0,0,0) scale(1.32)}}
+@media(prefers-reduced-motion:reduce){.person.fly-away,.person.chosen-card,.person.chosen-card .person-avatar,.chosen-delegate,#categoryStep{animation:none!important}.person.chosen-card .person-card::after{animation:none!important}.person.fly-away{opacity:0}.person.chosen-card{transform:translate3d(0,0,0) scale(1.32)}}
 
 /* El estado oculto debe prevalecer sobre el display:flex de la tarjeta seleccionada */
 .chosen-delegate.hidden{display:none!important}
@@ -170,4 +170,32 @@ textarea{width:100%;margin-top:13px;padding:14px;border:1px solid #ddd;border-ra
     transform:translateY(calc(28% + 8mm)) scale(1);
     transform-origin:top right;
   }
+}
+
+
+/* Fogonazo rojo visible alrededor de toda la tarjeta al acabar el giro */
+.person.chosen-card .person-card{position:relative;isolation:isolate}
+.person.chosen-card .person-card::after{
+  content:"";
+  position:absolute;
+  z-index:5;
+  pointer-events:none;
+  inset:-42px;
+  border-radius:50%;
+  opacity:0;
+  background:radial-gradient(ellipse at center,
+    rgba(255,255,255,.98) 0%,
+    rgba(255,35,55,.98) 13%,
+    rgba(255,0,30,.88) 29%,
+    rgba(255,0,30,.42) 48%,
+    rgba(255,0,30,0) 72%);
+  filter:blur(8px);
+  mix-blend-mode:screen;
+  animation:redDelegateBurst .62s cubic-bezier(.12,.72,.22,1) 1.48s both;
+}
+@keyframes redDelegateBurst{
+  0%{opacity:0;transform:scale(.22)}
+  18%{opacity:1;transform:scale(1.05)}
+  38%{opacity:1;transform:scale(1.32)}
+  100%{opacity:0;transform:scale(1.8)}
 }
