@@ -197,3 +197,21 @@ textarea{width:100%;margin-top:13px;padding:14px;border:1px solid #ddd;border-ra
     align-self:flex-end;
   }
 }
+
+
+/* Aumentar un poco más el logotipo UGT de la izquierda */
+.brand .official-logo{
+  width:70%;
+  max-width:500px;
+  height:92px;
+  max-height:92px;
+  flex-basis:70%;
+}
+@media(max-width:520px){
+  .brand .official-logo{
+    width:66%;
+    height:62px;
+    max-height:62px;
+    flex-basis:66%;
+  }
+}
