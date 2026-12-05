@@ -49,13 +49,18 @@ function selectDelegate(delegate){
       flightAvatar.style.setProperty("--start-y",`${rect.top+rect.height/2-window.innerHeight/2}px`);
       flightAvatar.classList.add("selected-avatar-flight");
       document.body.appendChild(flightAvatar);
+      const caption=document.createElement("div");
+      caption.className="selection-flight-caption";
+      caption.textContent="Has seleccionado a "+delegate.name;
+      caption.setAttribute("aria-live","polite");
+      document.body.appendChild(caption);
     } else {
       const index=cards.indexOf(card);
       card.classList.add("fly-away",`fly-${index%8}`);
     }
   });
   window.setTimeout(()=>{
-    document.querySelectorAll(".selected-avatar-flight").forEach(el=>el.remove());
+    document.querySelectorAll(".selected-avatar-flight,.selection-flight-caption").forEach(el=>el.remove());
     people.classList.add("people-dismissed");
     $("#chosenPhoto").src=delegate.photo;
     $("#chosenPhoto").onerror=()=>{ $("#chosenPhoto").src=avatarFallback(delegate.name); };
@@ -70,7 +75,7 @@ function selectDelegate(delegate){
 
 $("#changeDelegate").addEventListener("click",()=>{
   animationLock=false;
-  document.querySelectorAll(".selected-avatar-flight").forEach(el=>el.remove());
+  document.querySelectorAll(".selected-avatar-flight,.selection-flight-caption").forEach(el=>el.remove());
   people.classList.remove("people-dismissed");
   people.querySelectorAll(".person").forEach(card=>{
     card.classList.remove("chosen-card","fly-away",...Array.from({length:8},(_,i)=>`fly-${i}`));
