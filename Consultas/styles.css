@@ -31,13 +31,34 @@ textarea{width:100%;margin-top:13px;padding:14px;border:1px solid #ddd;border-ra
   28%{opacity:1;transform:rotate(1080deg) scale(.92)}
   100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(1170deg) scale(.25)}
 }
-.person.chosen-card{z-index:2;animation:selectedLift 1.55s cubic-bezier(.2,.7,.25,1) forwards}
-@keyframes selectedLift{
-  0%{transform:rotate(0deg) scale(1)}
-  30%{transform:rotate(540deg) scale(1.12)}
-  70%{transform:rotate(1080deg) scale(1.18)}
-  88%{transform:rotate(1260deg) scale(1.12)}
-  100%{transform:rotate(1440deg) scale(1.08)}
+.person.chosen-card{
+  position:fixed;
+  left:var(--chosen-left);
+  top:var(--chosen-top);
+  width:var(--chosen-width);
+  z-index:1000;
+  animation:selectedMoveCenter 1.55s cubic-bezier(.2,.7,.25,1) forwards;
+}
+@keyframes selectedMoveCenter{
+  0%{transform:translate3d(0,0,0) scale(1)}
+  75%{transform:translate3d(var(--center-x),var(--center-y),0) scale(1.08)}
+  100%{transform:translate3d(var(--center-x),var(--center-y),0) scale(1.08)}
+}
+.person.chosen-card .person-avatar{
+  animation:selectedAvatarSpin 1.55s cubic-bezier(.35,.05,.2,1) forwards;
+}
+@keyframes selectedAvatarSpin{
+  0%{transform:rotate(0deg)}
+  100%{transform:rotate(1260deg)}
+}
+.person.chosen-card .person-avatar{
+  filter:drop-shadow(0 0 0 rgba(255,0,30,0));
+  animation:selectedAvatarSpin 1.55s cubic-bezier(.35,.05,.2,1) forwards,selectedRedFlash 1.55s ease-in-out forwards;
+}
+@keyframes selectedRedFlash{
+  0%,68%,100%{filter:drop-shadow(0 0 0 rgba(255,0,30,0))}
+  78%{filter:drop-shadow(0 0 17px rgba(255,0,30,1)) drop-shadow(0 0 30px rgba(255,0,30,.85))}
+  88%{filter:drop-shadow(0 0 8px rgba(255,0,30,.9))}
 }
 .people.people-dismissed{display:none}
 .chosen-delegate{display:flex;align-items:center;gap:16px;margin:17px 0 24px;padding:17px;border:2px solid var(--red);border-radius:16px;background:linear-gradient(115deg,#fff 20%,#fff3f4 100%);box-shadow:0 12px 30px #c9001818;animation:chosenAppear .55s ease both}
@@ -50,7 +71,7 @@ textarea{width:100%;margin-top:13px;padding:14px;border:1px solid #ddd;border-ra
 .change-delegate{margin-left:auto;border:1px solid #e6b5bb;background:white;color:var(--red);border-radius:9px;padding:9px 11px;font-weight:700;cursor:pointer}
 #categoryStep{animation:chosenAppear .5s ease both}
 @media(max-width:520px){.chosen-delegate{gap:12px;padding:13px}.chosen-delegate img{width:90px;height:90px;flex-basis:90px}.chosen-delegate strong{font-size:21px}.change-delegate{padding:8px;font-size:11px}}
-@media(prefers-reduced-motion:reduce){.person.fly-away,.person.chosen-card,.chosen-delegate,#categoryStep{animation:none!important}.person.fly-away{opacity:0}.person.chosen-card{transform:scale(1.05)}}
+@media(prefers-reduced-motion:reduce){.person.fly-away,.person.chosen-card,.person.chosen-card .person-avatar,.chosen-delegate,#categoryStep{animation:none!important}.person.fly-away{opacity:0}.person.chosen-card{transform:translate3d(var(--center-x),var(--center-y),0) scale(1.05)}}
 
 /* El estado oculto debe prevalecer sobre el display:flex de la tarjeta seleccionada */
 .chosen-delegate.hidden{display:none!important}
