@@ -42,11 +42,13 @@ function selectDelegate(delegate){
     if(card.dataset.delegate===delegate.id) {
       const avatar=card.querySelector(".person-avatar");
       const rect=avatar.getBoundingClientRect();
-      card.style.setProperty("--start-x",`${rect.left+rect.width/2-window.innerWidth/2}px`);
-      card.style.setProperty("--start-y",`${rect.top+rect.height/2-window.innerHeight/2}px`);
       card.classList.add("chosen-card");
-      avatar.classList.add("selected-avatar-flight");
-      document.body.appendChild(avatar);
+      // Animar una copia independiente: la foto original permanece en su tarjeta.
+      const flightAvatar=avatar.cloneNode(true);
+      flightAvatar.style.setProperty("--start-x",`${rect.left+rect.width/2-window.innerWidth/2}px`);
+      flightAvatar.style.setProperty("--start-y",`${rect.top+rect.height/2-window.innerHeight/2}px`);
+      flightAvatar.classList.add("selected-avatar-flight");
+      document.body.appendChild(flightAvatar);
     } else {
       const index=cards.indexOf(card);
       card.classList.add("fly-away",`fly-${index%8}`);
