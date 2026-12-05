@@ -162,3 +162,38 @@ textarea{width:100%;margin-top:13px;padding:14px;border:1px solid #ddd;border-ra
     flex-basis:36%;
   }
 }
+
+
+/* Ajuste fino solicitado: UGT más grande y Moove Cars junto a la línea roja */
+.brand{
+  padding-bottom:5px;
+  align-items:center;
+}
+.brand .official-logo{
+  width:62%;
+  max-width:460px;
+  height:78px;
+  max-height:78px;
+  flex-basis:62%;
+}
+.brand .moove-logo{
+  object-fit:contain;
+  height:48px;
+  max-height:48px;
+  align-self:flex-end;
+  margin-bottom:0;
+}
+@media(max-width:520px){
+  .brand{padding-bottom:5px}
+  .brand .official-logo{
+    width:60%;
+    height:52px;
+    max-height:52px;
+    flex-basis:60%;
+  }
+  .brand .moove-logo{
+    height:32px;
+    max-height:32px;
+    align-self:flex-end;
+  }
+}
