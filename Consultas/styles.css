@@ -31,8 +31,14 @@ textarea{width:100%;margin-top:13px;padding:14px;border:1px solid #ddd;border-ra
   28%{opacity:1;transform:rotate(1080deg) scale(.92)}
   100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(1170deg) scale(.25)}
 }
-.person.chosen-card{z-index:2;animation:selectedLift .7s ease forwards}
-@keyframes selectedLift{0%{transform:scale(1)}65%{transform:scale(1.18)}100%{transform:scale(1.08)}}
+.person.chosen-card{z-index:2;animation:selectedLift 1.55s cubic-bezier(.2,.7,.25,1) forwards}
+@keyframes selectedLift{
+  0%{transform:rotate(0deg) scale(1)}
+  30%{transform:rotate(540deg) scale(1.12)}
+  70%{transform:rotate(1080deg) scale(1.18)}
+  88%{transform:rotate(1260deg) scale(1.12)}
+  100%{transform:rotate(1440deg) scale(1.08)}
+}
 .people.people-dismissed{display:none}
 .chosen-delegate{display:flex;align-items:center;gap:16px;margin:17px 0 24px;padding:17px;border:2px solid var(--red);border-radius:16px;background:linear-gradient(115deg,#fff 20%,#fff3f4 100%);box-shadow:0 12px 30px #c9001818;animation:chosenAppear .55s ease both}
 @keyframes chosenAppear{from{opacity:0;transform:translateY(15px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
