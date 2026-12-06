@@ -7,6 +7,7 @@
 
   document.body.classList.add("intro-video-running");
   let finished=false;
+  let userStartedVideo=false;
 
   const revealPage=()=>{
     if(finished) return;
@@ -21,11 +22,18 @@
   };
 
   video.autoplay=false;
+  video.removeAttribute("autoplay");
   video.muted=true;
   video.volume=1;
   video.playsInline=true;
   video.pause();
   video.currentTime=0;
+  video.addEventListener("play",()=>{
+    if(!userStartedVideo){
+      video.pause();
+      video.currentTime=0;
+    }
+  });
 
   video.addEventListener("ended",revealPage,{once:true});
   video.addEventListener("error",revealPage,{once:true});
@@ -33,6 +41,7 @@
   if(consultButton){
     consultButton.addEventListener("click",()=>{
       // El vídeo permanece detenido hasta este toque; ahora comienza con audio.
+      userStartedVideo=true;
       video.muted=false;
       video.volume=1;
       consultButton.classList.add("is-activated");
