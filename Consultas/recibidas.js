@@ -1,7 +1,7 @@
 const $ = selector => document.querySelector(selector);
 const worker = window.UGT_CONFIG?.workerUrl || "";
 const params = new URLSearchParams(location.search);
-const requestedId = params.get("id");
+let requestedId = params.get("id");
 
 function escapeText(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
