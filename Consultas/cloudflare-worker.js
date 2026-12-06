@@ -8,7 +8,7 @@ const cors = origin => ({
 });
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const origin = request.headers.get("Origin") || "";
     const allowed = (env.ALLOWED_ORIGIN || "").split(",").map(x => x.trim()).filter(Boolean);
     if (!allowed.includes(origin)) return new Response("Origin not allowed", { status: 403, headers: { "Vary": "Origin" } });
@@ -93,30 +93,26 @@ export default {
       });
       const notifications = [makePayload(primaryIds, primaryContent)];
       if (coordinationIds.length) notifications.push(makePayload(coordinationIds, coordinationContent));
-      // La consulta ya está guardada en D1. Limitar el tiempo de espera de OneSignal
-      // para que un problema de notificaciones no deje el formulario bloqueado.
-      const notificationResults = await Promise.all(notifications.map(async payload => {
-        try {
-          const result = await fetch("https://api.onesignal.com/notifications", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "Authorization": `Key ${env.ONESIGNAL_REST_API_KEY}` },
-            body: JSON.stringify(payload),
-            signal: AbortSignal.timeout(10000)
-          });
-          const responseBody = await result.json().catch(() => ({}));
-          return { ok: result.ok, status: result.status, body: responseBody };
-        } catch (error) {
-          return { ok: false, error: String(error?.message || error) };
-        }
-      }));
-      const notificationsSent = notificationResults.every(result => result.ok);
-      return json({
-        ok: true,
-        id,
-        coordinationCopySent: coordinationIds.length > 0 && notificationsSent,
-        notificationsSent,
-        warning: notificationsSent ? undefined : "La consulta se ha guardado, pero ha fallado alguna notificación."
-      }, 200, origin);
+      // La consulta ya está guardada en D1. Las notificaciones se envían
+      // en segundo plano para que OneSignal nunca bloquee la respuesta al formulario.
+      const sendNotifications = async () => {
+        const results = await Promise.all(notifications.map(async payload => {
+          try {
+            const result = await fetch("https://api.onesignal.com/notifications", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "Authorization": `Key ${env.ONESIGNAL_REST_API_KEY}` },
+              body: JSON.stringify(payload),
+              signal: AbortSignal.timeout(10000)
+            });
+            const responseBody = await result.json().catch(() => ({}));
+            if (!result.ok) console.error("OneSignal rechazó la notificación:", result.status, responseBody);
+          } catch (error) {
+            console.error("Error enviando notificación OneSignal:", error?.message || error);
+          }
+        }));
+      };
+      ctx.waitUntil(sendNotifications());
+      return json({ ok: true, id, notificationsQueued: true }, 200, origin);
 }
 
     return json({ error: "Not found" }, 404, origin);
