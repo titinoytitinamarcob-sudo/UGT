@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#c90018">
+  <meta name="description" content="Bandeja común de consultas UGT FeSMC Sevilla">
+  <link rel="stylesheet" href="styles.css?v=bandeja-consultas-20261206">
+  <title>UGT FeSMC Sevilla · Consultas recibidas</title>
+  <script src="config.js"></script>
+  <script src="recibidas.js?v=bandeja-consultas-20261206" defer></script>
+</head>
+<body class="inbox-page">
+  <main class="shell">
+    <header class="brand inbox-brand">
+      <img class="official-logo" src="logo-ugt-fesmc.png" alt="UGT FeSMC Sevilla">
+      <img class="moove-logo" src="logo-moove-cars.png" alt="Moove Cars">
+    </header>
+    <section class="intro">
+      <p class="eyebrow">CANAL DE ATENCIÓN SINDICAL</p>
+      <h1>Consultas recibidas</h1>
+      <p>Bandeja común de consultas para el equipo de delegados.</p>
+    </section>
+    <section id="detail" class="inbox-card hidden" aria-live="polite"></section>
+    <section class="inbox-card">
+      <div class="inbox-heading">
+        <h2>Todas las consultas</h2>
+        <button id="refresh" class="inbox-secondary" type="button">Actualizar</button>
+      </div>
+      <p id="status" class="inbox-status" role="status">Cargando consultas…</p>
+      <div id="consultations" class="consultation-list"></div>
+    </section>
+    <footer>UGT · FeSMC Sevilla <span>Bandeja común</span></footer>
+  </main>
+</body>
+</html>
