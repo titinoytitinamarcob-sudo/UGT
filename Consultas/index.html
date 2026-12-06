@@ -11,7 +11,7 @@
   <title>UGT FeSMC Sevilla · Consultas</title>
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <script src="config.js"></script>
-  <script src="app.js?v=sin-seleccion-inicial-20261206-3" defer></script>
+  <script src="app.js?v=consulta-datos-en-texto-20261206-1" defer></script>
 </head>
 <body>
   <div id="introVideoScreen" class="intro-video-screen" aria-label="Presentación UGT Consultas">
@@ -50,14 +50,10 @@
           <label><input type="radio" name="category" value="Otra consulta"><span>Otra consulta</span></label>
         </div>
       </fieldset>
-      <fieldset id="contactStep" class="step-hidden">
-        <legend><span>3</span> Tus datos de contacto</legend>
-        <label class="contact-field">Nombre y apellidos<input id="fullName" name="fullName" type="text" autocomplete="name" maxlength="120" placeholder="Escribe tu nombre y apellidos" required></label>
-        <label class="contact-field">Teléfono de contacto<input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="25" pattern="[0-9+() .-]{7,25}" placeholder="Tu teléfono de contacto" required></label>
-      </fieldset>
       <fieldset id="questionStep" class="step-hidden">
-        <legend><span>4</span> Escribe tu pregunta</legend>
-        <textarea id="question" maxlength="1800" rows="5" placeholder="Cuéntanos brevemente qué necesitas..." required></textarea>
+        <legend><span>3</span> Escribe tu consulta</legend>
+        <p class="question-notice">IMPORTANTE: Indica tu nombre y apellidos, tu teléfono de contacto y explica tu consulta.</p>
+        <textarea id="question" maxlength="1800" rows="7" placeholder="Nombre y apellidos:\nTeléfono:\nConsulta:" required></textarea>
         <div class="counter"><span id="counter">0</span>/1800</div>
       </fieldset>
       <label class="privacy step-hidden" id="privacyStep"><input type="checkbox" id="privacy" required><span>He leído la información de privacidad y acepto que mi consulta se gestione por el equipo de atención sindical correspondiente al destinatario que he elegido.</span></label>
