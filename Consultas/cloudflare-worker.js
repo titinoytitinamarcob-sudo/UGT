@@ -8,7 +8,7 @@ const cors = origin => ({
 });
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const origin = request.headers.get("Origin") || "";
     const allowed = (env.ALLOWED_ORIGIN || "").split(",").map(x => x.trim()).filter(Boolean);
     if (!allowed.includes(origin)) return new Response("Origin not allowed", { status: 403, headers: { "Vary": "Origin" } });
@@ -91,16 +91,24 @@ export default {
       });
       const notifications = [makePayload(primaryIds, primaryContent)];
       if (coordinationIds.length) notifications.push(makePayload(coordinationIds, coordinationContent));
-      const results = await Promise.all(notifications.map(payload => fetch("https://api.onesignal.com/notifications", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": `Key ${env.ONESIGNAL_REST_API_KEY}` },
-        body: JSON.stringify(payload)
-      })));
-      const responses = await Promise.all(results.map(result => result.json().catch(() => ({}))));
-      if (results.some(result => !result.ok)) {
-        return json({ error: "La consulta se ha guardado, pero el servicio de notificaciones no ha aceptado todos los envíos." }, 502, origin);
-      }
-      return json({ ok: true, id, coordinationCopySent: coordinationIds.length > 0 }, 200, origin);
+      // La consulta ya está guardada en D1. Las notificaciones se procesan
+      // en segundo plano para que OneSignal no deje bloqueado el formulario.
+      const notificationTask = Promise.all(notifications.map(async payload => {
+        try {
+          const result = await fetch("https://api.onesignal.com/notifications", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": `Key ${env.ONESIGNAL_REST_API_KEY}` },
+            body: JSON.stringify(payload),
+            signal: AbortSignal.timeout(12000)
+          });
+          const responseBody = await result.json().catch(() => ({}));
+          if (!result.ok) console.error("[UGT Consultas] OneSignal rechazó una notificación:", result.status, responseBody);
+        } catch (error) {
+          console.error("[UGT Consultas] Falló el envío de una notificación:", error);
+        }
+      }));
+      ctx.waitUntil(notificationTask);
+      return json({ ok: true, id, notificationQueued: true, coordinationCopySent: coordinationIds.length > 0 }, 200, origin);
     }
 
     return json({ error: "Not found" }, 404, origin);
