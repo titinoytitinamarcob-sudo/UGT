@@ -10,9 +10,21 @@ const cors = origin => ({
 export default {
   async fetch(request, env, ctx) {
     const origin = request.headers.get("Origin") || "";
-    const allowed = (env.ALLOWED_ORIGIN || "").split(",").map(x => x.trim()).filter(Boolean);
-    if (!allowed.includes(origin)) return new Response("Origin not allowed", { status: 403, headers: { "Vary": "Origin" } });
-    if (request.method === "OPTIONS") return new Response(null, { headers: cors(origin) });
+    // El único origen autorizado para enviar consultas es la web pública de GitHub Pages.
+    // Se valida también el preflight CORS antes de procesar el POST.
+    const allowedOrigins = ["https://titinoytitinamarcob-sudo.github.io"];
+    if (!allowedOrigins.includes(origin)) {
+      return new Response("Origin not allowed", {
+        status: 403,
+        headers: { "Vary": "Origin", "Access-Control-Allow-Origin": "null" }
+      });
+    }
+    if (request.method === "OPTIONS") {
+      return new Response(null, {
+        status: 204,
+        headers: { ...cors(origin), "Access-Control-Max-Age": "86400" }
+      });
+    }
 
     const url = new URL(request.url);
     if (url.pathname === "/list" && request.method === "GET") {
