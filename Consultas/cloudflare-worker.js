@@ -17,7 +17,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/list" && request.method === "GET") {
       const result = await env.DB.prepare(
-        "SELECT id, recipient, category, question, created_at FROM consultations ORDER BY created_at DESC"
+        "SELECT id, recipient, category, full_name, phone, question, created_at FROM consultations ORDER BY created_at DESC"
       ).all();
       return json({ ok: true, consultations: result.results || [] }, 200, origin);
     }
@@ -26,7 +26,7 @@ export default {
       const id = String(url.searchParams.get("id") || "");
       if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ error: "Consulta no válida" }, 400, origin);
       const item = await env.DB.prepare(
-        "SELECT id, recipient, category, question, created_at FROM consultations WHERE id = ?"
+        "SELECT id, recipient, category, full_name, phone, question, created_at FROM consultations WHERE id = ?"
       ).bind(id).first();
       return item ? json({ ok: true, consultation: item }, 200, origin) : json({ error: "La consulta ya no existe o ha sido resuelta." }, 404, origin);
     }
@@ -56,17 +56,19 @@ export default {
     if (url.pathname === "/send") {
       const recipient = String(body.recipient || "").toUpperCase();
       const category = String(body.category || "").slice(0, 40);
+      const fullName = String(body.fullName || "").trim();
+      const phone = String(body.phone || "").trim();
       const question = String(body.question || "").trim();
       if (body.website) return json({ ok: true }, 200, origin);
-      if (!DELEGATES.includes(recipient) || !question || question.length > 1800) {
+      if (!DELEGATES.includes(recipient) || !fullName || fullName.length > 120 || !/^[0-9+() .-]{7,25}$/.test(phone) || !question || question.length > 1800) {
         return json({ error: "Consulta no válida" }, 400, origin);
       }
 
       const id = crypto.randomUUID();
       const createdAt = new Date().toISOString();
       await env.DB.prepare(
-        "INSERT INTO consultations (id, recipient, category, question, created_at) VALUES (?, ?, ?, ?, ?)"
-      ).bind(id, recipient, category, question, createdAt).run();
+        "INSERT INTO consultations (id, recipient, category, full_name, phone, question, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
+      ).bind(id, recipient, category, fullName, phone, question, createdAt).run();
 
       const delegateNames = {
         TOSCANO: "Toscano", RUMY: "Rumy", NENO: "Neno", JOSE: "Jose",
