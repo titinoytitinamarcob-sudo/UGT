@@ -439,3 +439,44 @@ body.intro-video-revealed .shell{opacity:1;visibility:visible;transform:translat
 .intro-sound{position:absolute;right:18px;bottom:18px;z-index:2;padding:10px 15px;border:1px solid rgba(255,255,255,.55);border-radius:999px;background:rgba(0,0,0,.58);color:#fff;font:600 13px system-ui,sans-serif;cursor:pointer}
 .intro-sound[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.intro-video-screen,.intro-video-screen video,.shell{transition:none!important}}
+
+
+/* Botón de entrada: cae sobre la pantalla negra y activa el audio en el mismo vídeo */
+.intro-consult{
+  position:absolute;
+  left:50%;
+  bottom:7vh;
+  z-index:3;
+  transform:translate(-50%,0);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:min(82vw,330px);
+  min-height:58px;
+  padding:15px 26px;
+  border:2px solid #fff;
+  border-radius:999px;
+  background:#c90018;
+  color:#fff;
+  box-shadow:0 8px 28px rgba(0,0,0,.42),0 0 0 5px rgba(201,0,24,.22);
+  font:800 clamp(16px,4.2vw,20px)/1.2 system-ui,sans-serif;
+  letter-spacing:.2px;
+  cursor:pointer;
+  animation:introConsultFall 1.45s cubic-bezier(.18,.78,.28,1.18) both;
+}
+@keyframes introConsultFall{
+  0%{opacity:0;transform:translate(-50%,-115vh) rotate(-5deg)}
+  72%{opacity:1;transform:translate(-50%,12px) rotate(1deg)}
+  86%{transform:translate(-50%,-5px) rotate(-.5deg)}
+  100%{opacity:1;transform:translate(-50%,0) rotate(0)}
+}
+.intro-consult:hover{background:#a90015}
+.intro-consult:focus-visible{outline:4px solid #fff;outline-offset:5px}
+.intro-consult.is-activated{
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .25s ease;
+}
+@media(prefers-reduced-motion:reduce){
+  .intro-consult{animation:none!important;opacity:1;transform:translate(-50%,0)}
+}
