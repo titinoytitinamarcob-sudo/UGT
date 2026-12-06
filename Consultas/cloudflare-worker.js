@@ -1,7 +1,8 @@
 const DELEGATES = ["TOSCANO","RUMY","NENO","JOSE","BINETA","MARCELO","JUANMA","RAFA"];
 
-const cors = origin => ({
-  "Access-Control-Allow-Origin": origin,
+const cors = () => ({
+  // API pública del formulario; no se usan cookies ni credenciales de navegador.
+  "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type",
   "Vary": "Origin"
@@ -10,19 +11,12 @@ const cors = origin => ({
 export default {
   async fetch(request, env, ctx) {
     const origin = request.headers.get("Origin") || "";
-    // El único origen autorizado para enviar consultas es la web pública de GitHub Pages.
-    // Se valida también el preflight CORS antes de procesar el POST.
-    const allowedOrigins = ["https://titinoytitinamarcob-sudo.github.io"];
-    if (!allowedOrigins.includes(origin)) {
-      return new Response("Origin not allowed", {
-        status: 403,
-        headers: { "Vary": "Origin", "Access-Control-Allow-Origin": "null" }
-      });
-    }
+    // CORS abierto: el formulario es público y no utiliza cookies.
+    // La autorización de CORS no sustituye autenticación ni protege la API.
     if (request.method === "OPTIONS") {
       return new Response(null, {
         status: 204,
-        headers: { ...cors(origin), "Access-Control-Max-Age": "86400" }
+        headers: { ...cors(), "Access-Control-Max-Age": "86400" }
       });
     }
 
@@ -134,7 +128,7 @@ export default {
 function json(data, status, origin) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { ...cors(origin), "Content-Type": "application/json", "Cache-Control": "no-store" }
+    headers: { ...cors(), "Content-Type": "application/json", "Cache-Control": "no-store" }
   });
 }
 function safeEqual(a, b) {
