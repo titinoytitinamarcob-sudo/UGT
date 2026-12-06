@@ -20,34 +20,32 @@
     },850);
   };
 
+  video.autoplay=false;
   video.muted=true;
   video.volume=1;
   video.playsInline=true;
+  video.pause();
+  video.currentTime=0;
 
   video.addEventListener("ended",revealPage,{once:true});
   video.addEventListener("error",revealPage,{once:true});
 
   if(consultButton){
     consultButton.addEventListener("click",()=>{
-      // El vídeo ya está avanzando en silencio: solo se habilita el audio.
+      // El vídeo permanece detenido hasta este toque; ahora comienza con audio.
       video.muted=false;
       video.volume=1;
       consultButton.classList.add("is-activated");
       consultButton.disabled=true;
-      if(video.paused){
-        video.play().catch(()=>{});
-      }
+      video.currentTime=0;
+      video.play().catch(error=>{
+        console.warn("[UGT Consultas] No se pudo iniciar el vídeo:",error);
+        consultButton.disabled=false;
+        consultButton.classList.remove("is-activated");
+      });
     },{once:true});
   }
 
-  const playback=video.play();
-  if(playback&&typeof playback.catch==="function"){
-    playback.catch(error=>{
-      // El botón ya tiene un único controlador: si el autoplay fue bloqueado,
-      // ese mismo toque habilitará el sonido e iniciará la reproducción.
-      console.warn("[UGT Consultas] El navegador ha bloqueado el autoplay:",error);
-    });
-  }
 })();
 
 const DELEGATES = [
