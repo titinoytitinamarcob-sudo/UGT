@@ -4,5 +4,12 @@
   "main": "cloudflare-worker.js",
   "compatibility_date": "2026-12-04",
   "workers_dev": true,
-  "keep_vars": true
+  "keep_vars": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ugt-consultas-db",
+      "database_id": "a60d906f-4166-4b06-b27a-074d4b2f2462"
+    }
+  ]
 }
