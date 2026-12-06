@@ -7,11 +7,11 @@
   <meta name="description" content="Canal de consultas sindicales UGT FeSMC Sevilla">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="assets/ugt-icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=consultas-formulario-sencillo-20261206">
+  <link rel="stylesheet" href="styles.css?v=consultas-ajustes-verificados-20261206-2">
   <title>UGT FeSMC Sevilla · Consultas</title>
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <script src="config.js"></script>
-  <script src="app.js?v=consultas-formulario-sencillo-20261206" defer></script>
+  <script src="app.js?v=consultas-ajustes-verificados-20261206-2" defer></script>
 </head>
 <body>
   <div id="introVideoScreen" class="intro-video-screen" aria-label="Presentación UGT Consultas">
@@ -50,12 +50,17 @@
           <label><input type="radio" name="category" value="Otra consulta"><span>Otra consulta</span></label>
         </div>
       </fieldset>
+      <fieldset id="contactStep" class="step-hidden">
+        <legend><span>3</span> Tus datos de contacto</legend>
+        <label class="contact-field">Nombre y apellidos<input id="fullName" name="fullName" type="text" autocomplete="name" maxlength="120" placeholder="Escribe tu nombre y apellidos" required></label>
+        <label class="contact-field">Teléfono de contacto<input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="25" pattern="[0-9+() .-]{7,25}" placeholder="Tu teléfono de contacto" required></label>
+      </fieldset>
       <fieldset id="questionStep" class="step-hidden">
-        <legend><span>3</span> Escribe tu consulta</legend>
-        <textarea id="question" maxlength="1800" rows="5" placeholder="Introduce tu nombre y apellidos, tu número de teléfono y tu consulta." required></textarea>
+        <legend><span>4</span> Escribe tu pregunta</legend>
+        <textarea id="question" maxlength="1800" rows="5" placeholder="Cuéntanos brevemente qué necesitas..." required></textarea>
         <div class="counter"><span id="counter">0</span>/1800</div>
       </fieldset>
-      <label class="privacy step-hidden" id="privacyStep"><input type="checkbox" id="privacy" required><span>Acepto que UGT gestione mis datos de contacto y mi consulta para atender mi solicitud. Entiendo que la bandeja común de consultas no tiene contraseña y que los datos incluidos en ella pueden ser vistos por cualquier persona que conozca su dirección web.</span></label>
+      <label class="privacy step-hidden" id="privacyStep"><input type="checkbox" id="privacy" required><span>He leído la información de privacidad y acepto que mi consulta se gestione por el equipo de atención sindical correspondiente al destinatario que he elegido.</span></label>
       <div class="trap step-hidden" id="trapStep" aria-hidden="true"><label>No rellenar <input id="website" tabindex="-1" autocomplete="off"></label></div>
       <button class="send step-hidden" id="sendButton" type="submit">Enviar consulta <span>→</span></button>
       <p class="smallprint step-hidden" id="formNote">La distribución interna depende del destinatario elegido: Toscano recibe sus consultas junto con Neno; Rumy, junto con Neno; Neno, en exclusiva; y las consultas dirigidas a Jose, Bineta, Marcelo, Juanma o Rafa se gestionan por Toscano, Rumy y Neno.</p>
