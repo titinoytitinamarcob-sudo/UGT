@@ -148,16 +148,17 @@ $("#changeDelegate").addEventListener("click",()=>{
     card.removeAttribute("style");
   });
   $("#chosenDelegate").classList.add("hidden");
-  conceal("categoryStep"); conceal("questionStep"); conceal("privacyStep"); conceal("trapStep"); conceal("sendButton"); conceal("formNote");
+  conceal("categoryStep"); conceal("contactStep"); conceal("questionStep"); conceal("privacyStep"); conceal("trapStep"); conceal("sendButton"); conceal("formNote");
   document.querySelectorAll('input[name="recipient"]').forEach(r=>{r.checked=false;});
   document.querySelectorAll('input[name="category"]').forEach(r=>{r.checked=false;});
   $("#privacy").checked=false;
+  $("#fullName").value=""; $("#phone").value="";
   $("#question").value=""; $("#counter").textContent="0";
   window.scrollTo({top:0,behavior:"smooth"});
 });
 
 document.querySelectorAll('input[name="category"]').forEach(r=>r.addEventListener("change",()=>{
-  reveal("questionStep"); reveal("privacyStep"); reveal("trapStep"); reveal("sendButton"); reveal("formNote");
+  reveal("contactStep"); reveal("questionStep"); reveal("privacyStep"); reveal("trapStep"); reveal("sendButton"); reveal("formNote");
   $("#questionStep").scrollIntoView({behavior:"smooth",block:"center"});
 }));
 $("#question").addEventListener("input",e=>$("#counter").textContent=e.target.value.length);
@@ -165,9 +166,11 @@ $("#question").addEventListener("input",e=>$("#counter").textContent=e.target.va
 $("#consultForm").addEventListener("submit", async e=>{
   e.preventDefault();
   const recipient=document.querySelector('input[name="recipient"]:checked')?.value;
+  const fullName=$("#fullName").value.trim();
+  const phone=$("#phone").value.trim();
   const question=$("#question").value.trim();
   const category=document.querySelector('input[name="category"]:checked')?.value;
-  if(!recipient||!category||!question||!$("#privacy").checked||!$("#consultForm").reportValidity()) return;
+  if(!recipient||!category||!fullName||fullName.length>120||!phone||phone.length<7||phone.length>25||!$("#privacy").checked||!$("#consultForm").reportValidity()) return;
   if($("#website").value) return;
   if(!window.UGT_CONFIG || window.UGT_CONFIG.workerUrl.includes("REEMPLAZAR")) {
     alert("El formulario está preparado, pero todavía falta configurar el servicio seguro de notificaciones.");
@@ -176,8 +179,8 @@ $("#consultForm").addEventListener("submit", async e=>{
   const btn=$("#sendButton"); btn.disabled=true; btn.textContent="Enviando…";
   try{
     const response=await fetch(window.UGT_CONFIG.workerUrl+"/send",{
-      method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},
-      body:JSON.stringify({recipient,category,question,website:""}),signal:AbortSignal.timeout(20000)
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({recipient,category,fullName,phone,question,website:""})
     });
     const data=await response.json();
     if(!response.ok) throw new Error(data.error||"No se pudo enviar la consulta.");
