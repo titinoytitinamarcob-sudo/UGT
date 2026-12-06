@@ -1,24 +1,18 @@
 const DELEGATES = ["TOSCANO","RUMY","NENO","JOSE","BINETA","MARCELO","JUANMA","RAFA"];
 
-const cors = () => ({
-  // API pública del formulario; no se usan cookies ni credenciales de navegador.
-  "Access-Control-Allow-Origin": "*",
+const cors = origin => ({
+  "Access-Control-Allow-Origin": origin,
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type",
   "Vary": "Origin"
 });
 
 export default {
-  async fetch(request, env, ctx) {
+  async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
-    // CORS abierto: el formulario es público y no utiliza cookies.
-    // La autorización de CORS no sustituye autenticación ni protege la API.
-    if (request.method === "OPTIONS") {
-      return new Response(null, {
-        status: 204,
-        headers: { ...cors(), "Access-Control-Max-Age": "86400" }
-      });
-    }
+    const allowed = (env.ALLOWED_ORIGIN || "").split(",").map(x => x.trim()).filter(Boolean);
+    if (!allowed.includes(origin)) return new Response("Origin not allowed", { status: 403, headers: { "Vary": "Origin" } });
+    if (request.method === "OPTIONS") return new Response(null, { headers: cors(origin) });
 
     const url = new URL(request.url);
     if (url.pathname === "/list" && request.method === "GET") {
@@ -36,8 +30,6 @@ export default {
       ).bind(id).first();
       return item ? json({ ok: true, consultation: item }, 200, origin) : json({ error: "La consulta ya no existe o ha sido resuelta." }, 404, origin);
     }
-
-    if (url.pathname === "/health" && request.method === "GET") return json({ ok: true, service: "ugt-consultas", version: "formulario-simple-20261206" }, 200, origin);
 
     if (request.method !== "POST") return json({ error: "Method not allowed" }, 405, origin);
 
@@ -99,27 +91,17 @@ export default {
       });
       const notifications = [makePayload(primaryIds, primaryContent)];
       if (coordinationIds.length) notifications.push(makePayload(coordinationIds, coordinationContent));
-      // La consulta ya está guardada en D1. Las notificaciones se envían
-      // en segundo plano para que OneSignal nunca bloquee la respuesta al formulario.
-      const sendNotifications = async () => {
-        const results = await Promise.all(notifications.map(async payload => {
-          try {
-            const result = await fetch("https://api.onesignal.com/notifications", {
-              method: "POST",
-              headers: { "Content-Type": "application/json", "Authorization": `Key ${env.ONESIGNAL_REST_API_KEY}` },
-              body: JSON.stringify(payload),
-              signal: AbortSignal.timeout(10000)
-            });
-            const responseBody = await result.json().catch(() => ({}));
-            if (!result.ok) console.error("OneSignal rechazó la notificación:", result.status, responseBody);
-          } catch (error) {
-            console.error("Error enviando notificación OneSignal:", error?.message || error);
-          }
-        }));
-      };
-      ctx.waitUntil(sendNotifications());
-      return json({ ok: true, id, notificationsQueued: true }, 200, origin);
-}
+      const results = await Promise.all(notifications.map(payload => fetch("https://api.onesignal.com/notifications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": `Key ${env.ONESIGNAL_REST_API_KEY}` },
+        body: JSON.stringify(payload)
+      })));
+      const responses = await Promise.all(results.map(result => result.json().catch(() => ({}))));
+      if (results.some(result => !result.ok)) {
+        return json({ error: "La consulta se ha guardado, pero el servicio de notificaciones no ha aceptado todos los envíos." }, 502, origin);
+      }
+      return json({ ok: true, id, coordinationCopySent: coordinationIds.length > 0 }, 200, origin);
+    }
 
     return json({ error: "Not found" }, 404, origin);
   }
@@ -128,7 +110,7 @@ export default {
 function json(data, status, origin) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { ...cors(), "Content-Type": "application/json", "Cache-Control": "no-store" }
+    headers: { ...cors(origin), "Content-Type": "application/json", "Cache-Control": "no-store" }
   });
 }
 function safeEqual(a, b) {
