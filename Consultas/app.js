@@ -95,6 +95,9 @@ DELEGATES.forEach(d => {
   people.appendChild(label);
 });
 
+// Al cargar la página no debe quedar ningún delegado seleccionado por defecto.
+document.querySelectorAll('input[name="recipient"]').forEach(radio => { radio.checked = false; });
+
 let animationLock=false;
 function selectDelegate(delegate){
   if(animationLock) return;
