@@ -465,3 +465,24 @@ body.intro-video-revealed .shell{opacity:1;visibility:visible;transform:translat
 @media(prefers-reduced-motion:reduce){
   .intro-consult{animation:none!important;opacity:1;transform:translate(-50%,0)}
 }
+
+
+/* El botón de inicio parpadea hasta que se activa. */
+.intro-consult{
+  animation:introConsultFall 1.45s cubic-bezier(.18,.78,.28,1.18) both,
+            introConsultBlink 1.05s ease-in-out 1.45s infinite;
+}
+@keyframes introConsultBlink{
+  0%,100%{opacity:1;filter:brightness(1);box-shadow:0 8px 28px rgba(0,0,0,.42),0 0 0 5px rgba(201,0,24,.22)}
+  50%{opacity:.42;filter:brightness(1.45);box-shadow:0 8px 28px rgba(0,0,0,.42),0 0 0 11px rgba(255,255,255,.32),0 0 30px rgba(255,255,255,.75)}
+}
+.intro-consult.is-activated{
+  animation:none;
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transition:opacity .35s ease,visibility 0s linear .35s;
+}
+@media(prefers-reduced-motion:reduce){
+  .intro-consult{animation:introConsultFall 1.45s ease both!important}
+}
