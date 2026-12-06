@@ -78,4 +78,11 @@ document.addEventListener("click", async event => {
   }
 });
 $("#refresh").addEventListener("click", loadList);
+$("#toggle-list").addEventListener("click", () => {
+  const content = $("#all-consultations");
+  const opening = content.classList.contains("hidden");
+  content.classList.toggle("hidden", !opening);
+  $("#toggle-list").setAttribute("aria-expanded", String(opening));
+  $("#toggle-list").textContent = opening ? "Ocultar consultas" : "Ver todas las consultas";
+});
 loadList();
