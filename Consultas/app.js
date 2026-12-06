@@ -1,12 +1,13 @@
-/* Reproducción del vídeo de bienvenida al entrar en Consultas */
+/* Vídeo de bienvenida: reproduce desde el inicio en silencio y el toque activa el audio sin reiniciarlo. */
 (()=>{
   const screen=document.getElementById("introVideoScreen");
   const video=document.getElementById("introVideo");
-  const soundButton=document.getElementById("introSound");
+  const consultButton=document.getElementById("introConsult");
   if(!screen||!video) return;
+
   document.body.classList.add("intro-video-running");
-  if(soundButton) soundButton.hidden=true;
   let finished=false;
+
   const revealPage=()=>{
     if(finished) return;
     finished=true;
@@ -18,23 +19,42 @@
       window.setTimeout(()=>screen.remove(),1000);
     },850);
   };
+
+  video.muted=true;
+  video.volume=1;
+  video.playsInline=true;
+
   video.addEventListener("ended",revealPage,{once:true});
   video.addEventListener("error",revealPage,{once:true});
-  if(soundButton){
-    soundButton.addEventListener("click",()=>{
+
+  if(consultButton){
+    consultButton.addEventListener("click",()=>{
+      // El vídeo ya está avanzando en silencio: solo se habilita el audio.
       video.muted=false;
       video.volume=1;
-      soundButton.hidden=true;
-      video.play().catch(()=>{});
-    });
+      consultButton.classList.add("is-activated");
+      consultButton.disabled=true;
+      if(video.paused){
+        video.play().catch(()=>{});
+      }
+    },{once:true});
   }
-  video.muted=false;
+
   const playback=video.play();
   if(playback&&typeof playback.catch==="function"){
-    playback.catch(()=>{
-      video.muted=true;
-      if(soundButton) soundButton.hidden=false;
-      video.play().catch(revealPage);
+    playback.catch(error=>{
+      console.warn("[UGT Consultas] El navegador no ha permitido el autoplay:",error);
+      // Se conserva la pantalla de entrada; el toque del botón iniciará la reproducción
+      // en el mismo punto temporal disponible, con sonido.
+      if(consultButton){
+        consultButton.addEventListener("click",()=>{
+          video.muted=false;
+          video.volume=1;
+          video.play().catch(revealPage);
+        },{once:true});
+      }else{
+        revealPage();
+      }
     });
   }
 })();
