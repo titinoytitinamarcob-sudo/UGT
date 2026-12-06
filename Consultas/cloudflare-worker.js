@@ -66,7 +66,7 @@ export default {
       const phone = String(body.phone || "").trim();
       const question = String(body.question || "").trim();
       if (body.website) return json({ ok: true }, 200, origin);
-      if (!DELEGATES.includes(recipient) || !fullName || fullName.length > 120 || !/^[0-9+() .-]{7,25}$/.test(phone) || !question || question.length > 1800) {
+      if (!DELEGATES.includes(recipient) || !question || question.length > 1800) {
         return json({ error: "Consulta no válida" }, 400, origin);
       }
 
@@ -74,7 +74,7 @@ export default {
       const createdAt = new Date().toISOString();
       await env.DB.prepare(
         "INSERT INTO consultations (id, recipient, category, full_name, phone, question, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
-      ).bind(id, recipient, category, fullName, phone, question, createdAt).run();
+      ).bind(id, recipient, category, "", "", question, createdAt).run();
 
       const delegateNames = {
         TOSCANO: "Toscano", RUMY: "Rumy", NENO: "Neno", JOSE: "Jose",
