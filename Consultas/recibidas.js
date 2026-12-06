@@ -21,7 +21,6 @@ async function api(path, options = {}) {
 function renderCard(item, selected = false, showRecipient = true) {
   return `<article class="consultation-item ${selected ? "is-selected" : ""}">
     <div class="consultation-meta"><strong>${escapeText(item.category || "Consulta")}</strong><time>${escapeText(formatDate(item.created_at))}</time></div>
-
     ${showRecipient ? `<p class="consultation-recipient">Dirigida originalmente a: ${escapeText(item.recipient)}</p>` : ""}
     <p class="consultation-question">${escapeText(item.question)}</p>
     <div class="consultation-actions">
