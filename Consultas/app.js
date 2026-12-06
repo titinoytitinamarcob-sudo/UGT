@@ -1,3 +1,10 @@
+
+// El botón Atrás del navegador lleva siempre a la página principal de UGT.
+(()=>{
+  const homeUrl="https://titinoytitinamarcob-sudo.github.io/UGT/";
+  try { window.history.pushState({ugtConsultasPage:true},"",window.location.href); } catch (_) {}
+  window.addEventListener("popstate",()=>{ window.location.replace(homeUrl); });
+})();
 /* Vídeo de bienvenida: reproduce desde el inicio en silencio y el toque activa el audio sin reiniciarlo. */
 (()=>{
   const screen=document.getElementById("introVideoScreen");
@@ -154,15 +161,7 @@ document.querySelectorAll('input[name="category"]').forEach(r=>r.addEventListene
   $("#questionStep").scrollIntoView({behavior:"smooth",block:"center"});
 }));
 $("#question").addEventListener("input",e=>$("#counter").textContent=e.target.value.length);
-$("#newQuestion").addEventListener("click",()=>{
-  $("#success").classList.add("hidden"); $("#consultForm").classList.remove("hidden");
-  $("#consultForm").reset(); $("#counter").textContent="0";
-  people.classList.remove("people-dismissed");
-  people.querySelectorAll(".person").forEach(card=>{card.classList.remove("chosen-card","fly-away",...Array.from({length:8},(_,i)=>`fly-${i}`));card.removeAttribute("style");});
-  $("#chosenDelegate").classList.add("hidden");
-  ["categoryStep","questionStep","privacyStep","trapStep","sendButton","formNote"].forEach(conceal);
-  window.scrollTo({top:0,behavior:"smooth"});
-});
+
 $("#consultForm").addEventListener("submit", async e=>{
   e.preventDefault();
   const recipient=document.querySelector('input[name="recipient"]:checked')?.value;
