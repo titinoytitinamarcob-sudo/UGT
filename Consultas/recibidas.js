@@ -1,0 +1,81 @@
+const $ = selector => document.querySelector(selector);
+const worker = window.UGT_CONFIG?.workerUrl || "";
+const params = new URLSearchParams(location.search);
+const requestedId = params.get("id");
+
+function escapeText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  })[char]);
+}
+function formatDate(value) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString("es-ES", { dateStyle:"medium", timeStyle:"short" });
+}
+async function api(path, options = {}) {
+  const response = await fetch(worker + path, { ...options, headers: { "Content-Type":"application/json", ...(options.headers || {}) } });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "No se ha podido completar la operación.");
+  return data;
+}
+function renderCard(item, selected = false) {
+  return `<article class="consultation-item ${selected ? "is-selected" : ""}">
+    <div class="consultation-meta"><strong>${escapeText(item.category || "Consulta")}</strong><time>${escapeText(formatDate(item.created_at))}</time></div>
+    <p class="consultation-recipient">Dirigida originalmente a: ${escapeText(item.recipient)}</p>
+    <p class="consultation-question">${escapeText(item.question)}</p>
+    <div class="consultation-actions">
+      <button type="button" class="inbox-secondary copy-question" data-id="${escapeText(item.id)}">Copiar</button>
+      <button type="button" class="inbox-resolve" data-id="${escapeText(item.id)}">Resuelta</button>
+    </div>
+  </article>`;
+}
+async function loadList() {
+  $("#status").textContent = "Cargando consultas…";
+  try {
+    const data = await api("/list");
+    const items = data.consultations || [];
+    $("#status").textContent = items.length ? `${items.length} consulta(s) pendiente(s).` : "No hay consultas pendientes.";
+    $("#consultations").innerHTML = items.map(item => renderCard(item, item.id === requestedId)).join("");
+    if (requestedId) await showRequested(requestedId);
+  } catch (error) {
+    $("#status").textContent = error.message;
+  }
+}
+async function showRequested(id) {
+  try {
+    const data = await api("/get?id=" + encodeURIComponent(id));
+    $("#detail").classList.remove("hidden");
+    $("#detail").innerHTML = `<div class="inbox-heading"><h2>Consulta abierta desde la notificación</h2><a href="recibidas.html">Ver bandeja</a></div>${renderCard(data.consultation, true)}`;
+  } catch (error) {
+    $("#detail").classList.remove("hidden");
+    $("#detail").textContent = error.message;
+  }
+}
+document.addEventListener("click", async event => {
+  const copy = event.target.closest(".copy-question");
+  const resolve = event.target.closest(".inbox-resolve");
+  if (copy) {
+    const item = await api("/get?id=" + encodeURIComponent(copy.dataset.id));
+    const text = `${item.consultation.category}\nDestinatario: ${item.consultation.recipient}\nFecha: ${formatDate(item.consultation.created_at)}\n\n${item.consultation.question}`;
+    try { await navigator.clipboard.writeText(text); copy.textContent = "Copiada"; }
+    catch { alert("No se ha podido copiar. Mantén pulsado el texto para seleccionarlo."); }
+  }
+  if (resolve) {
+    const ok = window.confirm("¿Quieres marcar esta consulta como resuelta y eliminarla definitivamente?");
+    if (!ok) return;
+    resolve.disabled = true;
+    try {
+      await api("/resolve", { method:"POST", body:JSON.stringify({ id:resolve.dataset.id }) });
+      if (requestedId === resolve.dataset.id) {
+        $("#detail").classList.add("hidden");
+        history.replaceState(null, "", "recibidas.html");
+      }
+      await loadList();
+    } catch (error) {
+      alert(error.message);
+      resolve.disabled = false;
+    }
+  }
+});
+$("#refresh").addEventListener("click", loadList);
+loadList();
