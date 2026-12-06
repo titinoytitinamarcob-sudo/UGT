@@ -179,7 +179,7 @@ $("#consultForm").addEventListener("submit", async e=>{
   const btn=$("#sendButton"); btn.disabled=true; btn.textContent="Enviando…";
   try{
     const response=await fetch(window.UGT_CONFIG.workerUrl+"/send",{
-      method:"POST",headers:{"Content-Type":"application/json"},
+      method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},
       body:JSON.stringify({recipient,category,fullName,phone,question,website:""}),signal:AbortSignal.timeout(20000)
     });
     const data=await response.json();
