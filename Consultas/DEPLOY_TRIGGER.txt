@@ -1,1 +1,2 @@
 Archivo inocuo para provocar una nueva compilación de Cloudflare Workers desde la rama main.
+Despliegue de corrección del envío formulario sencillo: d3b5594578b04e0438d2caffdb2fc55080d67ae1
