@@ -50,8 +50,13 @@
           <label><input type="radio" name="category" value="Otra consulta"><span>Otra consulta</span></label>
         </div>
       </fieldset>
+      <fieldset id="contactStep" class="step-hidden">
+        <legend><span>3</span> Tus datos de contacto</legend>
+        <label class="contact-field">Nombre y apellidos<input id="fullName" name="fullName" type="text" autocomplete="name" maxlength="120" placeholder="Escribe tu nombre y apellidos" required></label>
+        <label class="contact-field">Teléfono de contacto<input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="25" pattern="[0-9+() .-]{7,25}" placeholder="Tu teléfono de contacto" required></label>
+      </fieldset>
       <fieldset id="questionStep" class="step-hidden">
-        <legend><span>3</span> Escribe tu pregunta</legend>
+        <legend><span>4</span> Escribe tu pregunta</legend>
         <textarea id="question" maxlength="1800" rows="5" placeholder="Cuéntanos brevemente qué necesitas..." required></textarea>
         <div class="counter"><span id="counter">0</span>/1800</div>
       </fieldset>
