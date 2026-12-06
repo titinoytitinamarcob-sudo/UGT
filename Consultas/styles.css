@@ -486,3 +486,8 @@ body.intro-video-revealed .shell{opacity:1;visibility:visible;transform:translat
 @media(prefers-reduced-motion:reduce){
   .intro-consult{animation:introConsultFall 1.45s ease both!important}
 }
+
+
+/* Al enviar correctamente, el formulario debe ocultarse aunque .panel use display:flex. */
+.panel.hidden{display:none!important}
+.success.hidden{display:none!important}
