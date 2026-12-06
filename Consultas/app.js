@@ -43,18 +43,9 @@
   const playback=video.play();
   if(playback&&typeof playback.catch==="function"){
     playback.catch(error=>{
-      console.warn("[UGT Consultas] El navegador no ha permitido el autoplay:",error);
-      // Se conserva la pantalla de entrada; el toque del botón iniciará la reproducción
-      // en el mismo punto temporal disponible, con sonido.
-      if(consultButton){
-        consultButton.addEventListener("click",()=>{
-          video.muted=false;
-          video.volume=1;
-          video.play().catch(revealPage);
-        },{once:true});
-      }else{
-        revealPage();
-      }
+      // El botón ya tiene un único controlador: si el autoplay fue bloqueado,
+      // ese mismo toque habilitará el sonido e iniciará la reproducción.
+      console.warn("[UGT Consultas] El navegador ha bloqueado el autoplay:",error);
     });
   }
 })();
