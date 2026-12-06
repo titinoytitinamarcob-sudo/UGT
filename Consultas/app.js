@@ -180,7 +180,7 @@ $("#consultForm").addEventListener("submit", async e=>{
   try{
     const response=await fetch(window.UGT_CONFIG.workerUrl+"/send",{
       method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({recipient,category,fullName,phone,question,website:""})
+      body:JSON.stringify({recipient,category,fullName,phone,question,website:""}),signal:AbortSignal.timeout(20000)
     });
     const data=await response.json();
     if(!response.ok) throw new Error(data.error||"No se pudo enviar la consulta.");
