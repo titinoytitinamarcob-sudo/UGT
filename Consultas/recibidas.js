@@ -21,7 +21,7 @@ async function api(path, options = {}) {
 function renderCard(item, selected = false, showRecipient = true) {
   return `<article class="consultation-item ${selected ? "is-selected" : ""}">
     <div class="consultation-meta"><strong>${escapeText(item.category || "Consulta")}</strong><time>${escapeText(formatDate(item.created_at))}</time></div>
-    <p class="consultation-recipient"><strong>Nombre y apellidos:</strong> ${escapeText(item.full_name || "No indicado")}<br><strong>Teléfono de contacto:</strong> ${escapeText(item.phone || "No indicado")}</p>
+
     ${showRecipient ? `<p class="consultation-recipient">Dirigida originalmente a: ${escapeText(item.recipient)}</p>` : ""}
     <p class="consultation-question">${escapeText(item.question)}</p>
     <div class="consultation-actions">
@@ -57,7 +57,7 @@ document.addEventListener("click", async event => {
   const resolve = event.target.closest(".inbox-resolve");
   if (copy) {
     const item = await api("/get?id=" + encodeURIComponent(copy.dataset.id));
-    const text = `${item.consultation.category}\nNombre y apellidos: ${item.consultation.full_name || "No indicado"}\nTeléfono: ${item.consultation.phone || "No indicado"}\nDestinatario: ${item.consultation.recipient}\nFecha: ${formatDate(item.consultation.created_at)}\n\n${item.consultation.question}`;
+    const text = `${item.consultation.category}\nDestinatario: ${item.consultation.recipient}\nFecha: ${formatDate(item.consultation.created_at)}\n\n${item.consultation.question}`;
     try { await navigator.clipboard.writeText(text); copy.textContent = "Copiada"; }
     catch { alert("No se ha podido copiar. Mantén pulsado el texto para seleccionarlo."); }
   }
