@@ -514,3 +514,8 @@ body.intro-video-revealed .shell{opacity:1;visibility:visible;transform:translat
 .inbox-secondary:disabled,.inbox-resolve:disabled{opacity:.55}
 .inbox-heading a{color:var(--red);font-size:12px;font-weight:700}
 @media(max-width:520px){.inbox-card{padding:15px}.consultation-meta{align-items:flex-start;flex-direction:column;gap:4px}.consultation-actions button{flex:1}}
+
+/* Campos obligatorios de identificación y contacto en el formulario */
+.contact-field{display:block;margin:14px 0 0;font-size:13px;font-weight:700;color:var(--ink)}
+.contact-field input{display:block;width:100%;box-sizing:border-box;margin-top:7px;padding:13px 14px;border:1px solid #ddd;border-radius:11px;background:#fff;font:inherit;font-size:14px;font-weight:400}
+.contact-field input:focus{outline:2px solid #c9001830;border-color:var(--red)}
