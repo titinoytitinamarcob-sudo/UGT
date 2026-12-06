@@ -458,8 +458,9 @@ body.intro-video-revealed .shell{opacity:1;visibility:visible;transform:translat
 .intro-consult:focus-visible{outline:4px solid #fff;outline-offset:5px}
 .intro-consult.is-activated{
   opacity:0;
+  visibility:hidden;
   pointer-events:none;
-  transition:opacity .25s ease;
+  transition:opacity .35s ease,visibility 0s linear .35s;
 }
 @media(prefers-reduced-motion:reduce){
   .intro-consult{animation:none!important;opacity:1;transform:translate(-50%,0)}
