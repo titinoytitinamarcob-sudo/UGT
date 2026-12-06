@@ -18,10 +18,10 @@ async function api(path, options = {}) {
   if (!response.ok) throw new Error(data.error || "No se ha podido completar la operación.");
   return data;
 }
-function renderCard(item, selected = false) {
+function renderCard(item, selected = false, showRecipient = true) {
   return `<article class="consultation-item ${selected ? "is-selected" : ""}">
     <div class="consultation-meta"><strong>${escapeText(item.category || "Consulta")}</strong><time>${escapeText(formatDate(item.created_at))}</time></div>
-    <p class="consultation-recipient">Dirigida originalmente a: ${escapeText(item.recipient)}</p>
+    ${showRecipient ? `<p class="consultation-recipient">Dirigida originalmente a: ${escapeText(item.recipient)}</p>` : ""}
     <p class="consultation-question">${escapeText(item.question)}</p>
     <div class="consultation-actions">
       <button type="button" class="inbox-secondary copy-question" data-id="${escapeText(item.id)}">Copiar</button>
@@ -45,7 +45,7 @@ async function showRequested(id) {
   try {
     const data = await api("/get?id=" + encodeURIComponent(id));
     $("#detail").classList.remove("hidden");
-    $("#detail").innerHTML = `<div class="inbox-heading"><h2>Consulta abierta desde la notificación</h2><a href="recibidas.html">Ver bandeja</a></div>${renderCard(data.consultation, true)}`;
+    $("#detail").innerHTML = `<div class="inbox-heading"><h2>Consulta abierta desde la notificación</h2><a href="recibidas.html">Ver bandeja</a></div>${renderCard(data.consultation, true, false)}`;
   } catch (error) {
     $("#detail").classList.remove("hidden");
     $("#detail").textContent = error.message;
