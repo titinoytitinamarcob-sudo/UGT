@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#c90018">
   <meta name="description" content="Bandeja común de consultas UGT FeSMC Sevilla">
-  <link rel="stylesheet" href="styles.css?v=bandeja-consultas-20261206">
+  <link rel="stylesheet" href="styles.css?v=bandeja-consultas-plegable-20261206">
   <title>UGT FeSMC Sevilla · Consultas recibidas</title>
   <script src="config.js"></script>
-  <script src="recibidas.js?v=bandeja-consultas-20261206" defer></script>
+  <script src="recibidas.js?v=bandeja-consultas-plegable-20261206" defer></script>
 </head>
 <body class="inbox-page">
   <main class="shell">
@@ -24,11 +24,14 @@
     <section id="detail" class="inbox-card hidden" aria-live="polite"></section>
     <section class="inbox-card">
       <div class="inbox-heading">
-        <h2>Todas las consultas</h2>
+        <h2>Consultas</h2>
         <button id="refresh" class="inbox-secondary" type="button">Actualizar</button>
       </div>
-      <p id="status" class="inbox-status" role="status">Cargando consultas…</p>
-      <div id="consultations" class="consultation-list"></div>
+      <button id="toggle-list" class="inbox-secondary" type="button" aria-expanded="false" aria-controls="all-consultations">Ver todas las consultas</button>
+      <div id="all-consultations" class="hidden">
+        <p id="status" class="inbox-status" role="status">Cargando consultas…</p>
+        <div id="consultations" class="consultation-list"></div>
+      </div>
     </section>
     <footer>UGT · FeSMC Sevilla <span>Bandeja común</span></footer>
   </main>
