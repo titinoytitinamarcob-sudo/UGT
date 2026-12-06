@@ -491,3 +491,26 @@ body.intro-video-revealed .shell{opacity:1;visibility:visible;transform:translat
 /* Al enviar correctamente, el formulario debe ocultarse aunque .panel use display:flex. */
 .panel.hidden{display:none!important}
 .success.hidden{display:none!important}
+
+/* Bandeja común de consultas */
+.inbox-page .shell{max-width:900px}
+.inbox-brand{min-height:112px}
+.inbox-card{margin:18px 0;padding:20px;background:#fff;border:1px solid #eee;border-radius:18px;box-shadow:0 12px 35px #3010180d}
+.inbox-card h2{margin:0;font-size:19px}
+.inbox-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.inbox-status{font-size:13px;color:#666}
+.consultation-list{display:grid;gap:12px}
+.consultation-item{padding:16px;border:1px solid #e8dadd;border-left:4px solid var(--red);border-radius:12px;background:#fffdfd}
+.consultation-item.is-selected{box-shadow:0 0 0 2px #c9001825;background:#fff8f9}
+.consultation-meta{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:13px}
+.consultation-meta strong{color:var(--red)}
+.consultation-meta time,.consultation-recipient{font-size:11px;color:#777}
+.consultation-recipient{margin:7px 0}
+.consultation-question{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;font-size:14px}
+.consultation-actions{display:flex;gap:9px;margin-top:13px}
+.inbox-secondary,.inbox-resolve{border:0;border-radius:9px;padding:11px 15px;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}
+.inbox-secondary{background:#eee;color:#333}
+.inbox-resolve{background:var(--red);color:#fff}
+.inbox-secondary:disabled,.inbox-resolve:disabled{opacity:.55}
+.inbox-heading a{color:var(--red);font-size:12px;font-weight:700}
+@media(max-width:520px){.inbox-card{padding:15px}.consultation-meta{align-items:flex-start;flex-direction:column;gap:4px}.consultation-actions button{flex:1}}
