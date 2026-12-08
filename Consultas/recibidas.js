@@ -85,15 +85,14 @@ function playUnlockSequence() {
     const welcome = $("#access-welcome");
     const stage = $(".lock-stage");
     document.body.classList.add("access-unlocking");
-    welcome.classList.add("is-visible");
-    stage.classList.add("lock-opening");
-    // Tras abrirse el arco (280 ms), se inicia enseguida la salida del candado.
-    window.setTimeout(() => stage.classList.add("lock-leaving"), 400);
+    // El candado permanece inmóvil: solo se difumina y desvanece.
+    stage.classList.add("lock-fading");
+    window.setTimeout(() => welcome.classList.add("is-visible"), 650);
     window.setTimeout(() => {
       overlay.classList.add("is-hidden");
       document.body.classList.remove("access-lock-active", "access-unlocking");
       resolve();
-    }, 570);
+    }, 1450);
   });
 }
 replayLockEntrance();
@@ -227,7 +226,7 @@ function lockInbox() {
   $("#access").classList.remove("hidden");
   $("#access-overlay").classList.remove("is-hidden");
   $("#access-welcome").classList.remove("is-visible");
-  $(".lock-stage").classList.remove("lock-opening", "lock-leaving");
+  $(".lock-stage").classList.remove("lock-opening", "lock-leaving", "lock-fading");
   replayLockEntrance();
   $("#access-password").value = "";
   $("#access-password").type = "password";
