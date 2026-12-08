@@ -37,7 +37,7 @@ export default {
       if (!attachment) return json({ error: "El archivo no existe o la consulta ya no está disponible." }, 404, origin);
       const object = await env.FILES.get(attachment.object_key);
       if (!object) return json({ error: "El archivo ya no está disponible." }, 404, origin);
-      const safeName = attachment.file_name.replace(/[\\r\\n"\\\\]/g, "_");
+      const safeName = attachment.file_name.replace(/[\r\n"]/g, "_").replace(/\\/g, "_");
       const headers = new Headers(cors(origin));
       headers.set("Content-Type", attachment.mime_type || "application/octet-stream");
       headers.set("Content-Disposition", `attachment; filename="${safeName}"; filename*=UTF-8''${encodeURIComponent(attachment.file_name)}`);
@@ -117,7 +117,7 @@ export default {
         ).bind(id, recipient, category, question, createdAt).run();
         for (const file of files) {
           const fileId = crypto.randomUUID();
-          const originalName = String(file.name || "adjunto").replace(/[\\r\\n]/g, "_").slice(0, 180);
+          const originalName = String(file.name || "adjunto").replace(/[\r\n]/g, "_").slice(0, 180);
           const safeName = originalName.replace(/[^a-zA-Z0-9._-]/g, "_");
           const key = `consultations/${id}/${fileId}-${safeName}`;
           const mime = String(file.type || "application/octet-stream").toLowerCase();
