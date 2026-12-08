@@ -4,9 +4,64 @@ const params = new URLSearchParams(location.search);
 let requestedId = params.get("id");
 let accessKey = "";
 function showProtected() {
+  $("#access-overlay").classList.add("is-hidden");
+  document.body.classList.remove("access-lock-active", "access-unlocking");
   $("#access").classList.add("hidden");
   $("#protected-content").classList.remove("hidden");
 }
+function prepareLockImage() {
+  const image = $("#lock-image");
+  if (!image || image.dataset.keyed === "true") return;
+  const makeTransparent = () => {
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = image.naturalWidth;
+      canvas.height = image.naturalHeight;
+      const context = canvas.getContext("2d", { willReadFrequently: true });
+      context.drawImage(image, 0, 0);
+      const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+      const data = pixels.data;
+      for (let i = 0; i < data.length; i += 4) {
+        const red = data[i], green = data[i + 1], blue = data[i + 2];
+        if (red > 175 && blue > 175 && green < 105 && Math.abs(red - blue) < 100) data[i + 3] = 0;
+      }
+      context.putImageData(pixels, 0, 0);
+      image.src = canvas.toDataURL("image/png");
+      image.dataset.keyed = "true";
+    } catch (error) {
+      console.warn("[UGT Consultas] No se pudo preparar la transparencia del candado:", error);
+    }
+  };
+  if (image.complete && image.naturalWidth) makeTransparent();
+  else image.addEventListener("load", makeTransparent, { once: true });
+}
+function replayLockEntrance() {
+  document.body.classList.add("access-lock-active");
+  $("#access-overlay").classList.remove("is-hidden");
+  $("#access").classList.remove("hidden");
+  const stage = $(".lock-stage");
+  stage.classList.remove("lock-arrival");
+  void stage.offsetWidth;
+  stage.classList.add("lock-arrival");
+  prepareLockImage();
+}
+function playUnlockSequence() {
+  return new Promise(resolve => {
+    const overlay = $("#access-overlay");
+    const welcome = $("#access-welcome");
+    const stage = $(".lock-stage");
+    document.body.classList.add("access-unlocking");
+    welcome.classList.add("is-visible");
+    stage.classList.add("lock-opening");
+    window.setTimeout(() => stage.classList.add("lock-leaving"), 1150);
+    window.setTimeout(() => {
+      overlay.classList.add("is-hidden");
+      document.body.classList.remove("access-lock-active", "access-unlocking");
+      resolve();
+    }, 2150);
+  });
+}
+prepareLockImage();
 
 function escapeText(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -70,6 +125,7 @@ $("#access-form").addEventListener("submit", async event => {
     accessKey = password;
     $("#access-password").value = "";
     $("#access-error").textContent = "";
+    await playUnlockSequence();
     showProtected();
     await loadList();
   } catch (error) { $("#access-error").textContent = error.message; }
@@ -134,6 +190,10 @@ function lockInbox() {
   accessKey = "";
   $("#protected-content").classList.add("hidden");
   $("#access").classList.remove("hidden");
+  $("#access-overlay").classList.remove("is-hidden");
+  $("#access-welcome").classList.remove("is-visible");
+  $(".lock-stage").classList.remove("lock-opening", "lock-leaving");
+  replayLockEntrance();
   $("#access-password").value = "";
   $("#access-password").type = "password";
   $("#toggle-password").textContent = "👁";
