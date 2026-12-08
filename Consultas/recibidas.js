@@ -1,7 +1,13 @@
 const $ = selector => document.querySelector(selector);
 const worker = window.UGT_CONFIG?.workerUrl || "";
 const params = new URLSearchParams(location.search);
-let requestedId = params.get("id");\nconst ACCESS_KEY = "ugtConsultasAccess";\nlet accessKey = sessionStorage.getItem(ACCESS_KEY) || "";\nfunction showProtected() { $("#access").classList.add("hidden"); $("#protected-content").classList.remove("hidden"); }
+let requestedId = params.get("id");
+const ACCESS_KEY = "ugtConsultasAccess";
+let accessKey = sessionStorage.getItem(ACCESS_KEY) || "";
+function showProtected() {
+  $("#access").classList.add("hidden");
+  $("#protected-content").classList.remove("hidden");
+}
 
 function escapeText(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
