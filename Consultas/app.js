@@ -156,6 +156,7 @@ $("#changeDelegate").addEventListener("click",()=>{
   document.querySelectorAll('input[name="category"]').forEach(r=>{r.checked=false;});
   $("#privacy").checked=false;
   $("#question").value=""; $("#counter").textContent="0";
+  if(attachmentInput){ attachmentInput.value=""; attachmentList.innerHTML=""; }
   window.scrollTo({top:0,behavior:"smooth"});
 });
 
