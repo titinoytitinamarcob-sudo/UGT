@@ -19,12 +19,12 @@
   <meta name="twitter:title" content="Consultas recibidas · UGT FeSMC Sevilla">
   <meta name="twitter:description" content="Accede a la bandeja común de consultas del equipo de delegados de UGT FeSMC Sevilla.">
   <meta name="twitter:image" content="https://titinoytitinamarcob-sudo.github.io/UGT/Consultas/recibidas-imagen.jpg">
-  <link rel="stylesheet" href="styles.css?v=acceso-ojo-20261208">
+  <link rel="stylesheet" href="styles.css?v=candado-acceso-20261208">
   <title>UGT FeSMC Sevilla · Consultas recibidas</title>
   <script src="config.js"></script>
-  <script src="recibidas.js?v=clave-cada-carga-20261208" defer></script>
+  <script src="recibidas.js?v=candado-acceso-20261208" defer></script>
 </head>
-<body class="inbox-page">
+<body class="inbox-page access-lock-active">
   <main class="shell">
     <header class="brand inbox-brand">
       <img class="official-logo" src="logo-ugt-fesmc.png" alt="UGT FeSMC Sevilla">
@@ -34,16 +34,6 @@
       <p class="eyebrow">CANAL DE ATENCIÓN SINDICAL</p>
       <h1>Consultas recibidas</h1>
       <p>Bandeja común de consultas para el equipo de delegados.</p>
-    </section>
-    <section id="access" class="inbox-card" aria-live="polite">
-      <h2>Acceso para delegados</h2>
-      <p>Introduce la clave compartida del equipo para consultar la bandeja y sus documentos.</p>
-      <form id="access-form">
-        <label for="access-password">Clave de acceso</label>
-        <div class="access-password-wrap"><input id="access-password" type="password" autocomplete="current-password" required><button id="toggle-password" class="inbox-secondary password-toggle" type="button" aria-label="Mostrar contraseña" aria-pressed="false">👁</button></div>
-        <button class="inbox-secondary" type="submit">Entrar</button>
-        <p id="access-error" class="inbox-status" role="alert"></p>
-      </form>
     </section>
     <div id="protected-content" class="hidden">
     <section id="detail" class="inbox-card hidden" aria-live="polite"></section>
@@ -61,5 +51,24 @@
     </div>
     <footer>UGT · FeSMC Sevilla <span>Bandeja común</span></footer>
   </main>
+  <div id="access-overlay" class="access-overlay">
+    <section id="access" class="access-card" aria-live="polite">
+      <h2>Acceso para delegados</h2>
+      <p class="access-instruction">Introduce la clave del equipo para desbloquear la bandeja.</p>
+      <div class="lock-stage">
+        <img id="lock-image" class="lock-image" src="candado.png" alt="Candado UGT FeSMC Andalucía">
+        <form id="access-form" class="lock-form">
+          <label class="visually-hidden" for="access-password">Clave de acceso</label>
+          <div class="access-password-wrap">
+            <input id="access-password" type="password" autocomplete="current-password" placeholder="Contraseña" required>
+            <button id="toggle-password" class="password-toggle" type="button" aria-label="Mostrar contraseña" aria-pressed="false">👁</button>
+          </div>
+          <button class="access-submit" type="submit">DESBLOQUEAR</button>
+          <p id="access-error" class="access-error" role="alert"></p>
+        </form>
+      </div>
+      <p id="access-welcome" class="access-welcome" aria-live="polite">¡BIENVENIDO!</p>
+    </section>
+  </div>
 </body>
 </html>
