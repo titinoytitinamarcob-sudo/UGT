@@ -597,7 +597,7 @@ body.intro-video-revealed .shell{opacity:1;visibility:visible;transform:translat
 .lock-stage{
   position:relative;
   width:min(82vw,390px);
-  aspect-ratio:1392/1824;
+  aspect-ratio:1376/1927;
   flex:0 0 auto;
   margin:0 auto;
   transform-origin:50% 10%;
