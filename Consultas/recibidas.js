@@ -11,22 +11,53 @@ function showProtected() {
 }
 function prepareLockImage() {
   const image = $("#lock-image");
-  if (!image || image.dataset.keyed === "true") return;
+  const shackle = $("#lock-shackle");
+  if (!image || !shackle || image.dataset.keyed === "true") return;
   const makeTransparent = () => {
     try {
-      const canvas = document.createElement("canvas");
-      canvas.width = image.naturalWidth;
-      canvas.height = image.naturalHeight;
-      const context = canvas.getContext("2d", { willReadFrequently: true });
-      context.drawImage(image, 0, 0);
-      const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
-      const data = pixels.data;
-      for (let i = 0; i < data.length; i += 4) {
-        const red = data[i], green = data[i + 1], blue = data[i + 2];
-        if (red > 175 && blue > 175 && green < 105 && Math.abs(red - blue) < 100) data[i + 3] = 0;
-      }
-      context.putImageData(pixels, 0, 0);
-      image.src = canvas.toDataURL("image/png");
+      const makeCanvas = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
+        const context = canvas.getContext("2d", { willReadFrequently: true });
+        context.drawImage(image, 0, 0);
+        const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+        const data = pixels.data;
+        for (let i = 0; i < data.length; i += 4) {
+          const red = data[i], green = data[i + 1], blue = data[i + 2];
+          if (red > 175 && blue > 175 && green < 105 && Math.abs(red - blue) < 100) data[i + 3] = 0;
+        }
+        context.putImageData(pixels, 0, 0);
+        return { canvas, context };
+      };
+      const base = makeCanvas();
+      const arch = makeCanvas();
+      const drawShackleShape = context => {
+        context.beginPath();
+        context.moveTo(330, 690);
+        context.lineTo(330, 420);
+        context.bezierCurveTo(330, 270, 490, 150, 695, 150);
+        context.bezierCurveTo(900, 150, 1062, 270, 1062, 420);
+        context.lineTo(1062, 690);
+        context.lineTo(927, 690);
+        context.lineTo(927, 420);
+        context.bezierCurveTo(927, 330, 825, 265, 695, 265);
+        context.bezierCurveTo(565, 265, 465, 330, 465, 420);
+        context.lineTo(465, 690);
+        context.closePath();
+      };
+      base.context.save();
+      base.context.globalCompositeOperation = "destination-out";
+      drawShackleShape(base.context);
+      base.context.fill();
+      base.context.restore();
+      arch.context.save();
+      arch.context.globalCompositeOperation = "destination-in";
+      drawShackleShape(arch.context);
+      arch.context.fill();
+      arch.context.restore();
+      image.src = base.canvas.toDataURL("image/png");
+      shackle.src = arch.canvas.toDataURL("image/png");
       image.dataset.keyed = "true";
     } catch (error) {
       console.warn("[UGT Consultas] No se pudo preparar la transparencia del candado:", error);
