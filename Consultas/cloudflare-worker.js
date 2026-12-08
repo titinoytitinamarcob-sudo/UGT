@@ -13,7 +13,7 @@ const ALLOWED_MIME = new Set([
 const cors = origin => ({
   "Access-Control-Allow-Origin": origin,
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization",
   "Vary": "Origin"
 });
 
@@ -26,6 +26,23 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { headers: cors(origin) });
 
     const url = new URL(request.url);
+
+    // La bandeja y los adjuntos requieren la clave común del equipo.
+    if (url.pathname === "/login" && request.method === "POST") {
+      let body;
+      try { body = await request.json(); } catch { return json({ error: "Solicitud no válida" }, 400, origin); }
+      const supplied = String(body.password || "");
+      const expected = String(env.INBOX_PASSWORD || "");
+      if (!expected) return json({ error: "La clave de acceso aún no está configurada." }, 503, origin);
+      if (!safeEqual(supplied, expected)) return json({ error: "Clave incorrecta." }, 401, origin);
+      return json({ ok: true }, 200, origin);
+    }
+    const protectedPaths = ["/list", "/get", "/file", "/resolve"];
+    if (protectedPaths.includes(url.pathname)) {
+      const supplied = (request.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+      const expected = String(env.INBOX_PASSWORD || "");
+      if (!expected || !supplied || !safeEqual(supplied, expected)) return json({ error: "Acceso no autorizado. Introduce la clave del equipo." }, 401, origin);
+    }
 
     if (url.pathname === "/file" && request.method === "GET") {
       const id = String(url.searchParams.get("id") || "");
