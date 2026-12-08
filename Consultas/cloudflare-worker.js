@@ -32,7 +32,7 @@ export default {
       const fileId = String(url.searchParams.get("fileId") || "");
       if (!validId(id) || !validId(fileId)) return json({ error: "Archivo no válido" }, 400, origin);
       const attachment = await env.DB.prepare(
-        "SELECT id, consultation_id, object_key, file_name, mime_type FROM consultation_attachments WHERE id = ? AND consultation_id = ?"
+        "SELECT id, consultation_id, r2_key AS object_key, filename AS file_name, content_type AS mime_type FROM consultation_attachments WHERE id = ? AND consultation_id = ?"
       ).bind(fileId, id).first();
       if (!attachment) return json({ error: "El archivo no existe o la consulta ya no está disponible." }, 404, origin);
       const object = await env.FILES.get(attachment.object_key);
@@ -127,7 +127,7 @@ export default {
           });
           uploadedKeys.push(key);
           await env.DB.prepare(
-            "INSERT INTO consultation_attachments (id, consultation_id, object_key, file_name, mime_type, size, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
+            "INSERT INTO consultation_attachments (id, consultation_id, r2_key, filename, content_type, size, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
           ).bind(fileId, id, key, originalName, mime, file.size, createdAt).run();
         }
       } catch (error) {
@@ -196,7 +196,7 @@ export default {
     if (url.pathname === "/resolve") {
       const id = String(body.id || "");
       if (!validId(id)) return json({ error: "Consulta no válida" }, 400, origin);
-      const objects = await env.DB.prepare("SELECT object_key FROM consultation_attachments WHERE consultation_id = ?").bind(id).all();
+      const objects = await env.DB.prepare("SELECT r2_key AS object_key FROM consultation_attachments WHERE consultation_id = ?").bind(id).all();
       const keys = (objects.results || []).map(item => item.object_key);
       await env.DB.prepare("DELETE FROM consultation_attachments WHERE consultation_id = ?").bind(id).run();
       await env.DB.prepare("DELETE FROM consultations WHERE id = ?").bind(id).run();
@@ -211,7 +211,7 @@ export default {
 async function getAttachments(db, ids) {
   if (!ids.length) return {};
   const result = await db.prepare(
-    `SELECT id, consultation_id, file_name, mime_type, size FROM consultation_attachments WHERE consultation_id IN (${ids.map(() => "?").join(",")}) ORDER BY created_at ASC`
+    `SELECT id, consultation_id, filename AS file_name, content_type AS mime_type, size FROM consultation_attachments WHERE consultation_id IN (${ids.map(() => "?").join(",")}) ORDER BY created_at ASC`
   ).bind(...ids).all();
   const grouped = {};
   for (const item of result.results || []) {
