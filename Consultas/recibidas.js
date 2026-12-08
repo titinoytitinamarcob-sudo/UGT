@@ -87,7 +87,7 @@ function playUnlockSequence() {
     document.body.classList.add("access-unlocking");
     // El candado permanece inmóvil: solo se difumina y desvanece.
     stage.classList.add("lock-fading");
-    window.setTimeout(() => welcome.classList.add("is-visible"), 650);
+    welcome.classList.add("is-visible");
     window.setTimeout(() => {
       overlay.classList.add("is-hidden");
       document.body.classList.remove("access-lock-active", "access-unlocking");
