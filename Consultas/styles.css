@@ -560,10 +560,10 @@ body.intro-video-revealed .shell{opacity:1;visibility:visible;transform:translat
   justify-content:center;
   overflow:auto;
   padding:22px 14px;
-  background:rgba(20,12,14,.32);
+  background:rgba(8,6,7,.78);
   opacity:1;
   visibility:visible;
-  transition:opacity .75s ease,visibility .75s ease,background .5s ease;
+  transition:opacity .35s ease,visibility .35s ease,background .35s ease;
 }
 .access-overlay.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
 .access-card{
@@ -698,9 +698,9 @@ body.intro-video-revealed .shell{opacity:1;visibility:visible;transform:translat
   pointer-events:none;
 }
 .access-welcome.is-visible{animation:welcomePop .7s cubic-bezier(.16,.85,.25,1.25) .2s both}
-.lock-stage.lock-opening{animation:lockRelease .75s cubic-bezier(.2,.8,.25,1) both}
-.lock-stage.lock-leaving{animation:lockExitLeft .85s cubic-bezier(.55,.05,.8,.25) both}
-.access-unlocking .access-overlay{background:rgba(20,12,14,.16)}
+.lock-stage.lock-opening{animation:none!important}
+.lock-stage.lock-leaving{animation:lockVanish .34s ease-in both}
+.access-unlocking .access-overlay{background:rgba(8,6,7,.78)}
 @keyframes lockDrop{
   0%{opacity:0;transform:translateY(-115vh) rotate(-8deg)}
   72%{opacity:1;transform:translateY(12px) rotate(2deg)}
@@ -713,9 +713,9 @@ body.intro-video-revealed .shell{opacity:1;visibility:visible;transform:translat
   70%{transform:rotate(4deg) scale(1.035)}
   100%{transform:rotate(0) scale(1)}
 }
-@keyframes lockExitLeft{
-  0%{opacity:1;transform:translateX(0) rotate(0) scale(1)}
-  100%{opacity:0;transform:translateX(-125vw) rotate(-24deg) scale(.72)}
+@keyframes lockVanish{
+  0%{opacity:1;transform:scale(1)}
+  100%{opacity:0;transform:scale(.96)}
 }
 @keyframes welcomePop{
   0%{opacity:0;transform:translateY(18px) scale(.72)}
@@ -750,9 +750,5 @@ body.intro-video-revealed .shell{opacity:1;visibility:visible;transform:translat
   pointer-events:none;
   transform-origin:30% 36%;
 }
-.lock-stage.lock-opening .lock-shackle{animation:shackleRelease .75s cubic-bezier(.18,.8,.25,1) both}
-@keyframes shackleRelease{
-  0%{transform:rotate(0deg);filter:drop-shadow(0 0 0 rgba(0,0,0,0))}
-  42%{transform:rotate(25deg)}
-  100%{transform:rotate(58deg);filter:drop-shadow(0 10px 8px rgba(0,0,0,.25))}
-}
+.lock-stage.lock-opening .lock-shackle{animation:none!important}
+
