@@ -55,6 +55,12 @@
         <p class="question-notice">IMPORTANTE: Indica tu nombre y apellidos, tu teléfono de contacto y explica tu consulta.</p>
         <textarea id="question" maxlength="1800" rows="7" placeholder="Nombre y apellidos:\nTeléfono:\nConsulta:" required></textarea>
         <div class="counter"><span id="counter">0</span>/1800</div>
+        <div class="attachment-field">
+          <label for="attachments">Adjuntar archivos (opcional)</label>
+          <input id="attachments" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.txt,.doc,.docx,.xls,.xlsx">
+          <p class="attachment-help">Hasta 5 archivos · 10 MB por archivo · 25 MB en total. PDF, imágenes, TXT, Word y Excel.</p>
+          <ul id="attachmentList" class="attachment-list" aria-live="polite"></ul>
+        </div>
       </fieldset>
       <label class="privacy step-hidden" id="privacyStep"><input type="checkbox" id="privacy" required><span>He leído la información de privacidad y acepto que mi consulta se gestione por el equipo de atención sindical correspondiente al destinatario que he elegido.</span></label>
       <div class="trap step-hidden" id="trapStep" aria-hidden="true"><label>No rellenar <input id="website" tabindex="-1" autocomplete="off"></label></div>
