@@ -518,3 +518,17 @@ body.intro-video-revealed .shell{opacity:1;visibility:visible;transform:translat
 
 /* Aviso rojo para los datos de contacto dentro de la consulta */
 .question-notice{margin:13px 0 8px;padding:12px 14px;border:1px solid #e6a0a8;border-left:5px solid var(--red);border-radius:9px;background:#fff1f2;color:#b00018;font-size:13px;font-weight:800;line-height:1.5}
+
+
+/* Adjuntos opcionales en el formulario */
+.attachment-field{margin-top:22px;padding:16px;border:1px dashed #c9c9c9;border-radius:12px;background:#fafafa}
+.attachment-field>label{display:block;font-weight:700;margin-bottom:9px}
+.attachment-field input[type=file]{display:block;max-width:100%;font:inherit}
+.attachment-help{margin:8px 0 0;color:#666;font-size:.88rem;line-height:1.45}
+.attachment-list{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:7px}
+.attachment-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;background:#fff;border:1px solid #e3e3e3;border-radius:8px;font-size:.9rem;overflow-wrap:anywhere}
+.attachment-list button{flex:none;border:0;border-radius:7px;padding:6px 9px;background:#eee;color:#333;font:inherit;cursor:pointer}
+.consultation-attachments{margin:12px 0;padding:10px 12px;border-radius:9px;background:#f7f7f7}
+.consultation-attachments strong{display:block;margin-bottom:6px;font-size:.9rem}
+.consultation-attachments ul{margin:0;padding-left:19px}
+.consultation-attachments a{overflow-wrap:anywhere}
