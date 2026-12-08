@@ -35,6 +35,17 @@
       <h1>Consultas recibidas</h1>
       <p>Bandeja común de consultas para el equipo de delegados.</p>
     </section>
+    <section id="access" class="inbox-card" aria-live="polite">
+      <h2>Acceso para delegados</h2>
+      <p>Introduce la clave compartida del equipo para consultar la bandeja y sus documentos.</p>
+      <form id="access-form">
+        <label for="access-password">Clave de acceso</label>
+        <input id="access-password" type="password" autocomplete="current-password" required>
+        <button class="inbox-secondary" type="submit">Entrar</button>
+        <p id="access-error" class="inbox-status" role="alert"></p>
+      </form>
+    </section>
+    <div id="protected-content" class="hidden">
     <section id="detail" class="inbox-card hidden" aria-live="polite"></section>
     <section class="inbox-card">
       <div class="inbox-heading">
@@ -47,7 +58,7 @@
         <div id="consultations" class="consultation-list"></div>
       </div>
     </section>
-    <footer>UGT · FeSMC Sevilla <span>Bandeja común</span></footer>
+    </div>\n    <footer>UGT · FeSMC Sevilla <span>Bandeja común</span></footer>
   </main>
 </body>
 </html>
