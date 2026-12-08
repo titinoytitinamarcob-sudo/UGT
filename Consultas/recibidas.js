@@ -23,6 +23,7 @@ function renderCard(item, selected = false, showRecipient = true) {
     <div class="consultation-meta"><strong>${escapeText(item.category || "Consulta")}</strong><time>${escapeText(formatDate(item.created_at))}</time></div>
     ${showRecipient ? `<p class="consultation-recipient">Dirigida originalmente a: ${escapeText(item.recipient)}</p>` : ""}
     <p class="consultation-question">${escapeText(item.question)}</p>
+    ${item.attachments?.length ? `<div class="consultation-attachments"><strong>Archivos adjuntos (${item.attachments.length})</strong><ul>${item.attachments.map(file => `<li><a href="${worker}/file?id=${encodeURIComponent(item.id)}&fileId=${encodeURIComponent(file.id)}" target="_blank" rel="noopener">${escapeText(file.file_name)}</a> <small>(${(Number(file.size||0)/1024/1024).toFixed(2)} MB)</small></li>`).join("")}</ul></div>` : ""}
     <div class="consultation-actions">
       <button type="button" class="inbox-secondary copy-question" data-id="${escapeText(item.id)}">Copiar</button>
       <button type="button" class="inbox-resolve" data-id="${escapeText(item.id)}">Resuelta</button>
