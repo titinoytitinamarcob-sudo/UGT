@@ -697,10 +697,15 @@ body.intro-video-revealed .shell{opacity:1;visibility:visible;transform:translat
   transform:translateY(14px) scale(.8);
   pointer-events:none;
 }
-.access-welcome.is-visible{animation:welcomePop .7s cubic-bezier(.16,.85,.25,1.25) .2s both}
+.access-welcome.is-visible{animation:welcomePop .7s cubic-bezier(.16,.85,.25,1.25) both}
 .lock-stage.lock-opening{animation:none!important}
 .lock-stage.lock-opening .lock-shackle{animation:shackleOpen .28s cubic-bezier(.2,.8,.2,1) forwards}
 .lock-stage.lock-leaving{animation:lockVanish .16s ease-in both}
+.lock-stage.lock-fading{animation:lockFadeAway 1.05s ease-in-out forwards;pointer-events:none}
+@keyframes lockFadeAway{
+  0%{opacity:1;filter:blur(0);transform:none}
+  100%{opacity:0;filter:blur(9px);transform:none}
+}
 .access-unlocking .access-overlay{background:rgba(0,0,0,.94)}
 @keyframes lockDrop{
   0%{opacity:0;transform:translateY(-115vh) rotate(-8deg)}
