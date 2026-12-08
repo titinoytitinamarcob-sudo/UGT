@@ -1,4 +1,14 @@
 const DELEGATES = ["TOSCANO","RUMY","NENO","JOSE","BINETA","MARCELO","JUANMA","RAFA"];
+const MAX_FILES = 5;
+const MAX_FILE_SIZE = 10 * 1024 * 1024;
+const MAX_TOTAL_SIZE = 25 * 1024 * 1024;
+const ALLOWED_EXTENSIONS = new Set(["pdf","jpg","jpeg","png","webp","txt","doc","docx","xls","xlsx"]);
+const ALLOWED_MIME = new Set([
+  "application/pdf","image/jpeg","image/png","image/webp","text/plain",
+  "application/msword","application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.ms-excel","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "application/octet-stream"
+]);
 
 const cors = origin => ({
   "Access-Control-Allow-Origin": origin,
@@ -11,62 +21,122 @@ export default {
   async fetch(request, env, ctx) {
     const origin = request.headers.get("Origin") || "";
     const allowed = (env.ALLOWED_ORIGIN || "").split(",").map(x => x.trim()).filter(Boolean);
-    if (!allowed.includes(origin)) return new Response("Origin not allowed", { status: 403, headers: { "Vary": "Origin" } });
+    const isDirectFileDownload = new URL(request.url).pathname === "/file" && request.method === "GET";
+    if (!allowed.includes(origin) && !(isDirectFileDownload && !origin)) return new Response("Origin not allowed", { status: 403, headers: { "Vary": "Origin" } });
     if (request.method === "OPTIONS") return new Response(null, { headers: cors(origin) });
 
     const url = new URL(request.url);
+
+    if (url.pathname === "/file" && request.method === "GET") {
+      const id = String(url.searchParams.get("id") || "");
+      const fileId = String(url.searchParams.get("fileId") || "");
+      if (!validId(id) || !validId(fileId)) return json({ error: "Archivo no válido" }, 400, origin);
+      const attachment = await env.DB.prepare(
+        "SELECT id, consultation_id, r2_key AS object_key, filename AS file_name, content_type AS mime_type FROM consultation_attachments WHERE id = ? AND consultation_id = ?"
+      ).bind(fileId, id).first();
+      if (!attachment) return json({ error: "El archivo no existe o la consulta ya no está disponible." }, 404, origin);
+      const object = await env.FILES.get(attachment.object_key);
+      if (!object) return json({ error: "El archivo ya no está disponible." }, 404, origin);
+      const safeName = attachment.file_name.replace(/[\r\n"]/g, "_").replace(/\\/g, "_");
+      const headers = new Headers(cors(origin));
+      headers.set("Content-Type", attachment.mime_type || "application/octet-stream");
+      headers.set("Content-Disposition", `attachment; filename="${safeName}"; filename*=UTF-8''${encodeURIComponent(attachment.file_name)}`);
+      headers.set("Cache-Control", "private, no-store");
+      headers.set("X-Content-Type-Options", "nosniff");
+      return new Response(object.body, { headers });
+    }
+
     if (url.pathname === "/list" && request.method === "GET") {
       const result = await env.DB.prepare(
         "SELECT id, recipient, category, question, created_at FROM consultations ORDER BY created_at DESC"
       ).all();
-      return json({ ok: true, consultations: result.results || [] }, 200, origin);
+      const consultations = result.results || [];
+      const attachments = await getAttachments(env.DB, consultations.map(item => item.id));
+      for (const item of consultations) item.attachments = attachments[item.id] || [];
+      return json({ ok: true, consultations }, 200, origin);
     }
 
     if (url.pathname === "/get" && request.method === "GET") {
       const id = String(url.searchParams.get("id") || "");
-      if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ error: "Consulta no válida" }, 400, origin);
+      if (!validId(id)) return json({ error: "Consulta no válida" }, 400, origin);
       const item = await env.DB.prepare(
         "SELECT id, recipient, category, question, created_at FROM consultations WHERE id = ?"
       ).bind(id).first();
-      return item ? json({ ok: true, consultation: item }, 200, origin) : json({ error: "La consulta ya no existe o ha sido resuelta." }, 404, origin);
+      if (!item) return json({ error: "La consulta ya no existe o ha sido resuelta." }, 404, origin);
+      const attachments = await getAttachments(env.DB, [id]);
+      item.attachments = attachments[id] || [];
+      return json({ ok: true, consultation: item }, 200, origin);
     }
 
     if (request.method !== "POST") return json({ error: "Method not allowed" }, 405, origin);
 
-    let body;
-    try { body = await request.json(); }
-    catch { return json({ error: "Invalid JSON" }, 400, origin); }
-
-    if (url.pathname === "/activate") {
-      const id = String(body.id || "").toUpperCase();
-      const code = String(body.code || "");
-      if (!DELEGATES.includes(id) || !code) return json({ error: "Datos no válidos" }, 400, origin);
-      const expected = env["CODE_" + id];
-      if (!expected || !safeEqual(code, expected)) return json({ error: "Código incorrecto" }, 403, origin);
-      return json({ externalId: "ugt-" + id.toLowerCase() }, 200, origin);
-    }
-
-    if (url.pathname === "/resolve") {
-      const id = String(body.id || "");
-      if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ error: "Consulta no válida" }, 400, origin);
-      const result = await env.DB.prepare("DELETE FROM consultations WHERE id = ?").bind(id).run();
-      return json({ ok: true, deleted: result.meta?.changes > 0 }, 200, origin);
-    }
-
     if (url.pathname === "/send") {
-      const recipient = String(body.recipient || "").toUpperCase();
-      const category = String(body.category || "").slice(0, 40);
-      const question = String(body.question || "").trim();
-      if (body.website) return json({ ok: true }, 200, origin);
+      let recipient, category, question, website, files = [];
+      try {
+        if ((request.headers.get("Content-Type") || "").includes("multipart/form-data")) {
+          const form = await request.formData();
+          recipient = form.get("recipient");
+          category = form.get("category");
+          question = form.get("question");
+          website = form.get("website");
+          files = form.getAll("files").filter(file => file && typeof file.arrayBuffer === "function" && file.size > 0);
+        } else {
+          const body = await request.json();
+          recipient = body.recipient; category = body.category; question = body.question; website = body.website;
+        }
+      } catch {
+        return json({ error: "No se han podido leer los datos del formulario." }, 400, origin);
+      }
+      recipient = String(recipient || "").toUpperCase();
+      category = String(category || "").slice(0, 40);
+      question = String(question || "").trim();
+      if (website) return json({ ok: true }, 200, origin);
       if (!DELEGATES.includes(recipient) || !question || question.length > 1800) {
         return json({ error: "Consulta no válida" }, 400, origin);
       }
+      if (files.length > MAX_FILES) return json({ error: "Puedes adjuntar un máximo de 5 archivos." }, 400, origin);
+
+      let totalSize = 0;
+      for (const file of files) {
+        totalSize += file.size;
+        const extension = String(file.name || "").split(".").pop().toLowerCase();
+        const mime = String(file.type || "application/octet-stream").toLowerCase();
+        if (!ALLOWED_EXTENSIONS.has(extension) || !ALLOWED_MIME.has(mime)) {
+          return json({ error: "Formato no permitido. Usa PDF, JPG, PNG, WebP, TXT, DOC, DOCX, XLS o XLSX." }, 400, origin);
+        }
+        if (file.size > MAX_FILE_SIZE) return json({ error: "Cada archivo debe ocupar como máximo 10 MB." }, 400, origin);
+      }
+      if (totalSize > MAX_TOTAL_SIZE) return json({ error: "El tamaño total de los adjuntos no puede superar 25 MB." }, 400, origin);
 
       const id = crypto.randomUUID();
       const createdAt = new Date().toISOString();
-      await env.DB.prepare(
-        "INSERT INTO consultations (id, recipient, category, question, created_at) VALUES (?, ?, ?, ?, ?)"
-      ).bind(id, recipient, category, question, createdAt).run();
+      const uploadedKeys = [];
+      try {
+        await env.DB.prepare(
+          "INSERT INTO consultations (id, recipient, category, question, created_at) VALUES (?, ?, ?, ?, ?)"
+        ).bind(id, recipient, category, question, createdAt).run();
+        for (const file of files) {
+          const fileId = crypto.randomUUID();
+          const originalName = String(file.name || "adjunto").replace(/[\r\n]/g, "_").slice(0, 180);
+          const safeName = originalName.replace(/[^a-zA-Z0-9._-]/g, "_");
+          const key = `consultations/${id}/${fileId}-${safeName}`;
+          const mime = String(file.type || "application/octet-stream").toLowerCase();
+          await env.FILES.put(key, file.stream(), {
+            httpMetadata: { contentType: mime },
+            customMetadata: { consultationId: id, fileId }
+          });
+          uploadedKeys.push(key);
+          await env.DB.prepare(
+            "INSERT INTO consultation_attachments (id, consultation_id, r2_key, filename, content_type, size, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
+          ).bind(fileId, id, key, originalName, mime, file.size, createdAt).run();
+        }
+      } catch (error) {
+        await Promise.all(uploadedKeys.map(key => env.FILES.delete(key).catch(() => {})));
+        await env.DB.prepare("DELETE FROM consultation_attachments WHERE consultation_id = ?").bind(id).run().catch(() => {});
+        await env.DB.prepare("DELETE FROM consultations WHERE id = ?").bind(id).run().catch(() => {});
+        console.error("[UGT Consultas] Error guardando consulta o adjuntos:", error);
+        return json({ error: "No se ha podido guardar la consulta con sus adjuntos. Inténtalo de nuevo." }, 500, origin);
+      }
 
       const delegateNames = {
         TOSCANO: "Toscano", RUMY: "Rumy", NENO: "Neno", JOSE: "Jose",
@@ -78,8 +148,9 @@ export default {
       else if (recipient !== "NENO") coordinationIds = ["ugt-toscano", "ugt-rumy", "ugt-neno"];
 
       const title = "UGT · Nueva consulta";
-      const primaryContent = `${category}: ${question}`.slice(0, 1900);
-      const coordinationContent = `Destinatario original: ${delegateNames[recipient]}\n${category}: ${question}`.slice(0, 1900);
+      const attachmentNote = files.length ? ` · ${files.length} archivo(s) adjunto(s)` : "";
+      const primaryContent = `${category}: ${question}${attachmentNote}`.slice(0, 1900);
+      const coordinationContent = `Destinatario original: ${delegateNames[recipient]}\n${category}: ${question}${attachmentNote}`.slice(0, 1900);
       const detailUrl = `${env.PUBLIC_SITE_URL}recibidas.html?id=${encodeURIComponent(id)}`;
       const makePayload = (ids, content) => ({
         app_id: env.ONESIGNAL_APP_ID,
@@ -91,8 +162,6 @@ export default {
       });
       const notifications = [makePayload(primaryIds, primaryContent)];
       if (coordinationIds.length) notifications.push(makePayload(coordinationIds, coordinationContent));
-      // La consulta ya está guardada en D1. Las notificaciones se procesan
-      // en segundo plano para que OneSignal no deje bloqueado el formulario.
       const notificationTask = Promise.all(notifications.map(async payload => {
         try {
           const result = await fetch("https://api.onesignal.com/notifications", {
@@ -111,10 +180,48 @@ export default {
       return json({ ok: true, id, notificationQueued: true, coordinationCopySent: coordinationIds.length > 0 }, 200, origin);
     }
 
+    let body;
+    try { body = await request.json(); }
+    catch { return json({ error: "Invalid JSON" }, 400, origin); }
+
+    if (url.pathname === "/activate") {
+      const id = String(body.id || "").toUpperCase();
+      const code = String(body.code || "");
+      if (!DELEGATES.includes(id) || !code) return json({ error: "Datos no válidos" }, 400, origin);
+      const expected = env["CODE_" + id];
+      if (!expected || !safeEqual(code, expected)) return json({ error: "Código incorrecto" }, 403, origin);
+      return json({ externalId: "ugt-" + id.toLowerCase() }, 200, origin);
+    }
+
+    if (url.pathname === "/resolve") {
+      const id = String(body.id || "");
+      if (!validId(id)) return json({ error: "Consulta no válida" }, 400, origin);
+      const objects = await env.DB.prepare("SELECT r2_key AS object_key FROM consultation_attachments WHERE consultation_id = ?").bind(id).all();
+      const keys = (objects.results || []).map(item => item.object_key);
+      await env.DB.prepare("DELETE FROM consultation_attachments WHERE consultation_id = ?").bind(id).run();
+      await env.DB.prepare("DELETE FROM consultations WHERE id = ?").bind(id).run();
+      await Promise.all(keys.map(key => env.FILES.delete(key).catch(error => console.error("[UGT Consultas] No se pudo borrar un adjunto:", error))));
+      return json({ ok: true, deleted: true }, 200, origin);
+    }
+
     return json({ error: "Not found" }, 404, origin);
   }
 };
 
+async function getAttachments(db, ids) {
+  if (!ids.length) return {};
+  const result = await db.prepare(
+    `SELECT id, consultation_id, filename AS file_name, content_type AS mime_type, size FROM consultation_attachments WHERE consultation_id IN (${ids.map(() => "?").join(",")}) ORDER BY created_at ASC`
+  ).bind(...ids).all();
+  const grouped = {};
+  for (const item of result.results || []) {
+    (grouped[item.consultation_id] ||= []).push({
+      id: item.id, file_name: item.file_name, mime_type: item.mime_type, size: item.size
+    });
+  }
+  return grouped;
+}
+function validId(id) { return /^[0-9a-f-]{36}$/i.test(id); }
 function json(data, status, origin) {
   return new Response(JSON.stringify(data), {
     status,
