@@ -715,9 +715,8 @@ body.intro-video-revealed .shell{opacity:1;visibility:visible;transform:translat
   100%{transform:rotate(0) scale(1)}
 }
 @keyframes shackleOpen{
-  0%{opacity:1;transform:rotate(0deg)}
-  65%{opacity:1;transform:rotate(58deg)}
-  100%{opacity:0;transform:rotate(72deg)}
+  0%{opacity:1;transform:rotate(0deg) translate(0,0)}
+  100%{opacity:1;transform:rotate(68deg) translate(8%,-2%)}
 }
 @keyframes lockVanish{
   0%{opacity:1;transform:scale(1)}
