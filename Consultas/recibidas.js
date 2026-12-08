@@ -67,7 +67,7 @@ $("#access-form").addEventListener("submit", async event => {
     $("#access-password").value = "";
     $("#access-error").textContent = "";
     showProtected();
-    await if (accessKey) { showProtected(); loadList(); }
+    await loadList();
   } catch (error) { $("#access-error").textContent = error.message; }
   finally { button.disabled = false; }
 });
@@ -109,6 +109,14 @@ document.addEventListener("click", async event => {
       resolve.disabled = false;
     }
   }
+});
+$("#toggle-password").addEventListener("click", () => {
+  const input = $("#access-password");
+  const visible = input.type === "password";
+  input.type = visible ? "text" : "password";
+  $("#toggle-password").setAttribute("aria-label", visible ? "Ocultar contraseña" : "Mostrar contraseña");
+  $("#toggle-password").setAttribute("aria-pressed", String(visible));
+  $("#toggle-password").textContent = visible ? "🙈" : "👁";
 });
 $("#refresh").addEventListener("click", loadList);
 $("#toggle-list").addEventListener("click", () => {
