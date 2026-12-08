@@ -143,7 +143,7 @@ function lockInbox() {
   $("#toggle-password").setAttribute("aria-label", "Mostrar contraseña");
   $("#toggle-password").setAttribute("aria-pressed", "false");
   $("#access-error").textContent = "";
-  $("#access-form button[type="submit"]").disabled = false;
+  $("#access-form button[type=submit]").disabled = false;
 }
 history.pushState({ ugtInbox: true }, "", location.href);
 window.addEventListener("popstate", () => {
