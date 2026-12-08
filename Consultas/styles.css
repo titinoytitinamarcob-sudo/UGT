@@ -701,10 +701,10 @@ body.intro-video-revealed .shell{opacity:1;visibility:visible;transform:translat
 .lock-stage.lock-opening{animation:none!important}
 .lock-stage.lock-opening .lock-shackle{animation:shackleOpen .28s cubic-bezier(.2,.8,.2,1) forwards}
 .lock-stage.lock-leaving{animation:lockVanish .16s ease-in both}
-.lock-stage.lock-fading{animation:lockFadeAway 1.05s ease-in-out forwards;pointer-events:none}
+.lock-stage.lock-fading{animation:lockFadeAway 1.2s ease-in-out forwards!important;pointer-events:none}
 @keyframes lockFadeAway{
-  0%{opacity:1;filter:blur(0);transform:none}
-  100%{opacity:0;filter:blur(9px);transform:none}
+  0%{opacity:1;filter:blur(0);transform:translateY(0) rotate(0) scale(1)}
+  100%{opacity:0;filter:blur(12px);transform:translateY(0) rotate(0) scale(1)}
 }
 .access-unlocking .access-overlay{background:rgba(0,0,0,.94)}
 @keyframes lockDrop{
