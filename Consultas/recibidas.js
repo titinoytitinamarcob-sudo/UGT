@@ -87,12 +87,13 @@ function playUnlockSequence() {
     document.body.classList.add("access-unlocking");
     welcome.classList.add("is-visible");
     stage.classList.add("lock-opening");
-    window.setTimeout(() => stage.classList.add("lock-leaving"), 300);
+    // El arco queda abierto y visible durante dos segundos antes de retirar el candado.
+    window.setTimeout(() => stage.classList.add("lock-leaving"), 2350);
     window.setTimeout(() => {
       overlay.classList.add("is-hidden");
       document.body.classList.remove("access-lock-active", "access-unlocking");
       resolve();
-    }, 520);
+    }, 2530);
   });
 }
 replayLockEntrance();
