@@ -33,6 +33,8 @@ function prepareLockImage() {
       const base = makeCanvas();
       const arch = makeCanvas();
       const drawShackleShape = context => {
+        context.save();
+        context.scale(image.naturalWidth / 1376, image.naturalHeight / 1927);
         context.beginPath();
         context.moveTo(330, 690);
         context.lineTo(330, 420);
@@ -45,6 +47,7 @@ function prepareLockImage() {
         context.bezierCurveTo(565, 265, 465, 330, 465, 420);
         context.lineTo(465, 690);
         context.closePath();
+        context.restore();
       };
       base.context.save();
       base.context.globalCompositeOperation = "destination-out";
@@ -83,12 +86,13 @@ function playUnlockSequence() {
     const stage = $(".lock-stage");
     document.body.classList.add("access-unlocking");
     welcome.classList.add("is-visible");
-    window.setTimeout(() => stage.classList.add("lock-leaving"), 220);
+    stage.classList.add("lock-opening");
+    window.setTimeout(() => stage.classList.add("lock-leaving"), 300);
     window.setTimeout(() => {
       overlay.classList.add("is-hidden");
       document.body.classList.remove("access-lock-active", "access-unlocking");
       resolve();
-    }, 780);
+    }, 520);
   });
 }
 replayLockEntrance();
