@@ -1,7 +1,7 @@
 const $ = selector => document.querySelector(selector);
 const worker = window.UGT_CONFIG?.workerUrl || "";
 const params = new URLSearchParams(location.search);
-let requestedId = params.get("id");
+let requestedId = params.get("id");\nconst ACCESS_KEY = "ugtConsultasAccess";\nlet accessKey = sessionStorage.getItem(ACCESS_KEY) || "";\nfunction showProtected() { $("#access").classList.add("hidden"); $("#protected-content").classList.remove("hidden"); }
 
 function escapeText(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -13,7 +13,7 @@ function formatDate(value) {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleString("es-ES", { dateStyle:"medium", timeStyle:"short" });
 }
 async function api(path, options = {}) {
-  const response = await fetch(worker + path, { ...options, headers: { "Content-Type":"application/json", ...(options.headers || {}) } });
+  const response = await fetch(worker + path, { ...options, headers: { "Content-Type":"application/json", ...(accessKey ? { "Authorization": "Bearer " + accessKey } : {}), ...(options.headers || {}) } });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error || "No se ha podido completar la operación.");
   return data;
@@ -23,7 +23,7 @@ function renderCard(item, selected = false, showRecipient = true) {
     <div class="consultation-meta"><strong>${escapeText(item.category || "Consulta")}</strong><time>${escapeText(formatDate(item.created_at))}</time></div>
     ${showRecipient ? `<p class="consultation-recipient">Dirigida originalmente a: ${escapeText(item.recipient)}</p>` : ""}
     <p class="consultation-question">${escapeText(item.question)}</p>
-    ${item.attachments?.length ? `<div class="consultation-attachments"><strong>Archivos adjuntos (${item.attachments.length})</strong><ul>${item.attachments.map(file => `<li><a href="${worker}/file?id=${encodeURIComponent(item.id)}&fileId=${encodeURIComponent(file.id)}" target="_blank" rel="noopener">${escapeText(file.file_name)}</a> <small>(${(Number(file.size||0)/1024/1024).toFixed(2)} MB)</small></li>`).join("")}</ul></div>` : ""}
+    ${item.attachments?.length ? `<div class="consultation-attachments"><strong>Archivos adjuntos (${item.attachments.length})</strong><ul>${item.attachments.map(file => `<li><a href="${worker}/file?id=${encodeURIComponent(item.id)}&fileId=${encodeURIComponent(file.id)}" class="protected-file" data-id="${escapeText(item.id)}" data-file-id="${escapeText(file.id)}">${escapeText(file.file_name)}</a> <small>(${(Number(file.size||0)/1024/1024).toFixed(2)} MB)</small></li>`).join("")}</ul></div>` : ""}
     <div class="consultation-actions">
       <button type="button" class="inbox-secondary copy-question" data-id="${escapeText(item.id)}">Copiar</button>
       <button type="button" class="inbox-resolve" data-id="${escapeText(item.id)}">Resuelta</button>
@@ -52,7 +52,39 @@ async function showRequested(id) {
     $("#detail").textContent = error.message;
   }
 }
+$("#access-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = event.currentTarget.querySelector("button");
+  const password = $("#access-password").value;
+  button.disabled = true;
+  $("#access-error").textContent = "Comprobando clave…";
+  try {
+    const response = await fetch(worker + "/login", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({password}) });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "No se ha podido validar la clave.");
+    accessKey = password;
+    sessionStorage.setItem(ACCESS_KEY, password);
+    $("#access-password").value = "";
+    $("#access-error").textContent = "";
+    showProtected();
+    await if (accessKey) { showProtected(); loadList(); }
+  } catch (error) { $("#access-error").textContent = error.message; }
+  finally { button.disabled = false; }
+});
 document.addEventListener("click", async event => {
+  const fileLink = event.target.closest(".protected-file");
+  if (fileLink) {
+    event.preventDefault();
+    try {
+      const response = await fetch(fileLink.href, { headers: { "Authorization": "Bearer " + accessKey } });
+      if (!response.ok) throw new Error("No se ha podido descargar el archivo.");
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = fileLink.textContent; a.click();
+      URL.revokeObjectURL(url);
+    } catch (error) { alert(error.message); }
+    return;
+  }
   const copy = event.target.closest(".copy-question");
   const resolve = event.target.closest(".inbox-resolve");
   if (copy) {
