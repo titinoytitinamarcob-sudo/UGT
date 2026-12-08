@@ -4,9 +4,95 @@ const params = new URLSearchParams(location.search);
 let requestedId = params.get("id");
 let accessKey = "";
 function showProtected() {
+  $("#access-overlay").classList.add("is-hidden");
+  document.body.classList.remove("access-lock-active", "access-unlocking");
   $("#access").classList.add("hidden");
   $("#protected-content").classList.remove("hidden");
 }
+function prepareLockImage() {
+  const image = $("#lock-image");
+  const shackle = $("#lock-shackle");
+  if (!image || !shackle || image.dataset.keyed === "true") return;
+  const makeTransparent = () => {
+    try {
+      const makeCanvas = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
+        const context = canvas.getContext("2d", { willReadFrequently: true });
+        context.drawImage(image, 0, 0);
+        const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+        const data = pixels.data;
+        for (let i = 0; i < data.length; i += 4) {
+          const red = data[i], green = data[i + 1], blue = data[i + 2];
+          if (red > 175 && blue > 175 && green < 105 && Math.abs(red - blue) < 100) data[i + 3] = 0;
+        }
+        context.putImageData(pixels, 0, 0);
+        return { canvas, context };
+      };
+      const base = makeCanvas();
+      const arch = makeCanvas();
+      const drawShackleShape = context => {
+        context.beginPath();
+        context.moveTo(330, 690);
+        context.lineTo(330, 420);
+        context.bezierCurveTo(330, 270, 490, 150, 695, 150);
+        context.bezierCurveTo(900, 150, 1062, 270, 1062, 420);
+        context.lineTo(1062, 690);
+        context.lineTo(927, 690);
+        context.lineTo(927, 420);
+        context.bezierCurveTo(927, 330, 825, 265, 695, 265);
+        context.bezierCurveTo(565, 265, 465, 330, 465, 420);
+        context.lineTo(465, 690);
+        context.closePath();
+      };
+      base.context.save();
+      base.context.globalCompositeOperation = "destination-out";
+      drawShackleShape(base.context);
+      base.context.fill();
+      base.context.restore();
+      arch.context.save();
+      arch.context.globalCompositeOperation = "destination-in";
+      drawShackleShape(arch.context);
+      arch.context.fill();
+      arch.context.restore();
+      image.src = base.canvas.toDataURL("image/png");
+      shackle.src = arch.canvas.toDataURL("image/png");
+      image.dataset.keyed = "true";
+    } catch (error) {
+      console.warn("[UGT Consultas] No se pudo preparar la transparencia del candado:", error);
+    }
+  };
+  if (image.complete && image.naturalWidth) makeTransparent();
+  else image.addEventListener("load", makeTransparent, { once: true });
+}
+function replayLockEntrance() {
+  document.body.classList.add("access-lock-active");
+  $("#access-overlay").classList.remove("is-hidden");
+  $("#access").classList.remove("hidden");
+  const stage = $(".lock-stage");
+  stage.classList.remove("lock-arrival");
+  void stage.offsetWidth;
+  stage.classList.add("lock-arrival");
+  prepareLockImage();
+}
+function playUnlockSequence() {
+  return new Promise(resolve => {
+    const overlay = $("#access-overlay");
+    const welcome = $("#access-welcome");
+    const stage = $(".lock-stage");
+    document.body.classList.add("access-unlocking");
+    welcome.classList.add("is-visible");
+    stage.classList.add("lock-opening");
+    window.setTimeout(() => stage.classList.add("lock-leaving"), 1150);
+    window.setTimeout(() => {
+      overlay.classList.add("is-hidden");
+      document.body.classList.remove("access-lock-active", "access-unlocking");
+      resolve();
+    }, 2150);
+  });
+}
+replayLockEntrance();
 
 function escapeText(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -59,7 +145,7 @@ async function showRequested(id) {
 }
 $("#access-form").addEventListener("submit", async event => {
   event.preventDefault();
-  const button = event.currentTarget.querySelector("button");
+  const button = event.currentTarget.querySelector('button[type="submit"]');
   const password = $("#access-password").value;
   button.disabled = true;
   $("#access-error").textContent = "Comprobando clave…";
@@ -70,6 +156,7 @@ $("#access-form").addEventListener("submit", async event => {
     accessKey = password;
     $("#access-password").value = "";
     $("#access-error").textContent = "";
+    await playUnlockSequence();
     showProtected();
     await loadList();
   } catch (error) { $("#access-error").textContent = error.message; }
@@ -134,6 +221,10 @@ function lockInbox() {
   accessKey = "";
   $("#protected-content").classList.add("hidden");
   $("#access").classList.remove("hidden");
+  $("#access-overlay").classList.remove("is-hidden");
+  $("#access-welcome").classList.remove("is-visible");
+  $(".lock-stage").classList.remove("lock-opening", "lock-leaving");
+  replayLockEntrance();
   $("#access-password").value = "";
   $("#access-password").type = "password";
   $("#toggle-password").textContent = "👁";
