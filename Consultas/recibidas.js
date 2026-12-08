@@ -61,7 +61,7 @@ function playUnlockSequence() {
     }, 2150);
   });
 }
-prepareLockImage();
+replayLockEntrance();
 
 function escapeText(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -114,7 +114,7 @@ async function showRequested(id) {
 }
 $("#access-form").addEventListener("submit", async event => {
   event.preventDefault();
-  const button = event.currentTarget.querySelector("button");
+  const button = event.currentTarget.querySelector('button[type="submit"]');
   const password = $("#access-password").value;
   button.disabled = true;
   $("#access-error").textContent = "Comprobando clave…";
