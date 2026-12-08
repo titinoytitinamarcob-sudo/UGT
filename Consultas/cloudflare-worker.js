@@ -39,7 +39,7 @@ export default {
     }
     const protectedPaths = ["/list", "/get", "/file", "/resolve"];
     if (protectedPaths.includes(url.pathname)) {
-      const supplied = (request.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+      const supplied = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
       const expected = String(env.INBOX_PASSWORD || "");
       if (!expected || !supplied || !safeEqual(supplied, expected)) return json({ error: "Acceso no autorizado. Introduce la clave del equipo." }, 401, origin);
     }
