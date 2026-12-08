@@ -118,4 +118,4 @@ $("#toggle-list").addEventListener("click", () => {
   $("#toggle-list").setAttribute("aria-expanded", String(opening));
   $("#toggle-list").textContent = opening ? "Ocultar consultas" : "Ver todas las consultas";
 });
-loadList();
+if (accessKey) { showProtected(); loadList(); }
