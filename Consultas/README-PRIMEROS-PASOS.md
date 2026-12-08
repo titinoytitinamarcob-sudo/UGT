@@ -89,3 +89,18 @@ Antes de que funcione, hay que crear y enlazar la base de datos D1:
 El Worker necesita también las variables y secretos de OneSignal que ya estaban configurados. La nueva bandeja utiliza los endpoints `/list`, `/get` y `/resolve`; el envío guarda la consulta y dirige el Push a `recibidas.html?id=...`.
 
 **Acceso abierto:** tal como se ha solicitado, no hay contraseñas ni permisos individuales. Cualquier persona que conozca o encuentre la URL de `recibidas.html` podrá ver las consultas y eliminarlas. El botón «Resuelta» pide confirmación y después borra el registro de D1; no hay papelera ni recuperación desde la aplicación.
+
+## 8. Activar los archivos adjuntos (Cloudflare R2)
+
+El formulario permite adjuntar hasta 5 archivos por consulta, con un máximo de 10 MB por archivo y 25 MB en total. Formatos admitidos: PDF, JPG/JPEG, PNG, WebP, TXT, DOC/DOCX y XLS/XLSX.
+
+1. En **Workers & Pages → ugt-consultas → Settings → Bindings**, añade un binding de tipo **R2 bucket**.
+2. Como variable/binding name escribe exactamente `FILES`.
+3. Selecciona el bucket `ugt-consultas-archivos` y guarda.
+4. Abre la base de datos D1 `ugt-consultas-db` y ejecuta el contenido completo de `adjuntos-schema.sql` en la consola SQL. No vuelvas a ejecutar ni sustituyas el esquema anterior: este archivo solo crea la tabla adicional de metadatos.
+5. Despliega el Worker actualizado de esta rama después de añadir el binding y la tabla.
+
+Los archivos se guardan en el bucket privado y se descargan a través del Worker. La bandeja conserva el acceso abierto solicitado: cualquier persona que conozca su URL podrá ver las consultas y descargar sus adjuntos. Al marcar una consulta como resuelta se eliminan sus metadatos y los objetos correspondientes de R2.
+
+**Importante:** no publiques el formulario actualizado hasta completar el binding, ejecutar la migración D1 y probar el envío, la descarga y la eliminación de una consulta de prueba.
+
