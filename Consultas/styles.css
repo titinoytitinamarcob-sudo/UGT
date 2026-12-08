@@ -684,17 +684,22 @@ body.intro-video-revealed .shell{opacity:1;visibility:visible;transform:translat
 }
 .visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 .access-welcome{
-  position:relative;
-  z-index:2;
-  margin:-5px 0 0;
-  color:#fff;
-  font-size:clamp(27px,7vw,43px);
+  position:fixed;
+  z-index:10001;
+  left:50%;
+  top:50%;
+  width:max-content;
+  max-width:90vw;
+  margin:0;
+  color:#ff001e;
+  font-size:clamp(30px,8vw,48px);
   line-height:1.05;
   font-weight:1000;
   letter-spacing:1.5px;
-  text-shadow:0 3px 18px rgba(0,0,0,.65),0 0 22px rgba(255,255,255,.25);
+  text-align:center;
+  text-shadow:0 3px 18px rgba(0,0,0,.8),0 0 18px rgba(255,0,30,.55);
   opacity:0;
-  transform:translateY(14px) scale(.8);
+  transform:translate(-50%,-50%) scale(.8);
   pointer-events:none;
 }
 .access-welcome.is-visible{animation:welcomePop .7s cubic-bezier(.16,.85,.25,1.25) both}
@@ -728,9 +733,9 @@ body.intro-video-revealed .shell{opacity:1;visibility:visible;transform:translat
   100%{opacity:0;transform:scale(.94)}
 }
 @keyframes welcomePop{
-  0%{opacity:0;transform:translateY(18px) scale(.72)}
-  75%{opacity:1;transform:translateY(-3px) scale(1.06)}
-  100%{opacity:1;transform:translateY(0) scale(1)}
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.72)}
+  75%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}
+  100%{opacity:1;transform:translate(-50%,-50%) scale(1)}
 }
 @media(max-height:700px){
   .access-overlay{padding:10px}
