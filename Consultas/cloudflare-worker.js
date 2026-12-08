@@ -112,6 +112,9 @@ export default {
       const createdAt = new Date().toISOString();
       const uploadedKeys = [];
       try {
+        await env.DB.prepare(
+          "INSERT INTO consultations (id, recipient, category, question, created_at) VALUES (?, ?, ?, ?, ?)"
+        ).bind(id, recipient, category, question, createdAt).run();
         for (const file of files) {
           const fileId = crypto.randomUUID();
           const originalName = String(file.name || "adjunto").replace(/[\\r\\n]/g, "_").slice(0, 180);
@@ -127,12 +130,10 @@ export default {
             "INSERT INTO consultation_attachments (id, consultation_id, object_key, file_name, mime_type, size, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
           ).bind(fileId, id, key, originalName, mime, file.size, createdAt).run();
         }
-        await env.DB.prepare(
-          "INSERT INTO consultations (id, recipient, category, question, created_at) VALUES (?, ?, ?, ?, ?)"
-        ).bind(id, recipient, category, question, createdAt).run();
       } catch (error) {
         await Promise.all(uploadedKeys.map(key => env.FILES.delete(key).catch(() => {})));
         await env.DB.prepare("DELETE FROM consultation_attachments WHERE consultation_id = ?").bind(id).run().catch(() => {});
+        await env.DB.prepare("DELETE FROM consultations WHERE id = ?").bind(id).run().catch(() => {});
         console.error("[UGT Consultas] Error guardando consulta o adjuntos:", error);
         return json({ error: "No se ha podido guardar la consulta con sus adjuntos. Inténtalo de nuevo." }, 500, origin);
       }
