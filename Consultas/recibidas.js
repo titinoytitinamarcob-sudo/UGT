@@ -54,6 +54,11 @@ function prepareLockImage() {
       drawShackleShape(base.context);
       base.context.fill();
       base.context.restore();
+      // Vaciar por completo la zona donde aparece el arco original.
+      // El arco se conserva únicamente en la capa independiente "arch".
+      const scaleX = image.naturalWidth / 1376;
+      const scaleY = image.naturalHeight / 1927;
+      base.context.clearRect(250 * scaleX, 90 * scaleY, 880 * scaleX, 610 * scaleY);
       arch.context.save();
       arch.context.globalCompositeOperation = "destination-in";
       drawShackleShape(arch.context);
