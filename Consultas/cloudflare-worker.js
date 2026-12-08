@@ -21,7 +21,8 @@ export default {
   async fetch(request, env, ctx) {
     const origin = request.headers.get("Origin") || "";
     const allowed = (env.ALLOWED_ORIGIN || "").split(",").map(x => x.trim()).filter(Boolean);
-    if (!allowed.includes(origin)) return new Response("Origin not allowed", { status: 403, headers: { "Vary": "Origin" } });
+    const isDirectFileDownload = new URL(request.url).pathname === "/file" && request.method === "GET";
+    if (!allowed.includes(origin) && !(isDirectFileDownload && !origin)) return new Response("Origin not allowed", { status: 403, headers: { "Vary": "Origin" } });
     if (request.method === "OPTIONS") return new Response(null, { headers: cors(origin) });
 
     const url = new URL(request.url);
@@ -196,6 +197,7 @@ export default {
       if (!validId(id)) return json({ error: "Consulta no válida" }, 400, origin);
       const objects = await env.DB.prepare("SELECT object_key FROM consultation_attachments WHERE consultation_id = ?").bind(id).all();
       const keys = (objects.results || []).map(item => item.object_key);
+      await env.DB.prepare("DELETE FROM consultation_attachments WHERE consultation_id = ?").bind(id).run();
       await env.DB.prepare("DELETE FROM consultations WHERE id = ?").bind(id).run();
       await Promise.all(keys.map(key => env.FILES.delete(key).catch(error => console.error("[UGT Consultas] No se pudo borrar un adjunto:", error))));
       return json({ ok: true, deleted: true }, 200, origin);
