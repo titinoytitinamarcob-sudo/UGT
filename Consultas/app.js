@@ -156,6 +156,7 @@ $("#changeDelegate").addEventListener("click",()=>{
   document.querySelectorAll('input[name="category"]').forEach(r=>{r.checked=false;});
   $("#privacy").checked=false;
   $("#question").value=""; $("#counter").textContent="0";
+  if(attachmentInput){ attachmentInput.value=""; attachmentList.innerHTML=""; }
   window.scrollTo({top:0,behavior:"smooth"});
 });
 
@@ -164,6 +165,37 @@ document.querySelectorAll('input[name="category"]').forEach(r=>r.addEventListene
   $("#questionStep").scrollIntoView({behavior:"smooth",block:"center"});
 }));
 $("#question").addEventListener("input",e=>$("#counter").textContent=e.target.value.length);
+
+const attachmentInput=$("#attachments");
+const attachmentList=$("#attachmentList");
+if(attachmentInput && attachmentList){
+  attachmentInput.addEventListener("change",()=>{
+    const files=[...attachmentInput.files];
+    const total=files.reduce((sum,file)=>sum+file.size,0);
+    if(files.length>5 || files.some(file=>file.size>10*1024*1024) || total>25*1024*1024){
+      alert("Puedes adjuntar hasta 5 archivos, de 10 MB cada uno y 25 MB en total.");
+      attachmentInput.value="";
+      attachmentList.innerHTML="";
+      return;
+    }
+    attachmentList.innerHTML="";
+    files.forEach((file,index)=>{
+      const item=document.createElement("li");
+      const name=document.createElement("span");
+      name.textContent=file.name+" ("+(file.size/1024/1024).toFixed(2)+" MB)";
+      const remove=document.createElement("button");
+      remove.type="button"; remove.textContent="Quitar"; remove.setAttribute("aria-label","Quitar "+file.name);
+      remove.addEventListener("click",()=>{
+        const transfer=new DataTransfer();
+        [...attachmentInput.files].forEach((current,i)=>{if(i!==index) transfer.items.add(current);});
+        attachmentInput.files=transfer.files;
+        attachmentInput.dispatchEvent(new Event("change"));
+      });
+      item.append(name,remove);
+      attachmentList.appendChild(item);
+    });
+  });
+}
 
 $("#consultForm").addEventListener("submit", async e=>{
   e.preventDefault();
@@ -178,9 +210,15 @@ $("#consultForm").addEventListener("submit", async e=>{
   }
   const btn=$("#sendButton"); btn.disabled=true; btn.textContent="Enviando…";
   try{
+    const formData=new FormData();
+    formData.append("recipient",recipient);
+    formData.append("category",category);
+    formData.append("question",question);
+    formData.append("website","");
+    [...(attachmentInput?.files || [])].forEach(file=>formData.append("files",file,file.name));
     const response=await fetch(window.UGT_CONFIG.workerUrl+"/send",{
-      method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({recipient,category,question,website:""})
+      method:"POST",
+      body:formData
     });
     const data=await response.json();
     if(!response.ok) throw new Error(data.error||"No se pudo enviar la consulta.");
