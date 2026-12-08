@@ -83,13 +83,12 @@ function playUnlockSequence() {
     const stage = $(".lock-stage");
     document.body.classList.add("access-unlocking");
     welcome.classList.add("is-visible");
-    stage.classList.add("lock-opening");
-    window.setTimeout(() => stage.classList.add("lock-leaving"), 1150);
+    window.setTimeout(() => stage.classList.add("lock-leaving"), 220);
     window.setTimeout(() => {
       overlay.classList.add("is-hidden");
       document.body.classList.remove("access-lock-active", "access-unlocking");
       resolve();
-    }, 2150);
+    }, 780);
   });
 }
 replayLockEntrance();
