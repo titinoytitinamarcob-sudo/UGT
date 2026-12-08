@@ -2,8 +2,7 @@ const $ = selector => document.querySelector(selector);
 const worker = window.UGT_CONFIG?.workerUrl || "";
 const params = new URLSearchParams(location.search);
 let requestedId = params.get("id");
-const ACCESS_KEY = "ugtConsultasAccess";
-let accessKey = sessionStorage.getItem(ACCESS_KEY) || "";
+let accessKey = "";
 function showProtected() {
   $("#access").classList.add("hidden");
   $("#protected-content").classList.remove("hidden");
@@ -69,7 +68,6 @@ $("#access-form").addEventListener("submit", async event => {
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "No se ha podido validar la clave.");
     accessKey = password;
-    sessionStorage.setItem(ACCESS_KEY, password);
     $("#access-password").value = "";
     $("#access-error").textContent = "";
     showProtected();
@@ -134,7 +132,6 @@ $("#toggle-list").addEventListener("click", () => {
 });
 function lockInbox() {
   accessKey = "";
-  sessionStorage.removeItem(ACCESS_KEY);
   $("#protected-content").classList.add("hidden");
   $("#access").classList.remove("hidden");
   $("#access-password").value = "";
@@ -153,4 +150,4 @@ window.addEventListener("popstate", () => {
 window.addEventListener("pageshow", event => {
   if (event.persisted) lockInbox();
 });
-if (accessKey) { showProtected(); loadList(); }
+// Cada carga completa de esta página exige validar de nuevo la clave.
