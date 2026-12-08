@@ -132,4 +132,25 @@ $("#toggle-list").addEventListener("click", () => {
   $("#toggle-list").setAttribute("aria-expanded", String(opening));
   $("#toggle-list").textContent = opening ? "Ocultar consultas" : "Ver todas las consultas";
 });
+function lockInbox() {
+  accessKey = "";
+  sessionStorage.removeItem(ACCESS_KEY);
+  $("#protected-content").classList.add("hidden");
+  $("#access").classList.remove("hidden");
+  $("#access-password").value = "";
+  $("#access-password").type = "password";
+  $("#toggle-password").textContent = "👁";
+  $("#toggle-password").setAttribute("aria-label", "Mostrar contraseña");
+  $("#toggle-password").setAttribute("aria-pressed", "false");
+  $("#access-error").textContent = "";
+  $("#access-form button[type="submit"]").disabled = false;
+}
+history.pushState({ ugtInbox: true }, "", location.href);
+window.addEventListener("popstate", () => {
+  lockInbox();
+  history.pushState({ ugtInbox: true }, "", location.href);
+});
+window.addEventListener("pageshow", event => {
+  if (event.persisted) lockInbox();
+});
 if (accessKey) { showProtected(); loadList(); }
