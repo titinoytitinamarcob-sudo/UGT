@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#c90018">
+  <meta name="description" content="Bandeja común de consultas UGT FeSMC Sevilla">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:site_name" content="UGT FeSMC Sevilla">
+  <meta property="og:title" content="Consultas recibidas · UGT FeSMC Sevilla">
+  <meta property="og:description" content="Accede a la bandeja común de consultas del equipo de delegados de UGT FeSMC Sevilla.">
+  <meta property="og:image" content="https://titinoytitinamarcob-sudo.github.io/UGT/Consultas/recibidas-imagen.jpg">
+  <meta property="og:image:secure_url" content="https://titinoytitinamarcob-sudo.github.io/UGT/Consultas/recibidas-imagen.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Consultas recibidas · UGT FeSMC Sevilla">
+  <meta name="twitter:description" content="Accede a la bandeja común de consultas del equipo de delegados de UGT FeSMC Sevilla.">
+  <meta name="twitter:image" content="https://titinoytitinamarcob-sudo.github.io/UGT/Consultas/recibidas-imagen.jpg">
+  <link rel="stylesheet" href="styles.css?v=bandeja-consultas-plegable-20261206">
+  <title>UGT FeSMC Sevilla · Consultas recibidas</title>
+  <script src="config.js"></script>
+  <script src="recibidas.js?v=bandeja-consultas-plegable-20261206" defer></script>
+</head>
+<body class="inbox-page">
+  <main class="shell">
+    <header class="brand inbox-brand">
+      <img class="official-logo" src="logo-ugt-fesmc.png" alt="UGT FeSMC Sevilla">
+      <img class="moove-logo" src="logo-moove-cars.png" alt="Moove Cars">
+    </header>
+    <section class="intro">
+      <p class="eyebrow">CANAL DE ATENCIÓN SINDICAL</p>
+      <h1>Consultas recibidas</h1>
+      <p>Bandeja común de consultas para el equipo de delegados.</p>
+    </section>
+    <section id="detail" class="inbox-card hidden" aria-live="polite"></section>
+    <section class="inbox-card">
+      <div class="inbox-heading">
+        <h2>Consultas</h2>
+        <button id="refresh" class="inbox-secondary" type="button">Actualizar</button>
+      </div>
+      <button id="toggle-list" class="inbox-secondary" type="button" aria-expanded="false" aria-controls="all-consultations">Ver todas las consultas</button>
+      <div id="all-consultations" class="hidden">
+        <p id="status" class="inbox-status" role="status">Cargando consultas…</p>
+        <div id="consultations" class="consultation-list"></div>
+      </div>
+    </section>
+    <footer>UGT · FeSMC Sevilla <span>Bandeja común</span></footer>
+  </main>
+</body>
+</html>

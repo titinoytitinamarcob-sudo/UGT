@@ -1,0 +1,1 @@
+Reversión a la versión estable anterior a los cambios del formulario y del Worker. Base: 6dbc2dc8d9962cb129b6fa5ba4da6d36e4811ca0

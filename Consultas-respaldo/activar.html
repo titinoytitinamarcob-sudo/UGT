@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#c90018">
+  <meta name="description" content="Activa las notificaciones de consultas de UGT FeSMC Sevilla en tu móvil.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:site_name" content="UGT FeSMC Sevilla">
+  <meta property="og:title" content="Activar notificaciones · UGT FeSMC Sevilla">
+  <meta property="og:description" content="Activa en tu móvil los avisos de consultas de UGT FeSMC Sevilla.">
+  <meta property="og:url" content="https://titinoytitinamarcob-sudo.github.io/UGT/Consultas/activar.html">
+  <meta property="og:image" content="https://titinoytitinamarcob-sudo.github.io/UGT/Consultas/activation-preview.jpg">
+  <meta property="og:image:secure_url" content="https://titinoytitinamarcob-sudo.github.io/UGT/Consultas/activation-preview.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Activar notificaciones · UGT FeSMC Sevilla">
+  <meta name="twitter:description" content="Activa en tu móvil los avisos de consultas de UGT FeSMC Sevilla.">
+  <meta name="twitter:image" content="https://titinoytitinamarcob-sudo.github.io/UGT/Consultas/activation-preview.jpg">
+  <title>Activar notificaciones · UGT FeSMC Sevilla</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css?v=activation-brand-fields-20261205">
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script src="config.js"></script>
+  <script src="activar.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="brand activation-brand">
+      <img class="activation-ugt-logo" src="logo-ugt-fesmc.png" alt="UGT FeSMC Sevilla">
+      <div class="activation-brand-copy">Carreteras, Urbanos y Logística</div>
+    </header>
+    <section class="intro">
+      <p class="eyebrow">ÁREA DE DELEGADOS</p>
+      <h1>Activar notificaciones</h1>
+      <p>Registra este dispositivo para recibir los avisos de consultas que correspondan a tu función.</p>
+    </section>
+    <section class="panel">
+      <label class="activation-label" for="delegate"><span class="field-number">1</span><span>Selecciona tu nombre</span></label>
+      <select class="activation-field" id="delegate" required>
+        <option value="">Seleccionar delegado…</option>
+        <option value="TOSCANO">Toscano</option>
+        <option value="RUMY">Rumy</option>
+        <option value="NENO">Neno</option>
+        <option value="JOSE">Jose</option>
+        <option value="BINETA">Bineta</option>
+        <option value="MARCELO">Marcelo</option>
+        <option value="JUANMA">Juanma</option>
+        <option value="RAFA">Rafa</option>
+      </select>
+      <label class="activation-label code-label" for="code"><span class="field-number">2</span><span>Código privado de activación</span></label>
+      <input class="activation-field" id="code" type="password" autocomplete="one-time-code" placeholder="Introduce tu código personal" required>
+      <button class="send" id="activate" type="button">Comprobar código</button>
+      <p id="status" role="status" aria-live="polite">Preparando el servicio de notificaciones…</p>
+      <p class="smallprint">No compartas tu código privado. Cada dispositivo debe activarse individualmente.</p>
+    </section>
+    <footer>UGT · FeSMC Sevilla <span>Activación de avisos</span></footer>
+  </main>
+</body>
+</html>
