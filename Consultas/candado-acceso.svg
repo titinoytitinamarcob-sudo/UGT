@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="1600" viewBox="0 0 1360 1600">
+  <title>Candado UGT FeSMC Andalucía</title>
+  <defs>
+    <filter id="magenta-key" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="
+        1 0 0 0 0
+        0 1 0 0 0
+        0 0 1 0 0
+        -0.5 1 -0.5 0 1"/>
+    </filter>
+  </defs>
+  <image href="candado.png" x="0" y="0" width="1360" height="1600" preserveAspectRatio="none" filter="url(#magenta-key)"/>
+</svg>
