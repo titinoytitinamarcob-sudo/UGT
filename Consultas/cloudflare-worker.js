@@ -88,7 +88,7 @@ export default {
     if (request.method !== "POST") return json({ error: "Method not allowed" }, 405, origin);
 
     if (url.pathname === "/send") {
-      let recipient, category, question, website, files = [];
+      let recipient, category, question, website, files = [], audioFile = null;
       try {
         if ((request.headers.get("Content-Type") || "").includes("multipart/form-data")) {
           const form = await request.formData();
@@ -97,6 +97,8 @@ export default {
           question = form.get("question");
           website = form.get("website");
           files = form.getAll("files").filter(file => file && typeof file.arrayBuffer === "function" && file.size > 0);
+          const submittedAudio = form.get("audio");
+          if (submittedAudio && typeof submittedAudio.arrayBuffer === "function" && submittedAudio.size > 0) audioFile = submittedAudio;
         } else {
           const body = await request.json();
           recipient = body.recipient; category = body.category; question = body.question; website = body.website;
@@ -108,18 +110,21 @@ export default {
       category = String(category || "").slice(0, 40);
       question = String(question || "").trim();
       if (website) return json({ ok: true }, 200, origin);
-      if (!DELEGATES.includes(recipient) || !question || question.length > 1800) {
+      if (!DELEGATES.includes(recipient) || (!question && !audioFile) || question.length > 1800) {
         return json({ error: "Consulta no válida" }, 400, origin);
       }
-      if (files.length > MAX_FILES) return json({ error: "Puedes adjuntar un máximo de 5 archivos." }, 400, origin);
+      if (files.length > MAX_FILES) return json({ error: "Puedes adjuntar un máximo de 5 archivos, además del mensaje de audio." }, 400, origin);
+      if (audioFile) files.push(audioFile);
 
       let totalSize = 0;
       for (const file of files) {
         totalSize += file.size;
         const extension = String(file.name || "").split(".").pop().toLowerCase();
         const mime = String(file.type || "application/octet-stream").toLowerCase();
-        if (!ALLOWED_EXTENSIONS.has(extension) || !ALLOWED_MIME.has(mime)) {
-          return json({ error: "Formato no permitido. Usa PDF, JPG, PNG, WebP, TXT, DOC, DOCX, XLS o XLSX." }, 400, origin);
+        const isAudio = Boolean(audioFile && file === audioFile);
+        const validAudio = isAudio && mime.startsWith("audio/") && ["m4a","mp4","webm","ogg","oga","wav","mp3"].includes(extension);
+        if (isAudio ? !validAudio : (!ALLOWED_EXTENSIONS.has(extension) || !ALLOWED_MIME.has(mime))) {
+          return json({ error: isAudio ? "Formato de audio no compatible. Usa M4A, MP4, WebM, OGG, WAV o MP3." : "Formato no permitido. Usa PDF, JPG, PNG, WebP, TXT, DOC, DOCX, XLS o XLSX." }, 400, origin);
         }
         if (file.size > MAX_FILE_SIZE) return json({ error: "Cada archivo debe ocupar como máximo 10 MB." }, 400, origin);
       }
@@ -166,8 +171,8 @@ export default {
 
       const title = "UGT · Nueva consulta";
       const attachmentNote = files.length ? ` · ${files.length} archivo(s) adjunto(s)` : "";
-      const primaryContent = `${category}: ${question}${attachmentNote}`.slice(0, 1900);
-      const coordinationContent = `Destinatario original: ${delegateNames[recipient]}\n${category}: ${question}${attachmentNote}`.slice(0, 1900);
+      const primaryContent = `${category}: ${question || "Mensaje de audio"}${attachmentNote}`.slice(0, 1900);
+      const coordinationContent = `Destinatario original: ${delegateNames[recipient]}\n${category}: ${question || "Mensaje de audio"}${attachmentNote}`.slice(0, 1900);
       const detailUrl = `${env.PUBLIC_SITE_URL}recibidas.html?id=${encodeURIComponent(id)}`;
       const makePayload = (ids, content) => ({
         app_id: env.ONESIGNAL_APP_ID,
