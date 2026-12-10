@@ -274,3 +274,5 @@ function safeEqual(a, b) {
   for (let i = 0; i < a.length; i++) n |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return n === 0;
 }
+
+// Despliegue de audio: actualización de activación automática desde GitHub.
