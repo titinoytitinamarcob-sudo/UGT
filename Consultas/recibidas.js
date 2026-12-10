@@ -140,8 +140,13 @@ async function loadList() {
     const items = data.consultations || [];
     $("#status").textContent = items.length ? `${items.length} consulta(s) pendiente(s).` : "No hay más consultas.";
     const toggleButton = $("#toggle-list");
+    const wasEmpty = toggleButton.classList.contains("hidden");
     toggleButton.classList.toggle("hidden", items.length === 0);
     if (!items.length) {
+      $("#all-consultations").classList.remove("hidden");
+      toggleButton.setAttribute("aria-expanded", "false");
+      toggleButton.textContent = "Ver todas las consultas";
+    } else if (wasEmpty) {
       $("#all-consultations").classList.add("hidden");
       toggleButton.setAttribute("aria-expanded", "false");
       toggleButton.textContent = "Ver todas las consultas";
