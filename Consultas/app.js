@@ -175,6 +175,7 @@ let audioStream=null;
 let audioChunks=[];
 let recordingTimer=null;
 let recordingStartedAt=0;
+let recordingGeneration=0;
 const MAX_AUDIO_MS=180000;
 const recordAudioButton=$("#recordAudio");
 const recordAudioLabel=$("#recordAudioLabel");
@@ -183,6 +184,7 @@ const audioPreview=$("#audioPreview");
 const recordedAudio=$("#recordedAudio");
 const deleteAudioButton=$("#deleteAudio");
 function clearRecordedAudio(){
+  recordingGeneration++;
   if(mediaRecorder && mediaRecorder.state==="recording"){try{mediaRecorder.stop();}catch(_){}}
   if(recordingTimer){clearInterval(recordingTimer);recordingTimer=null;}
   if(audioStream){audioStream.getTracks().forEach(track=>track.stop());audioStream=null;}
@@ -206,14 +208,19 @@ async function startAudioRecording(){
     const mimeType=supportedAudioType();
     if(!mimeType){alert("Este navegador no ofrece un formato de grabación compatible. Puedes adjuntar un audio ya grabado.");return;}
     clearRecordedAudio();
-    audioStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    const generation=recordingGeneration;
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    if(generation!==recordingGeneration){stream.getTracks().forEach(track=>track.stop());return;}
+    audioStream=stream;
     audioChunks=[];
-    mediaRecorder=new MediaRecorder(audioStream,{mimeType});
-    mediaRecorder.addEventListener("dataavailable",event=>{if(event.data&&event.data.size)audioChunks.push(event.data);});
-    mediaRecorder.addEventListener("stop",()=>{
+    const recorder=new MediaRecorder(audioStream,{mimeType});
+    mediaRecorder=recorder;
+    recorder.addEventListener("dataavailable",event=>{if(event.data&&event.data.size)audioChunks.push(event.data);});
+    recorder.addEventListener("stop",()=>{
+      if(generation!==recordingGeneration)return;
       if(recordingTimer){clearInterval(recordingTimer);recordingTimer=null;}
       if(audioStream){audioStream.getTracks().forEach(track=>track.stop());audioStream=null;}
-      const type=mediaRecorder?.mimeType||mimeType;
+      const type=recorder.mimeType||mimeType;
       const blob=new Blob(audioChunks,{type});
       if(blob.size>10*1024*1024){clearRecordedAudio();audioStatus.textContent="La grabación supera los 10 MB. Repite el audio con un mensaje más corto.";return;}
       const extension=type.includes("mp4")?"m4a":type.includes("ogg")?"ogg":"webm";
@@ -228,7 +235,7 @@ async function startAudioRecording(){
       mediaRecorder=null;
     });
     recordingStartedAt=Date.now();
-    mediaRecorder.start(250);
+    recorder.start(250);
     recordAudioButton.classList.add("is-recording");
     recordAudioButton.setAttribute("aria-pressed","true");
     recordAudioLabel.textContent="Detener grabación";
