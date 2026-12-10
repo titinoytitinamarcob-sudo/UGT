@@ -243,7 +243,7 @@ async function startAudioRecording(){
     recordingTimer=setInterval(()=>{
       const seconds=Math.floor((Date.now()-recordingStartedAt)/1000);
       audioStatus.textContent="Grabando… "+Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0")+" / 3:00";
-      if(seconds>=180 && mediaRecorder?.state==="recording")mediaRecorder.stop();
+      if(seconds*1000>=MAX_AUDIO_MS && mediaRecorder?.state==="recording")mediaRecorder.stop();
     },500);
   }catch(error){
     if(audioStream){audioStream.getTracks().forEach(track=>track.stop());audioStream=null;}
