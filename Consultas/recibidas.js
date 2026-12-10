@@ -138,7 +138,14 @@ async function loadList() {
   try {
     const data = await api("/list");
     const items = data.consultations || [];
-    $("#status").textContent = items.length ? `${items.length} consulta(s) pendiente(s).` : "No hay consultas pendientes.";
+    $("#status").textContent = items.length ? `${items.length} consulta(s) pendiente(s).` : "No hay más consultas.";
+    const toggleButton = $("#toggle-list");
+    toggleButton.classList.toggle("hidden", items.length === 0);
+    if (!items.length) {
+      $("#all-consultations").classList.add("hidden");
+      toggleButton.setAttribute("aria-expanded", "false");
+      toggleButton.textContent = "Ver todas las consultas";
+    }
     $("#consultations").innerHTML = items.map(item => renderCard(item, item.id === requestedId)).join("");
     if (requestedId) await showRequested(requestedId);
   } catch (error) {
