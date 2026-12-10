@@ -786,3 +786,19 @@ body.intro-video-revealed .shell{opacity:1;visibility:visible;transform:translat
 @keyframes audioPulse{0%,100%{box-shadow:0 0 0 3px rgba(201,0,24,.12)}50%{box-shadow:0 0 0 8px rgba(201,0,24,.25)}}
 @media(max-width:420px){.question-composer{gap:7px}.audio-recorder{width:62px;flex-basis:62px}.record-audio{width:49px;height:49px}}
 @media(prefers-reduced-motion:reduce){.record-audio.is-recording{animation:none}}
+
+
+/* Botón «Ver todas las consultas»: rojo intermitente solo mientras la lista está cerrada. */
+#toggle-list[aria-expanded="false"]{
+  background:var(--red);
+  color:#fff;
+  box-shadow:0 4px 12px rgba(201,0,24,.2);
+  animation:inboxToggleBlink 1.1s ease-in-out infinite;
+}
+@keyframes inboxToggleBlink{
+  0%,100%{opacity:1;filter:brightness(1)}
+  50%{opacity:.48;filter:brightness(1.2)}
+}
+@media(prefers-reduced-motion:reduce){
+  #toggle-list[aria-expanded="false"]{animation:none}
+}
