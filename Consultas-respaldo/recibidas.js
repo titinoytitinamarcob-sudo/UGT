@@ -2,100 +2,6 @@ const $ = selector => document.querySelector(selector);
 const worker = window.UGT_CONFIG?.workerUrl || "";
 const params = new URLSearchParams(location.search);
 let requestedId = params.get("id");
-let accessKey = "";
-function showProtected() {
-  $("#access-overlay").classList.add("is-hidden");
-  document.body.classList.remove("access-lock-active", "access-unlocking");
-  $("#access").classList.add("hidden");
-  $("#protected-content").classList.remove("hidden");
-}
-function prepareLockImage() {
-  const image = $("#lock-image");
-  const shackle = $("#lock-shackle");
-  if (!image || !shackle || image.dataset.keyed === "true") return;
-  const makeTransparent = () => {
-    try {
-      const makeCanvas = () => {
-        const canvas = document.createElement("canvas");
-        canvas.width = image.naturalWidth;
-        canvas.height = image.naturalHeight;
-        const context = canvas.getContext("2d", { willReadFrequently: true });
-        context.drawImage(image, 0, 0);
-        const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
-        const data = pixels.data;
-        for (let i = 0; i < data.length; i += 4) {
-          const red = data[i], green = data[i + 1], blue = data[i + 2];
-          if (red > 175 && blue > 175 && green < 105 && Math.abs(red - blue) < 100) data[i + 3] = 0;
-        }
-        context.putImageData(pixels, 0, 0);
-        return { canvas, context };
-      };
-      const base = makeCanvas();
-      const arch = makeCanvas();
-      const drawShackleShape = context => {
-        context.save();
-        context.scale(image.naturalWidth / 1376, image.naturalHeight / 1927);
-        context.beginPath();
-        context.moveTo(330, 690);
-        context.lineTo(330, 420);
-        context.bezierCurveTo(330, 270, 490, 150, 695, 150);
-        context.bezierCurveTo(900, 150, 1062, 270, 1062, 420);
-        context.lineTo(1062, 690);
-        context.lineTo(927, 690);
-        context.lineTo(927, 420);
-        context.bezierCurveTo(927, 330, 825, 265, 695, 265);
-        context.bezierCurveTo(565, 265, 465, 330, 465, 420);
-        context.lineTo(465, 690);
-        context.closePath();
-        context.restore();
-      };
-      base.context.save();
-      base.context.globalCompositeOperation = "destination-out";
-      drawShackleShape(base.context);
-      base.context.fill();
-      base.context.restore();
-      arch.context.save();
-      arch.context.globalCompositeOperation = "destination-in";
-      drawShackleShape(arch.context);
-      arch.context.fill();
-      arch.context.restore();
-      image.src = base.canvas.toDataURL("image/png");
-      shackle.src = arch.canvas.toDataURL("image/png");
-      image.dataset.keyed = "true";
-    } catch (error) {
-      console.warn("[UGT Consultas] No se pudo preparar la transparencia del candado:", error);
-    }
-  };
-  if (image.complete && image.naturalWidth) makeTransparent();
-  else image.addEventListener("load", makeTransparent, { once: true });
-}
-function replayLockEntrance() {
-  document.body.classList.add("access-lock-active");
-  $("#access-overlay").classList.remove("is-hidden");
-  $("#access").classList.remove("hidden");
-  const stage = $(".lock-stage");
-  stage.classList.remove("lock-arrival");
-  void stage.offsetWidth;
-  stage.classList.add("lock-arrival");
-  prepareLockImage();
-}
-function playUnlockSequence() {
-  return new Promise(resolve => {
-    const overlay = $("#access-overlay");
-    const welcome = $("#access-welcome");
-    const stage = $(".lock-stage");
-    document.body.classList.add("access-unlocking");
-    // El candado permanece inmóvil: solo se difumina y desvanece.
-    stage.classList.add("lock-fading");
-    welcome.classList.add("is-visible");
-    window.setTimeout(() => {
-      overlay.classList.add("is-hidden");
-      document.body.classList.remove("access-lock-active", "access-unlocking");
-      resolve();
-    }, 1450);
-  });
-}
-replayLockEntrance();
 
 function escapeText(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -107,7 +13,7 @@ function formatDate(value) {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleString("es-ES", { dateStyle:"medium", timeStyle:"short" });
 }
 async function api(path, options = {}) {
-  const response = await fetch(worker + path, { ...options, headers: { "Content-Type":"application/json", ...(accessKey ? { "Authorization": "Bearer " + accessKey } : {}), ...(options.headers || {}) } });
+  const response = await fetch(worker + path, { ...options, headers: { "Content-Type":"application/json", ...(options.headers || {}) } });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error || "No se ha podido completar la operación.");
   return data;
@@ -117,7 +23,7 @@ function renderCard(item, selected = false, showRecipient = true) {
     <div class="consultation-meta"><strong>${escapeText(item.category || "Consulta")}</strong><time>${escapeText(formatDate(item.created_at))}</time></div>
     ${showRecipient ? `<p class="consultation-recipient">Dirigida originalmente a: ${escapeText(item.recipient)}</p>` : ""}
     <p class="consultation-question">${escapeText(item.question)}</p>
-    ${item.attachments?.length ? `<div class="consultation-attachments"><strong>Archivos adjuntos (${item.attachments.length})</strong><ul>${item.attachments.map(file => `<li><a href="${worker}/file?id=${encodeURIComponent(item.id)}&fileId=${encodeURIComponent(file.id)}" class="protected-file" data-id="${escapeText(item.id)}" data-file-id="${escapeText(file.id)}">${escapeText(file.file_name)}</a> <small>(${(Number(file.size||0)/1024/1024).toFixed(2)} MB)</small></li>`).join("")}</ul></div>` : ""}
+    ${item.attachments?.length ? `<div class="consultation-attachments"><strong>Archivos adjuntos (${item.attachments.length})</strong><ul>${item.attachments.map(file => `<li><a href="${worker}/file?id=${encodeURIComponent(item.id)}&fileId=${encodeURIComponent(file.id)}" target="_blank" rel="noopener">${escapeText(file.file_name)}</a> <small>(${(Number(file.size||0)/1024/1024).toFixed(2)} MB)</small></li>`).join("")}</ul></div>` : ""}
     <div class="consultation-actions">
       <button type="button" class="inbox-secondary copy-question" data-id="${escapeText(item.id)}">Copiar</button>
       <button type="button" class="inbox-resolve" data-id="${escapeText(item.id)}">Resuelta</button>
@@ -146,39 +52,7 @@ async function showRequested(id) {
     $("#detail").textContent = error.message;
   }
 }
-$("#access-form").addEventListener("submit", async event => {
-  event.preventDefault();
-  const button = event.currentTarget.querySelector('button[type="submit"]');
-  const password = $("#access-password").value;
-  button.disabled = true;
-  $("#access-error").textContent = "Comprobando clave…";
-  try {
-    const response = await fetch(worker + "/login", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({password}) });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || "No se ha podido validar la clave.");
-    accessKey = password;
-    $("#access-password").value = "";
-    $("#access-error").textContent = "";
-    await playUnlockSequence();
-    showProtected();
-    await loadList();
-  } catch (error) { $("#access-error").textContent = error.message; }
-  finally { button.disabled = false; }
-});
 document.addEventListener("click", async event => {
-  const fileLink = event.target.closest(".protected-file");
-  if (fileLink) {
-    event.preventDefault();
-    try {
-      const response = await fetch(fileLink.href, { headers: { "Authorization": "Bearer " + accessKey } });
-      if (!response.ok) throw new Error("No se ha podido descargar el archivo.");
-      const blob = await response.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = url; a.download = fileLink.textContent; a.click();
-      URL.revokeObjectURL(url);
-    } catch (error) { alert(error.message); }
-    return;
-  }
   const copy = event.target.closest(".copy-question");
   const resolve = event.target.closest(".inbox-resolve");
   if (copy) {
@@ -204,14 +78,6 @@ document.addEventListener("click", async event => {
     }
   }
 });
-$("#toggle-password").addEventListener("click", () => {
-  const input = $("#access-password");
-  const visible = input.type === "password";
-  input.type = visible ? "text" : "password";
-  $("#toggle-password").setAttribute("aria-label", visible ? "Ocultar contraseña" : "Mostrar contraseña");
-  $("#toggle-password").setAttribute("aria-pressed", String(visible));
-  $("#toggle-password").textContent = visible ? "🙈" : "👁";
-});
 $("#refresh").addEventListener("click", loadList);
 $("#toggle-list").addEventListener("click", () => {
   const content = $("#all-consultations");
@@ -220,28 +86,4 @@ $("#toggle-list").addEventListener("click", () => {
   $("#toggle-list").setAttribute("aria-expanded", String(opening));
   $("#toggle-list").textContent = opening ? "Ocultar consultas" : "Ver todas las consultas";
 });
-function lockInbox() {
-  accessKey = "";
-  $("#protected-content").classList.add("hidden");
-  $("#access").classList.remove("hidden");
-  $("#access-overlay").classList.remove("is-hidden");
-  $("#access-welcome").classList.remove("is-visible");
-  $(".lock-stage").classList.remove("lock-opening", "lock-leaving", "lock-fading");
-  replayLockEntrance();
-  $("#access-password").value = "";
-  $("#access-password").type = "password";
-  $("#toggle-password").textContent = "👁";
-  $("#toggle-password").setAttribute("aria-label", "Mostrar contraseña");
-  $("#toggle-password").setAttribute("aria-pressed", "false");
-  $("#access-error").textContent = "";
-  $("#access-form button[type=submit]").disabled = false;
-}
-history.pushState({ ugtInbox: true }, "", location.href);
-window.addEventListener("popstate", () => {
-  lockInbox();
-  history.pushState({ ugtInbox: true }, "", location.href);
-});
-window.addEventListener("pageshow", event => {
-  if (event.persisted) lockInbox();
-});
-// Cada carga completa de esta página exige validar de nuevo la clave.
+loadList();

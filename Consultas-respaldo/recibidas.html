@@ -19,12 +19,12 @@
   <meta name="twitter:title" content="Consultas recibidas · UGT FeSMC Sevilla">
   <meta name="twitter:description" content="Accede a la bandeja común de consultas del equipo de delegados de UGT FeSMC Sevilla.">
   <meta name="twitter:image" content="https://titinoytitinamarcob-sudo.github.io/UGT/Consultas/recibidas-imagen.jpg">
-  <link rel="stylesheet" href="styles.css?v=candado-desvanecido-20261208-v2">
+  <link rel="stylesheet" href="styles.css?v=bandeja-consultas-plegable-20261206">
   <title>UGT FeSMC Sevilla · Consultas recibidas</title>
   <script src="config.js"></script>
-  <script src="recibidas.js?v=candado-desvanecido-20261208-v2" defer></script>
+  <script src="recibidas.js?v=bandeja-consultas-plegable-20261206" defer></script>
 </head>
-<body class="inbox-page access-lock-active">
+<body class="inbox-page">
   <main class="shell">
     <header class="brand inbox-brand">
       <img class="official-logo" src="logo-ugt-fesmc.png" alt="UGT FeSMC Sevilla">
@@ -35,7 +35,6 @@
       <h1>Consultas recibidas</h1>
       <p>Bandeja común de consultas para el equipo de delegados.</p>
     </section>
-    <div id="protected-content" class="hidden">
     <section id="detail" class="inbox-card hidden" aria-live="polite"></section>
     <section class="inbox-card">
       <div class="inbox-heading">
@@ -48,27 +47,7 @@
         <div id="consultations" class="consultation-list"></div>
       </div>
     </section>
-    </div>
     <footer>UGT · FeSMC Sevilla <span>Bandeja común</span></footer>
   </main>
-  <div id="access-overlay" class="access-overlay">
-    <section id="access" class="access-card" aria-live="polite">
-      <h2>Acceso para delegados</h2>
-      <p class="access-instruction">Introduce la clave del equipo para desbloquear la bandeja.</p>
-      <div class="lock-stage">
-        <img id="lock-image" class="lock-image" src="candado.png" alt="Candado UGT FeSMC Andalucía"><img id="lock-shackle" class="lock-shackle" alt="">
-        <form id="access-form" class="lock-form">
-          <label class="visually-hidden" for="access-password">Clave de acceso</label>
-          <div class="access-password-wrap">
-            <input id="access-password" type="password" autocomplete="current-password" placeholder="Contraseña" required>
-            <button id="toggle-password" class="password-toggle" type="button" aria-label="Mostrar contraseña" aria-pressed="false">👁</button>
-          </div>
-          <button class="access-submit" type="submit">DESBLOQUEAR</button>
-          <p id="access-error" class="access-error" role="alert"></p>
-        </form>
-      </div>
-      <p id="access-welcome" class="access-welcome" aria-live="polite">¡BIENVENIDO!</p>
-    </section>
-  </div>
 </body>
 </html>

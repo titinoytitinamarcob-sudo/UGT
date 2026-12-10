@@ -13,7 +13,7 @@ const ALLOWED_MIME = new Set([
 const cors = origin => ({
   "Access-Control-Allow-Origin": origin,
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization",
+  "Access-Control-Allow-Headers": "Content-Type",
   "Vary": "Origin"
 });
 
@@ -26,23 +26,6 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { headers: cors(origin) });
 
     const url = new URL(request.url);
-
-    // La bandeja y los adjuntos requieren la clave común del equipo.
-    if (url.pathname === "/login" && request.method === "POST") {
-      let body;
-      try { body = await request.json(); } catch { return json({ error: "Solicitud no válida" }, 400, origin); }
-      const supplied = String(body.password || "");
-      const expected = String(env.INBOX_PASSWORD || "");
-      if (!expected) return json({ error: "La clave de acceso aún no está configurada." }, 503, origin);
-      if (!safeEqual(supplied, expected)) return json({ error: "Clave incorrecta." }, 401, origin);
-      return json({ ok: true }, 200, origin);
-    }
-    const protectedPaths = ["/list", "/get", "/file", "/resolve"];
-    if (protectedPaths.includes(url.pathname)) {
-      const supplied = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
-      const expected = String(env.INBOX_PASSWORD || "");
-      if (!expected || !supplied || !safeEqual(supplied, expected)) return json({ error: "Acceso no autorizado. Introduce la clave del equipo." }, 401, origin);
-    }
 
     if (url.pathname === "/file" && request.method === "GET") {
       const id = String(url.searchParams.get("id") || "");
@@ -179,20 +162,8 @@ export default {
       });
       const notifications = [makePayload(primaryIds, primaryContent)];
       if (coordinationIds.length) notifications.push(makePayload(coordinationIds, coordinationContent));
-      console.info("[UGT Consultas] Diagnóstico OneSignal: notificaciones preparadas", {
-        recipient,
-        primaryIds,
-        coordinationIds,
-        appIdConfigured: Boolean(env.ONESIGNAL_APP_ID),
-        restApiKeyConfigured: Boolean(env.ONESIGNAL_REST_API_KEY),
-        notificationCount: notifications.length
-      });
       const notificationTask = Promise.all(notifications.map(async payload => {
         try {
-          console.info("[UGT Consultas] Enviando a OneSignal", {
-            externalIds: payload.include_aliases.external_id,
-            appIdConfigured: Boolean(payload.app_id)
-          });
           const result = await fetch("https://api.onesignal.com/notifications", {
             method: "POST",
             headers: { "Content-Type": "application/json", "Authorization": `Key ${env.ONESIGNAL_REST_API_KEY}` },
@@ -200,12 +171,6 @@ export default {
             signal: AbortSignal.timeout(12000)
           });
           const responseBody = await result.json().catch(() => ({}));
-          console.info("[UGT Consultas] Respuesta de OneSignal", {
-            status: result.status,
-            ok: result.ok,
-            externalIds: payload.include_aliases.external_id,
-            response: responseBody
-          });
           if (!result.ok) console.error("[UGT Consultas] OneSignal rechazó una notificación:", result.status, responseBody);
         } catch (error) {
           console.error("[UGT Consultas] Falló el envío de una notificación:", error);

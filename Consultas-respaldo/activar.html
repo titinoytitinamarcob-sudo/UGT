@@ -22,10 +22,10 @@
   <meta name="twitter:image" content="https://titinoytitinamarcob-sudo.github.io/UGT/Consultas/activation-preview.jpg">
   <title>Activar notificaciones · UGT FeSMC Sevilla</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="styles.css?v=activation-password-eye-20261208">
+  <link rel="stylesheet" href="styles.css?v=activation-brand-fields-20261205">
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <script src="config.js"></script>
-  <script src="activar.js?v=activation-password-eye-20261208" defer></script>
+  <script src="activar.js" defer></script>
 </head>
 <body>
   <main class="shell">
@@ -52,7 +52,7 @@
         <option value="RAFA">Rafa</option>
       </select>
       <label class="activation-label code-label" for="code"><span class="field-number">2</span><span>Código privado de activación</span></label>
-      <div class="activation-password-wrap"><input class="activation-field" id="code" type="password" autocomplete="one-time-code" placeholder="Introduce tu código personal" required><button class="activation-password-toggle" id="toggle-code" type="button" aria-label="Mostrar código" aria-pressed="false">👁</button></div>
+      <input class="activation-field" id="code" type="password" autocomplete="one-time-code" placeholder="Introduce tu código personal" required>
       <button class="send" id="activate" type="button">Comprobar código</button>
       <p id="status" role="status" aria-live="polite">Preparando el servicio de notificaciones…</p>
       <p class="smallprint">No compartas tu código privado. Cada dispositivo debe activarse individualmente.</p>

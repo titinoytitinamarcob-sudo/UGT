@@ -2,16 +2,6 @@ const $ = selector => document.querySelector(selector);
 
 const button = $("#activate");
 const status = $("#status");
-const codeInput = $("#code");
-const toggleCode = $("#toggle-code");
-
-toggleCode.addEventListener("click", () => {
-  const showing = codeInput.type === "password";
-  codeInput.type = showing ? "text" : "password";
-  toggleCode.textContent = showing ? "🙈" : "👁";
-  toggleCode.setAttribute("aria-label", showing ? "Ocultar código" : "Mostrar código");
-  toggleCode.setAttribute("aria-pressed", String(showing));
-});
 
 let oneSignal = null;
 let oneSignalError = null;
