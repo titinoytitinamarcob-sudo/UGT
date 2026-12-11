@@ -934,3 +934,13 @@ body.intro-video-revealed .shell{opacity:1;visibility:visible;transform:translat
   text-transform:uppercase;
   -webkit-text-stroke:.35px currentColor;
 }
+
+
+/* Bienvenida más grande, roja y con mayor grosor visual. */
+.access-welcome{
+  font-size:clamp(42px,11vw,68px)!important;
+  font-weight:700!important;
+  -webkit-text-stroke:1.15px currentColor!important;
+  text-shadow:0 3px 18px rgba(0,0,0,.8),0 0 20px rgba(255,0,30,.6)!important;
+  color:#ff001e!important;
+}
