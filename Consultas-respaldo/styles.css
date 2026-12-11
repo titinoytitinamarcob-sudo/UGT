@@ -767,3 +767,38 @@ body.intro-video-revealed .shell{opacity:1;visibility:visible;transform:translat
 }
 
 
+
+
+/* Composición de consulta escrita y grabación de voz */
+.question-composer{display:flex;align-items:stretch;gap:10px}
+.question-composer textarea{flex:1;min-width:0}
+.audio-recorder{width:76px;flex:0 0 76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.record-audio{width:54px;height:54px;border:0;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#e60020,#a90016);color:#fff;font-size:25px;box-shadow:0 5px 14px rgba(160,0,20,.25);cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+.record-audio:active{transform:scale(.94)}
+.record-audio.is-recording{background:#242424;box-shadow:0 0 0 6px rgba(201,0,24,.16);animation:audioPulse 1.15s ease-in-out infinite}
+.record-audio:disabled{opacity:.55;cursor:not-allowed}
+.audio-recorder small{font-size:11px;line-height:1.2;text-align:center;color:#555;font-weight:700}
+.audio-status{margin:8px 0 10px;color:#666;font-size:12px;line-height:1.45}
+.audio-preview{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 14px;padding:10px;border:1px solid #dce8df;border-radius:12px;background:#f5fbf6}
+.audio-preview audio{width:min(100%,360px);flex:1 1 220px}
+.delete-audio{border:0;border-radius:8px;padding:8px 11px;background:#eee;color:#333;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.inbox-audio-player{display:block;width:min(100%,360px);margin:8px 0}
+@keyframes audioPulse{0%,100%{box-shadow:0 0 0 3px rgba(201,0,24,.12)}50%{box-shadow:0 0 0 8px rgba(201,0,24,.25)}}
+@media(max-width:420px){.question-composer{gap:7px}.audio-recorder{width:62px;flex-basis:62px}.record-audio{width:49px;height:49px}}
+@media(prefers-reduced-motion:reduce){.record-audio.is-recording{animation:none}}
+
+
+/* Botón «Ver todas las consultas»: rojo intermitente solo mientras la lista está cerrada. */
+#toggle-list[aria-expanded="false"]{
+  background:var(--red);
+  color:#fff;
+  box-shadow:0 4px 12px rgba(201,0,24,.2);
+  animation:inboxToggleBlink 1.1s ease-in-out infinite;
+}
+@keyframes inboxToggleBlink{
+  0%,100%{opacity:1;filter:brightness(1)}
+  50%{opacity:.48;filter:brightness(1.2)}
+}
+@media(prefers-reduced-motion:reduce){
+  #toggle-list[aria-expanded="false"]{animation:none}
+}

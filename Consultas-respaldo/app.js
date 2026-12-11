@@ -157,6 +157,7 @@ $("#changeDelegate").addEventListener("click",()=>{
   $("#privacy").checked=false;
   $("#question").value=""; $("#counter").textContent="0";
   if(attachmentInput){ attachmentInput.value=""; attachmentList.innerHTML=""; }
+  clearRecordedAudio();
   window.scrollTo({top:0,behavior:"smooth"});
 });
 
@@ -165,6 +166,94 @@ document.querySelectorAll('input[name="category"]').forEach(r=>r.addEventListene
   $("#questionStep").scrollIntoView({behavior:"smooth",block:"center"});
 }));
 $("#question").addEventListener("input",e=>$("#counter").textContent=e.target.value.length);
+
+
+/* Grabación opcional de audio, con formatos compatibles con Safari iOS y Chrome Android. */
+let recordedAudioBlob=null;
+let mediaRecorder=null;
+let audioStream=null;
+let audioChunks=[];
+let recordingTimer=null;
+let recordingStartedAt=0;
+let recordingGeneration=0;
+const MAX_AUDIO_MS=180000;
+const recordAudioButton=$("#recordAudio");
+const recordAudioLabel=$("#recordAudioLabel");
+const audioStatus=$("#audioStatus");
+const audioPreview=$("#audioPreview");
+const recordedAudio=$("#recordedAudio");
+const deleteAudioButton=$("#deleteAudio");
+function clearRecordedAudio(){
+  recordingGeneration++;
+  if(mediaRecorder && mediaRecorder.state==="recording"){try{mediaRecorder.stop();}catch(_){}}
+  if(recordingTimer){clearInterval(recordingTimer);recordingTimer=null;}
+  if(audioStream){audioStream.getTracks().forEach(track=>track.stop());audioStream=null;}
+  if(recordedAudio?.src){URL.revokeObjectURL(recordedAudio.src);recordedAudio.removeAttribute("src");recordedAudio.load();}
+  recordedAudioBlob=null; audioChunks=[]; mediaRecorder=null;
+  audioPreview?.classList.add("hidden");
+  if(recordAudioButton){recordAudioButton.disabled=false;recordAudioButton.classList.remove("is-recording");recordAudioButton.setAttribute("aria-pressed","false");}
+  if(recordAudioLabel)recordAudioLabel.textContent="Grabar audio";
+  if(audioStatus)audioStatus.textContent="Puedes escribir tu consulta o grabar un mensaje de voz de hasta 3 minutos.";
+}
+function supportedAudioType(){
+  if(!window.MediaRecorder)return "";
+  const candidates=["audio/mp4;codecs=mp4a.40.2","audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"];
+  return candidates.find(type=>MediaRecorder.isTypeSupported(type))||"";
+}
+async function startAudioRecording(){
+  if(!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder){
+    alert("Tu navegador no permite grabar audio desde esta página. Puedes escribir tu consulta o adjuntar un archivo de audio."); return;
+  }
+  try{
+    const mimeType=supportedAudioType();
+    if(!mimeType){alert("Este navegador no ofrece un formato de grabación compatible. Puedes adjuntar un audio ya grabado.");return;}
+    clearRecordedAudio();
+    const generation=recordingGeneration;
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    if(generation!==recordingGeneration){stream.getTracks().forEach(track=>track.stop());return;}
+    audioStream=stream;
+    audioChunks=[];
+    const recorder=new MediaRecorder(audioStream,{mimeType});
+    mediaRecorder=recorder;
+    recorder.addEventListener("dataavailable",event=>{if(event.data&&event.data.size)audioChunks.push(event.data);});
+    recorder.addEventListener("stop",()=>{
+      if(generation!==recordingGeneration)return;
+      if(recordingTimer){clearInterval(recordingTimer);recordingTimer=null;}
+      if(audioStream){audioStream.getTracks().forEach(track=>track.stop());audioStream=null;}
+      const type=recorder.mimeType||mimeType;
+      const blob=new Blob(audioChunks,{type});
+      if(blob.size>10*1024*1024){clearRecordedAudio();audioStatus.textContent="La grabación supera los 10 MB. Repite el audio con un mensaje más corto.";return;}
+      const extension=type.includes("mp4")?"m4a":type.includes("ogg")?"ogg":"webm";
+      recordedAudioBlob=new File([blob],"consulta-ugt."+extension,{type,lastModified:Date.now()});
+      recordedAudio.src=URL.createObjectURL(recordedAudioBlob);
+      audioPreview.classList.remove("hidden");
+      recordAudioButton.classList.remove("is-recording");
+      recordAudioButton.setAttribute("aria-pressed","false");
+      recordAudioLabel.textContent="Grabar de nuevo";
+      audioStatus.textContent="Audio preparado. Puedes escucharlo antes de enviar la consulta.";
+      recordAudioButton.disabled=false;
+      mediaRecorder=null;
+    });
+    recordingStartedAt=Date.now();
+    recorder.start(250);
+    recordAudioButton.classList.add("is-recording");
+    recordAudioButton.setAttribute("aria-pressed","true");
+    recordAudioLabel.textContent="Detener grabación";
+    audioStatus.textContent="Grabando… 0:00 / 3:00";
+    recordingTimer=setInterval(()=>{
+      const seconds=Math.floor((Date.now()-recordingStartedAt)/1000);
+      audioStatus.textContent="Grabando… "+Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0")+" / 3:00";
+      if(seconds*1000>=MAX_AUDIO_MS && mediaRecorder?.state==="recording")mediaRecorder.stop();
+    },500);
+  }catch(error){
+    if(audioStream){audioStream.getTracks().forEach(track=>track.stop());audioStream=null;}
+    if(error.name==="NotAllowedError"||error.name==="PermissionDeniedError")alert("No se ha concedido permiso para usar el micrófono. Permítelo en los ajustes del navegador y vuelve a intentarlo.");
+    else alert("No se ha podido iniciar la grabación. Puedes escribir la consulta o adjuntar un audio.");
+    console.warn("[UGT Consultas] Error de grabación:",error);
+  }
+}
+recordAudioButton?.addEventListener("click",()=>{if(mediaRecorder?.state==="recording")mediaRecorder.stop();else startAudioRecording();});
+deleteAudioButton?.addEventListener("click",clearRecordedAudio);
 
 const attachmentInput=$("#attachments");
 const attachmentList=$("#attachmentList");
@@ -202,7 +291,7 @@ $("#consultForm").addEventListener("submit", async e=>{
   const recipient=document.querySelector('input[name="recipient"]:checked')?.value;
   const question=$("#question").value.trim();
   const category=document.querySelector('input[name="category"]:checked')?.value;
-  if(!recipient||!category||!question||!$("#privacy").checked||!$("#consultForm").reportValidity()) return;
+  if(!recipient||!category||(!question&&!recordedAudioBlob)||!$("#privacy").checked||!$("#consultForm").reportValidity()){if(!question&&!recordedAudioBlob)alert("Escribe tu consulta o graba un mensaje de audio.");return;}
   if($("#website").value) return;
   if(!window.UGT_CONFIG || window.UGT_CONFIG.workerUrl.includes("REEMPLAZAR")) {
     alert("El formulario está preparado, pero todavía falta configurar el servicio seguro de notificaciones.");
@@ -215,6 +304,7 @@ $("#consultForm").addEventListener("submit", async e=>{
     formData.append("category",category);
     formData.append("question",question);
     formData.append("website","");
+    if(recordedAudioBlob) formData.append("audio",recordedAudioBlob,recordedAudioBlob.name||"consulta-ugt.webm");
     [...(attachmentInput?.files || [])].forEach(file=>formData.append("files",file,file.name));
     const response=await fetch(window.UGT_CONFIG.workerUrl+"/send",{
       method:"POST",

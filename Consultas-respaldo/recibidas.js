@@ -113,11 +113,20 @@ async function api(path, options = {}) {
   return data;
 }
 function renderCard(item, selected = false, showRecipient = true) {
+  const attachmentMarkup = item.attachments?.length ? item.attachments.map(file => {
+    const url = `${worker}/file?id=${encodeURIComponent(item.id)}&fileId=${encodeURIComponent(file.id)}`;
+    const isAudio = String(file.mime_type || "").startsWith("audio/");
+    const name = escapeText(file.file_name);
+    const size = (Number(file.size || 0) / 1024 / 1024).toFixed(2);
+    return isAudio
+      ? `<li><button type="button" class="inbox-secondary protected-audio" data-url="${escapeText(url)}">▶ Escuchar audio</button><audio class="inbox-audio-player hidden" controls preload="none"></audio> <small>${name} · ${size} MB</small></li>`
+      : `<li><a href="${url}" class="protected-file" data-id="${escapeText(item.id)}" data-file-id="${escapeText(file.id)}">${name}</a> <small>(${size} MB)</small></li>`;
+  }).join("") : "";
   return `<article class="consultation-item ${selected ? "is-selected" : ""}">
     <div class="consultation-meta"><strong>${escapeText(item.category || "Consulta")}</strong><time>${escapeText(formatDate(item.created_at))}</time></div>
     ${showRecipient ? `<p class="consultation-recipient">Dirigida originalmente a: ${escapeText(item.recipient)}</p>` : ""}
-    <p class="consultation-question">${escapeText(item.question)}</p>
-    ${item.attachments?.length ? `<div class="consultation-attachments"><strong>Archivos adjuntos (${item.attachments.length})</strong><ul>${item.attachments.map(file => `<li><a href="${worker}/file?id=${encodeURIComponent(item.id)}&fileId=${encodeURIComponent(file.id)}" class="protected-file" data-id="${escapeText(item.id)}" data-file-id="${escapeText(file.id)}">${escapeText(file.file_name)}</a> <small>(${(Number(file.size||0)/1024/1024).toFixed(2)} MB)</small></li>`).join("")}</ul></div>` : ""}
+    <p class="consultation-question">${escapeText(item.question || "Consulta enviada mediante mensaje de audio.")}</p>
+    ${attachmentMarkup ? `<div class="consultation-attachments"><strong>Archivos adjuntos (${item.attachments.length})</strong><ul>${attachmentMarkup}</ul></div>` : ""}
     <div class="consultation-actions">
       <button type="button" class="inbox-secondary copy-question" data-id="${escapeText(item.id)}">Copiar</button>
       <button type="button" class="inbox-resolve" data-id="${escapeText(item.id)}">Resuelta</button>
@@ -129,7 +138,19 @@ async function loadList() {
   try {
     const data = await api("/list");
     const items = data.consultations || [];
-    $("#status").textContent = items.length ? `${items.length} consulta(s) pendiente(s).` : "No hay consultas pendientes.";
+    $("#status").textContent = items.length ? `${items.length} consulta(s) pendiente(s).` : "No hay más consultas.";
+    const toggleButton = $("#toggle-list");
+    const wasEmpty = toggleButton.classList.contains("hidden");
+    toggleButton.classList.toggle("hidden", items.length === 0);
+    if (!items.length) {
+      $("#all-consultations").classList.remove("hidden");
+      toggleButton.setAttribute("aria-expanded", "false");
+      toggleButton.textContent = "Ver todas las consultas";
+    } else if (wasEmpty) {
+      $("#all-consultations").classList.add("hidden");
+      toggleButton.setAttribute("aria-expanded", "false");
+      toggleButton.textContent = "Ver todas las consultas";
+    }
     $("#consultations").innerHTML = items.map(item => renderCard(item, item.id === requestedId)).join("");
     if (requestedId) await showRequested(requestedId);
   } catch (error) {
@@ -166,6 +187,26 @@ $("#access-form").addEventListener("submit", async event => {
   finally { button.disabled = false; }
 });
 document.addEventListener("click", async event => {
+  const audioButton = event.target.closest(".protected-audio");
+  if (audioButton) {
+    audioButton.disabled = true;
+    audioButton.textContent = "Preparando audio…";
+    try {
+      const response = await fetch(audioButton.dataset.url, { headers: { "Authorization": "Bearer " + accessKey } });
+      if (!response.ok) throw new Error("No se ha podido cargar el audio.");
+      const blob = await response.blob();
+      const player = audioButton.parentElement.querySelector(".inbox-audio-player");
+      player.src = URL.createObjectURL(blob);
+      player.classList.remove("hidden");
+      audioButton.textContent = "Audio listo";
+    } catch (error) {
+      audioButton.disabled = false;
+      audioButton.textContent = "▶ Escuchar audio";
+      alert(error.message);
+    }
+    return;
+  }
+
   const fileLink = event.target.closest(".protected-file");
   if (fileLink) {
     event.preventDefault();

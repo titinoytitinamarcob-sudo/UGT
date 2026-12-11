@@ -104,3 +104,15 @@ Los archivos se guardan en el bucket privado y se descargan a través del Worker
 
 **Importante:** no publiques el formulario actualizado hasta completar el binding, ejecutar la migración D1 y probar el envío, la descarga y la eliminación de una consulta de prueba.
 
+
+
+## 9. Mensajes de audio en las consultas
+
+El formulario permite grabar un mensaje de voz opcional de hasta 3 minutos, escucharlo antes de enviarlo, borrarlo o repetirlo. La consulta puede contener texto, audio o ambos.
+
+- La grabación utiliza el micrófono del navegador mediante MediaRecorder y selecciona un formato compatible con el dispositivo (M4A/MP4, WebM u OGG).
+- El audio se envía al mismo endpoint `/send` y se guarda en el bucket R2 enlazado al Worker mediante el binding `FILES`, usando la tabla existente `consultation_attachments` de D1. No requiere una tabla ni un bucket nuevos.
+- Límite del audio: 10 MB. Los adjuntos habituales conservan sus límites actuales.
+- En la bandeja protegida, el delegado puede pulsar «Escuchar audio». El archivo se recupera mediante el endpoint protegido `/file`, autenticado con la clave del equipo.
+- Para activar la función en producción, despliega la nueva versión de `cloudflare-worker.js` en el Worker `ugt-consultas`. Conserva los bindings existentes `DB` y `FILES`, así como las variables y secretos actuales. No hay que ejecutar una migración D1 adicional.
+- Antes de anunciar la función, realiza una consulta de prueba desde Android y otra desde iPhone: una solo con audio y otra con texto más audio. Comprueba reproducción desde la bandeja y eliminación al marcar como resuelta.
