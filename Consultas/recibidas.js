@@ -79,20 +79,62 @@ function replayLockEntrance() {
   stage.classList.add("lock-arrival");
   prepareLockImage();
 }
-function playUnlockSequence() {
+function wait(ms) {
+  return new Promise(resolve => window.setTimeout(resolve, ms));
+}
+function explodePasswordCharacters() {
   return new Promise(resolve => {
+    const input = $("#access-password");
+    const wrap = $(".access-password-wrap");
+    const value = input.value;
+    if (!value) return resolve();
+    const layer = document.createElement("div");
+    layer.className = "password-explosion-layer";
+    const style = getComputedStyle(input);
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+    context.font = style.font;
+    const widths = [...value].map(char => context.measureText(char).width);
+    const total = widths.reduce((sum, width) => sum + width, 0);
+    let cursor = (input.clientWidth - total) / 2;
+    [...value].forEach((char, index) => {
+      const letter = document.createElement("span");
+      letter.className = "password-explosion-letter";
+      letter.textContent = char;
+      letter.style.left = (input.offsetLeft + cursor) + "px";
+      letter.style.top = (input.offsetTop + input.clientHeight / 2) + "px";
+      letter.style.setProperty("--delay", (index * 75) + "ms");
+      letter.style.setProperty("--burst-x", ((Math.random() - .5) * 70) + "px");
+      letter.style.setProperty("--burst-y", ((Math.random() - .5) * 70 - 18) + "px");
+      layer.appendChild(letter);
+      cursor += widths[index];
+    });
+    wrap.appendChild(layer);
+    input.classList.add("password-text-hidden");
+    const duration = Math.max(650, value.length * 75 + 520);
+    window.setTimeout(() => {
+      layer.remove();
+      input.classList.remove("password-text-hidden");
+      resolve();
+    }, duration);
+  });
+}
+function playUnlockSequence() {
+  return new Promise(async resolve => {
     const overlay = $("#access-overlay");
     const welcome = $("#access-welcome");
     const stage = $(".lock-stage");
     document.body.classList.add("access-unlocking");
-    // El candado permanece inmóvil: solo se difumina y desvanece.
-    stage.classList.add("lock-fading");
+    await explodePasswordCharacters();
+    $("#access-password").value = "";
+    await wait(1000);
     welcome.classList.add("is-visible");
-    window.setTimeout(() => {
-      overlay.classList.add("is-hidden");
-      document.body.classList.remove("access-lock-active", "access-unlocking");
-      resolve();
-    }, 1450);
+    await wait(2050);
+    stage.classList.add("lock-fading");
+    await wait(850);
+    overlay.classList.add("is-hidden");
+    document.body.classList.remove("access-lock-active", "access-unlocking");
+    resolve();
   });
 }
 replayLockEntrance();
@@ -178,7 +220,6 @@ $("#access-form").addEventListener("submit", async event => {
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "No se ha podido validar la clave.");
     accessKey = password;
-    $("#access-password").value = "";
     $("#access-error").textContent = "";
     await playUnlockSequence();
     showProtected();
