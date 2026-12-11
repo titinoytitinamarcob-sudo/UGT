@@ -129,9 +129,8 @@ function playUnlockSequence() {
     $("#access-password").value = "";
     await wait(1000);
     welcome.classList.add("is-visible");
-    await wait(2050);
     stage.classList.add("lock-fading");
-    await wait(850);
+    await wait(1450);
     overlay.classList.add("is-hidden");
     document.body.classList.remove("access-lock-active", "access-unlocking");
     resolve();
