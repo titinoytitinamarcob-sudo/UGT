@@ -165,7 +165,7 @@ function renderCard(item, selected = false, showRecipient = true) {
   }).join("") : "";
   return `<article class="consultation-item ${selected ? "is-selected" : ""}">
     <div class="consultation-meta"><strong>${escapeText(item.category || "Consulta")}</strong><time>${escapeText(formatDate(item.created_at))}</time></div>
-    ${showRecipient ? `<p class="consultation-recipient">Dirigida originalmente a: ${escapeText(item.recipient)}</p>` : ""}
+    ${showRecipient ? `<p class="consultation-recipient">Dirigida originalmente a: <span class="recipient-name">${escapeText(item.recipient)}</span></p>` : ""}
     <p class="consultation-question">${escapeText(item.question || "Consulta enviada mediante mensaje de audio.")}</p>
     ${attachmentMarkup ? `<div class="consultation-attachments"><strong>Archivos adjuntos (${item.attachments.length})</strong><ul>${attachmentMarkup}</ul></div>` : ""}
     <div class="consultation-actions">
