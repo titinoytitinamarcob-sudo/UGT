@@ -880,3 +880,45 @@ body.intro-video-revealed .shell{opacity:1;visibility:visible;transform:translat
 @media(prefers-reduced-motion:reduce){
   .password-explosion-letter,.access-welcome.is-visible,.lock-stage.lock-fading{animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+
+/* Corrección de posición del campo y del icono del ojo dentro del candado. */
+.access-password-wrap{
+  left:24.8%!important;
+  top:61.8%!important;
+  width:47.8%!important;
+  height:10.1%!important;
+}
+#access-password:focus{
+  outline:0!important;
+  background:transparent!important;
+}
+/* Se recupera la animación original de bienvenida: aparición con rebote. */
+.access-welcome{
+  font-family:Inter,system-ui,sans-serif;
+  font-weight:1000;
+  color:#ff001e;
+  text-shadow:0 3px 18px rgba(0,0,0,.8),0 0 18px rgba(255,0,30,.55);
+}
+.access-welcome.is-visible{
+  animation:welcomePop .7s cubic-bezier(.16,.85,.25,1.25) both!important;
+}
+.lock-stage.lock-fading{
+  animation:lockFadeAway 1.2s ease-in-out forwards!important;
+}
+@keyframes lockFadeAway{
+  0%{opacity:1;filter:blur(0);transform:translateY(0) rotate(0) scale(1)}
+  100%{opacity:0;filter:blur(12px);transform:translateY(0) rotate(0) scale(1)}
+}
+/* Nombre de la persona destinataria: destacado en mayúsculas y negrita. */
+.consultation-recipient{
+  font-weight:800;
+  text-transform:uppercase;
+  color:#333;
+}
+@media(max-width:520px){
+  .access-password-wrap{
+    left:24.8%!important;
+    top:61.8%!important;
+  }
+}
