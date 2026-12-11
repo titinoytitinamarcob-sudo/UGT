@@ -944,3 +944,16 @@ body.intro-video-revealed .shell{opacity:1;visibility:visible;transform:translat
   text-shadow:0 3px 18px rgba(0,0,0,.8),0 0 20px rgba(255,0,30,.6)!important;
   color:#ff001e!important;
 }
+
+
+/* En la bandeja, solo el nombre del destinatario destaca en verde oscuro. */
+.consultation-recipient{
+  color:#777!important;
+  font-weight:400!important;
+  text-transform:none!important;
+}
+.consultation-recipient .recipient-name{
+  color:#14532d!important;
+  font-weight:900!important;
+  text-transform:uppercase!important;
+}
