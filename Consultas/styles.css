@@ -922,3 +922,15 @@ body.intro-video-revealed .shell{opacity:1;visibility:visible;transform:translat
     top:61.8%!important;
   }
 }
+
+
+/* Tipografía ornamental para el mensaje de bienvenida, inspirada en la referencia. */
+@import url('https://fonts.googleapis.com/css2?family=Berkshire+Swash&display=swap');
+.access-welcome{
+  font-family:'Berkshire Swash',Georgia,serif!important;
+  font-style:italic!important;
+  font-weight:400!important;
+  letter-spacing:.4px!important;
+  text-transform:uppercase;
+  -webkit-text-stroke:.35px currentColor;
+}
