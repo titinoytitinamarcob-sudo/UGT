@@ -218,7 +218,7 @@ $("#access-form").addEventListener("submit", async event => {
     if (!worker) throw new Error("No se ha cargado la dirección del servicio de acceso.");
     let response;
     try {
-      response = await fetch(worker.replace(/\\/$/, "") + "/login", {
+      response = await fetch(worker.replace(/\/$/, "") + "/login", {
         method: "POST",
         mode: "cors",
         cache: "no-store",
