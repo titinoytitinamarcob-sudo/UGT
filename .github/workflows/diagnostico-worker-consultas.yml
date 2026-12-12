@@ -1,0 +1,30 @@
+name: Diagnostico Worker consultas
+on:
+  push:
+    branches:
+      - pwa-consultas
+    paths:
+      - '.github/workflows/diagnostico-worker-consultas.yml'
+  workflow_dispatch:
+jobs:
+  comprobar-login:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probar endpoint de acceso sin revelar credenciales
+        shell: bash
+        run: |
+          set +e
+          echo "Probando respuesta HTTP del Worker con una clave deliberadamente incorrecta."
+          curl --silent --show-error --max-time 20 -D /tmp/headers.txt -o /tmp/body.txt -w 'HTTP_STATUS=%{http_code}\nTIME_TOTAL=%{time_total}\nREMOTE_IP=%{remote_ip}\n' \
+            -X POST \
+            -H 'Origin: https://ugt-consultas-pruebas-git-pwa-consultas-ugt-pruebs.vercel.app' \
+            -H 'Content-Type: text/plain;charset=UTF-8' \
+            --data '{"password":"__diagnostico_clave_incorrecta__"}' \
+            'https://ugt-consultas.titinoytitina-marcob.workers.dev/login'
+          CURL_EXIT=$?
+          echo "CURL_EXIT=$CURL_EXIT"
+          echo "--- RESPONSE HEADERS ---"
+          cat /tmp/headers.txt 2>/dev/null || true
+          echo "--- RESPONSE BODY ---"
+          cat /tmp/body.txt 2>/dev/null || true
+          if [ "$CURL_EXIT" -ne 0 ]; then exit "$CURL_EXIT"; fi
