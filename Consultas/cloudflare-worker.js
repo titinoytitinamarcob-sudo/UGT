@@ -207,7 +207,7 @@ export default {
           let user = {};
           try { user = rawBody ? JSON.parse(rawBody) : {}; } catch (_) {
             resolutionDiagnostics.push({ externalId, httpStatus: lookup.status, responseIsJson: false, responsePreview: rawBody.slice(0, 700) });
-            throw new Error(`OneSignal devolvió una respuesta que no es JSON para ${externalId} (HTTP ${lookup.status}).`);
+            const error = new Error(`OneSignal devolvió una respuesta que no es JSON para ${externalId} (HTTP ${lookup.status}).`); error.resolutionDiagnostics = resolutionDiagnostics; throw error;
           }
           const subscriptions = Array.isArray(user.subscriptions) ? user.subscriptions : [];
           const activePush = subscriptions.filter(subscription =>
@@ -229,10 +229,10 @@ export default {
             }))
           });
           if (!lookup.ok) {
-            throw new Error(`No se pudo resolver el usuario ${externalId} en OneSignal (HTTP ${lookup.status}): ${JSON.stringify(user).slice(0, 500)}`);
+            const error = new Error(`No se pudo resolver el usuario ${externalId} en OneSignal (HTTP ${lookup.status}): ${JSON.stringify(user).slice(0, 500)}`); error.resolutionDiagnostics = resolutionDiagnostics; throw error;
           }
           if (!activePush.length) {
-            throw new Error(`OneSignal devolvió ${subscriptions.length} suscripción(es) para ${externalId}, pero ninguna cumple los criterios de Push activo. Revisa el diagnóstico de respuesta.`);
+            const error = new Error(`OneSignal devolvió ${subscriptions.length} suscripción(es) para ${externalId}, pero ninguna cumple los criterios de Push activo. Revisa el diagnóstico de respuesta.`); error.resolutionDiagnostics = resolutionDiagnostics; throw error;
           }
           subscriptionIds.push(...activePush.map(subscription => subscription.id).filter(Boolean));
         }
