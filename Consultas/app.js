@@ -312,6 +312,9 @@ $("#consultForm").addEventListener("submit", async e=>{
     });
     const data=await response.json();
     if(!response.ok) throw new Error(data.error||"No se pudo enviar la consulta.");
+    if(data.notificationSent===false){
+      alert("Tu consulta se ha guardado correctamente, pero no se ha podido confirmar el envío de la notificación al delegado. No vuelvas a enviarla: ya está guardada. El equipo técnico podrá revisar el error.");
+    }
     $("#consultForm").classList.add("hidden"); $("#success").classList.remove("hidden"); window.scrollTo({top:0,behavior:"smooth"});
   }catch(err){alert(err.message||"No se ha podido enviar. Inténtalo de nuevo.");}
   finally{btn.disabled=false;btn.innerHTML='Enviar consulta <span>→</span>';}
