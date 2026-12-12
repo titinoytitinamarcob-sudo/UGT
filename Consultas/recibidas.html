@@ -19,10 +19,26 @@
   <meta name="twitter:title" content="Consultas recibidas · UGT FeSMC Sevilla">
   <meta name="twitter:description" content="Accede a la bandeja común de consultas del equipo de delegados de UGT FeSMC Sevilla.">
   <meta name="twitter:image" content="https://titinoytitinamarcob-sudo.github.io/UGT/Consultas/recibidas-imagen.jpg">
+  <link rel="manifest" href="recibidas.webmanifest">
+  <link rel="icon" href="recibidas-icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css?v=consultas-acceso-20261211-1">
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="UGT Consultas">
+  <meta name="mobile-web-app-capable" content="yes">
   <title>UGT FeSMC Sevilla · Consultas recibidas</title>
   <script src="config.js"></script>
   <script src="recibidas.js?v=consultas-acceso-20261211-1" defer></script>
+<style>
+    .pwa-install{margin-top:16px;display:grid;justify-items:center;gap:8px}
+    .pwa-install p{max-width:560px;margin:0;padding:12px 14px;border-radius:12px;background:#fff5f5;color:#4a2529;font-size:.9rem;line-height:1.45;text-align:left}
+    .push-identity{display:grid;gap:8px;margin:14px 0}
+    .push-identity label{font-weight:700;font-size:.9rem}
+    .push-identity select,.push-identity input{width:100%;min-height:44px;padding:10px 12px;border:1px solid #d5d5d5;border-radius:10px;background:#fff;color:#222;font:inherit}
+    #push-state{font-size:.82rem;font-weight:700;color:#666}
+    #push-message{line-height:1.45}
+    #push-error{color:#a30016}
+  </style>
 </head>
 <body class="inbox-page access-lock-active">
   <main class="shell">
@@ -34,8 +50,30 @@
       <p class="eyebrow">CANAL DE ATENCIÓN SINDICAL</p>
       <h1>Consultas recibidas</h1>
       <p>Bandeja común de consultas para el equipo de delegados.</p>
+      <div class="pwa-install">
+        <button id="install-app" class="inbox-secondary" type="button">Instalar aplicación</button>
+        <p id="install-help" class="hidden">Android: abre el menú del navegador (⋮) y elige «Instalar aplicación» o «Añadir a pantalla de inicio». iPhone: pulsa Compartir y después «Añadir a pantalla de inicio».</p>
+      </div>
     </section>
     <div id="protected-content" class="hidden">
+    <section id="push-setup" class="inbox-card hidden" aria-live="polite">
+      <div class="inbox-heading"><h2>Notificaciones</h2><span id="push-state">Comprobando…</span></div>
+      <p id="push-message">Comprobando la activación de este dispositivo.</p>
+      <div id="push-identity" class="push-identity hidden">
+        <label for="push-delegate">Identifícate como delegado</label>
+        <select id="push-delegate">
+          <option value="">Selecciona tu nombre</option>
+          <option value="TOSCANO">Toscano</option><option value="RUMY">Rumy</option>
+          <option value="NENO">Neno</option><option value="JOSE">Jose</option>
+          <option value="BINETA">Bineta</option><option value="MARCELO">Marcelo</option>
+          <option value="JUANMA">Juanma</option><option value="RAFA">Rafa</option>
+        </select>
+        <label for="push-code">Código privado del delegado</label>
+        <input id="push-code" type="password" autocomplete="one-time-code" placeholder="Código privado">
+      </div>
+      <button id="push-action" class="inbox-secondary hidden" type="button">Comprobar identidad</button>
+      <p id="push-error" class="inbox-status" role="status"></p>
+    </section>
     <section id="detail" class="inbox-card hidden" aria-live="polite"></section>
     <section class="inbox-card">
       <div class="inbox-heading">
