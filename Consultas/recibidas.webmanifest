@@ -11,10 +11,10 @@
   "theme_color": "#c90018",
   "icons": [
     {
-      "src": "recibidas-icon.svg",
-      "sizes": "192x192 512x512",
+      "src": "./recibidas-icon.svg",
+      "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
