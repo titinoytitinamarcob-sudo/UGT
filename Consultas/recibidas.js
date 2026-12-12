@@ -215,7 +215,24 @@ $("#access-form").addEventListener("submit", async event => {
   button.disabled = true;
   $("#access-error").textContent = "Comprobando clave…";
   try {
-    const response = await fetch(worker + "/login", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({password}) });
+    if (!worker) throw new Error("No se ha cargado la dirección del servicio de acceso.");
+    let response;
+    try {
+      response = await fetch(worker.replace(/\\/$/, "") + "/login", {
+        method: "POST",
+        mode: "cors",
+        cache: "no-store",
+        credentials: "omit",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+        signal: AbortSignal.timeout(12000)
+      });
+    } catch (networkError) {
+      if (networkError?.name === "TimeoutError" || networkError?.name === "AbortError") {
+        throw new Error("El servicio de acceso no ha respondido en 12 segundos. No es un rechazo de contraseña.");
+      }
+      throw new Error("No se pudo conectar con el servicio de acceso (red o CORS).");
+    }
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "No se ha podido validar la clave.");
     accessKey = password;
