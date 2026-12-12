@@ -312,7 +312,55 @@ $("#consultForm").addEventListener("submit", async e=>{
     });
     const data=await response.json();
     if(!response.ok) throw new Error(data.error||"No se pudo enviar la consulta.");
-    $("#consultForm").classList.add("hidden"); $("#success").classList.remove("hidden"); window.scrollTo({top:0,behavior:"smooth"});
+    // La consulta ya está guardada aunque OneSignal no acepte el aviso.
+    // Mostrar el resultado real del envío en pantalla para no depender de los logs de Cloudflare.
+    const success=$("#success");
+    let pushDiagnostic=$("#pushDiagnostic");
+    if(!pushDiagnostic){
+      pushDiagnostic=document.createElement("div");
+      pushDiagnostic.id="pushDiagnostic";
+      pushDiagnostic.setAttribute("role","status");
+      pushDiagnostic.setAttribute("aria-live","polite");
+      pushDiagnostic.style.cssText="margin-top:18px;padding:14px;border-radius:12px;background:#fff3f3;border:1px solid #d9a0a0;text-align:left;overflow-wrap:anywhere;";
+      success.appendChild(pushDiagnostic);
+    }
+    pushDiagnostic.replaceChildren();
+    const statusTitle=document.createElement("strong");
+    statusTitle.textContent=data.notificationSent
+      ? "Notificación aceptada por OneSignal."
+      : "La consulta se ha guardado, pero la notificación NO se ha enviado.";
+    pushDiagnostic.appendChild(statusTitle);
+    if(!data.notificationSent){
+      const explanation=document.createElement("p");
+      explanation.textContent="Diagnóstico técnico del envío:";
+      pushDiagnostic.appendChild(explanation);
+      const details=document.createElement("ul");
+      for(const result of (Array.isArray(data.notificationResults)?data.notificationResults:[])){
+        const item=document.createElement("li");
+        const recipients=Array.isArray(result.externalIds)?result.externalIds.join(", "):"destinatario";
+        let detail=result.error||result.resolutionError||"OneSignal no confirmó la aceptación.";
+        if(result.response) detail+=" · Respuesta: "+JSON.stringify(result.response);
+        if(result.status) detail="HTTP "+result.status+" · "+detail;
+        item.textContent=recipients+": "+detail;
+        details.appendChild(item);
+      }
+      if(!details.children.length){
+        const item=document.createElement("li");
+        item.textContent="El servidor no devolvió el detalle del envío. Código de consulta: "+String(data.id||"no disponible");
+        details.appendChild(item);
+      }
+      pushDiagnostic.appendChild(details);
+      const note=document.createElement("p");
+      note.textContent="No vuelvas a enviar la consulta: ya está registrada. Facilita este diagnóstico para corregir el aviso.";
+      pushDiagnostic.appendChild(note);
+    }else{
+      pushDiagnostic.style.background="#eef8ef";
+      pushDiagnostic.style.borderColor="#9ac49e";
+      const note=document.createElement("p");
+      note.textContent="OneSignal ha aceptado el aviso. La recepción y el sonido dependen del dispositivo y de sus permisos de notificación.";
+      pushDiagnostic.appendChild(note);
+    }
+    $("#consultForm").classList.add("hidden"); success.classList.remove("hidden"); window.scrollTo({top:0,behavior:"smooth"});
   }catch(err){alert(err.message||"No se ha podido enviar. Inténtalo de nuevo.");}
   finally{btn.disabled=false;btn.innerHTML='Enviar consulta <span>→</span>';}
 });
