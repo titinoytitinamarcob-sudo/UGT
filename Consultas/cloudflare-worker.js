@@ -207,8 +207,7 @@ export default {
             throw new Error(`No se pudo resolver el usuario ${externalId} en OneSignal (HTTP ${lookup.status}): ${JSON.stringify(user).slice(0, 500)}`);
           }
           const activePush = (Array.isArray(user.subscriptions) ? user.subscriptions : [])
-            .filter(subscription => subscription.enabled === true && Number(subscription.notification_types) > 0 &&
-              /push/i.test(String(subscription.type || "")));
+            .filter(subscription => subscription.enabled === true && Number(subscription.notification_types) > 0);
           if (!activePush.length) {
             throw new Error(`El usuario ${externalId} existe en OneSignal, pero no tiene una suscripción Push activa.`);
           }
