@@ -190,16 +190,52 @@ export default {
       const primaryContent = `${category}: ${question || "Mensaje de audio"}${attachmentNote}`.slice(0, 1900);
       const coordinationContent = `Destinatario original: ${delegateNames[recipient]}\n${category}: ${question || "Mensaje de audio"}${attachmentNote}`.slice(0, 1900);
       const detailUrl = `${env.PUBLIC_SITE_URL}recibidas.html?id=${encodeURIComponent(id)}`;
-      const makePayload = (ids, content) => ({
-        app_id: env.ONESIGNAL_APP_ID,
-        include_aliases: { external_id: ids },
-        target_channel: "push",
-        headings: { es: title, en: title },
-        contents: { es: content, en: content },
-        url: detailUrl
-      });
-      const notifications = [makePayload(primaryIds, primaryContent)];
-      if (coordinationIds.length) notifications.push(makePayload(coordinationIds, coordinationContent));
+      // Resolver primero los external_id a suscripciones Push activas.
+      // Evita el rechazo invalid_aliases que devuelve /notifications aunque
+      // el usuario y su suscripción existan en OneSignal.
+      const resolvePushSubscriptions = async externalIds => {
+        const subscriptionIds = [];
+        for (const externalId of [...new Set(externalIds)]) {
+          const lookupUrl = `https://api.onesignal.com/apps/${encodeURIComponent(env.ONESIGNAL_APP_ID)}/users/by/external_id/${encodeURIComponent(externalId)}`;
+          const lookup = await fetch(lookupUrl, {
+            method: "GET",
+            headers: { "Authorization": `Key ${env.ONESIGNAL_REST_API_KEY}`, "Accept": "application/json" },
+            signal: AbortSignal.timeout(10000)
+          });
+          const user = await lookup.json().catch(() => ({}));
+          if (!lookup.ok) {
+            throw new Error(`No se pudo resolver el usuario ${externalId} en OneSignal (HTTP ${lookup.status}): ${JSON.stringify(user).slice(0, 500)}`);
+          }
+          const activePush = (Array.isArray(user.subscriptions) ? user.subscriptions : [])
+            .filter(subscription => subscription.enabled === true && Number(subscription.notification_types) > 0 &&
+              /push/i.test(String(subscription.type || "")));
+          if (!activePush.length) {
+            throw new Error(`El usuario ${externalId} existe en OneSignal, pero no tiene una suscripción Push activa.`);
+          }
+          subscriptionIds.push(...activePush.map(subscription => subscription.id).filter(Boolean));
+        }
+        return [...new Set(subscriptionIds)];
+      };
+      const makePayload = async (externalIds, messageContent) => {
+        try {
+          return {
+            externalIds,
+            subscriptionIds: await resolvePushSubscriptions(externalIds),
+            requestBody: {
+              app_id: env.ONESIGNAL_APP_ID,
+              target_channel: "push",
+              headings: { es: title, en: title },
+              contents: { es: messageContent, en: messageContent },
+              url: detailUrl
+            }
+          };
+        } catch (error) {
+          return { externalIds, subscriptionIds: [], resolutionError: String(error?.message || error) };
+        }
+      };
+      const notificationTargets = [{ ids: primaryIds, content: primaryContent }];
+      if (coordinationIds.length) notificationTargets.push({ ids: coordinationIds, content: coordinationContent });
+      const notifications = await Promise.all(notificationTargets.map(item => makePayload(item.ids, item.content)));
       console.info("[UGT Consultas] Diagnóstico OneSignal: notificaciones preparadas", {
         recipient,
         primaryIds,
@@ -212,20 +248,22 @@ export default {
       // que el aviso se haya aceptado. Se conserva el mismo conjunto y orden
       // lógico de destinatarios definido arriba.
       const notificationResults = await Promise.all(notifications.map(async payload => {
-        const externalIds = payload.include_aliases.external_id;
+        const externalIds = payload.externalIds;
         try {
           console.info("[UGT Consultas] Enviando a OneSignal", {
             externalIds,
-            appIdConfigured: Boolean(payload.app_id),
+            subscriptionCount: payload.subscriptionIds.length,
+            appIdConfigured: Boolean(env.ONESIGNAL_APP_ID),
             restApiKeyConfigured: Boolean(env.ONESIGNAL_REST_API_KEY)
           });
           if (!env.ONESIGNAL_APP_ID || !env.ONESIGNAL_REST_API_KEY) {
             throw new Error("Falta configurar ONESIGNAL_APP_ID o ONESIGNAL_REST_API_KEY en Cloudflare.");
           }
+          if (payload.resolutionError) throw new Error(payload.resolutionError);
           const result = await fetch("https://api.onesignal.com/notifications", {
             method: "POST",
             headers: { "Content-Type": "application/json", "Authorization": `Key ${env.ONESIGNAL_REST_API_KEY}` },
-            body: JSON.stringify(payload),
+            body: JSON.stringify({ ...payload.requestBody, include_subscription_ids: payload.subscriptionIds }),
             signal: AbortSignal.timeout(12000)
           });
           const responseBody = await result.json().catch(() => ({}));
