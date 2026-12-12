@@ -20,9 +20,21 @@ const cors = origin => ({
 export default {
   async fetch(request, env, ctx) {
     const origin = request.headers.get("Origin") || "";
-    const allowed = (env.ALLOWED_ORIGIN || "").split(",").map(x => x.trim()).filter(Boolean);
+    const configuredOrigins = (env.ALLOWED_ORIGIN || "").split(",").map(x => x.trim()).filter(Boolean);
+    const publicOrigin = (() => {
+      try { return new URL(env.PUBLIC_SITE_URL || "").origin; } catch { return ""; }
+    })();
+    // Orígenes oficiales desde los que se sirve la bandeja de consultas.
+    const knownOrigins = [
+      "https://titinoytitinamarcob-sudo.github.io",
+      "https://ugt-consultas-pruebas-git-pwa-consultas-ugt-pruebs.vercel.app"
+    ];
+    const allowed = new Set([...configuredOrigins, publicOrigin, ...knownOrigins].filter(Boolean));
     const isDirectFileDownload = new URL(request.url).pathname === "/file" && request.method === "GET";
-    if (!allowed.includes(origin) && !(isDirectFileDownload && !origin)) return new Response("Origin not allowed", { status: 403, headers: { "Vary": "Origin" } });
+    if (!allowed.has(origin) && !(isDirectFileDownload && !origin)) {
+      console.error("[UGT Consultas] Origen rechazado:", origin, "Orígenes configurados:", [...allowed]);
+      return new Response("Origin not allowed", { status: 403, headers: { "Vary": "Origin" } });
+    }
     if (request.method === "OPTIONS") return new Response(null, { headers: cors(origin) });
 
     const url = new URL(request.url);
