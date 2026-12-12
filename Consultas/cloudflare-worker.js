@@ -192,12 +192,20 @@ export default {
         restApiKeyConfigured: Boolean(env.ONESIGNAL_REST_API_KEY),
         notificationCount: notifications.length
       });
-      const notificationTask = Promise.all(notifications.map(async payload => {
+      // Esperar la respuesta real de OneSignal: guardar la consulta no implica
+      // que el aviso se haya aceptado. Se conserva el mismo conjunto y orden
+      // lógico de destinatarios definido arriba.
+      const notificationResults = await Promise.all(notifications.map(async payload => {
+        const externalIds = payload.include_aliases.external_id;
         try {
           console.info("[UGT Consultas] Enviando a OneSignal", {
-            externalIds: payload.include_aliases.external_id,
-            appIdConfigured: Boolean(payload.app_id)
+            externalIds,
+            appIdConfigured: Boolean(payload.app_id),
+            restApiKeyConfigured: Boolean(env.ONESIGNAL_REST_API_KEY)
           });
+          if (!env.ONESIGNAL_APP_ID || !env.ONESIGNAL_REST_API_KEY) {
+            throw new Error("Falta configurar ONESIGNAL_APP_ID o ONESIGNAL_REST_API_KEY en Cloudflare.");
+          }
           const result = await fetch("https://api.onesignal.com/notifications", {
             method: "POST",
             headers: { "Content-Type": "application/json", "Authorization": `Key ${env.ONESIGNAL_REST_API_KEY}` },
@@ -205,19 +213,35 @@ export default {
             signal: AbortSignal.timeout(12000)
           });
           const responseBody = await result.json().catch(() => ({}));
+          const accepted = result.ok && Boolean(responseBody.id) &&
+            !(Array.isArray(responseBody.errors) && responseBody.errors.length);
           console.info("[UGT Consultas] Respuesta de OneSignal", {
             status: result.status,
             ok: result.ok,
-            externalIds: payload.include_aliases.external_id,
+            accepted,
+            externalIds,
             response: responseBody
           });
-          if (!result.ok) console.error("[UGT Consultas] OneSignal rechazó una notificación:", result.status, responseBody);
+          if (!accepted) {
+            console.error("[UGT Consultas] OneSignal no aceptó la notificación:", result.status, responseBody);
+          }
+          return { externalIds, accepted, status: result.status, response: responseBody };
         } catch (error) {
-          console.error("[UGT Consultas] Falló el envío de una notificación:", error);
+          const message = String(error?.message || error);
+          console.error("[UGT Consultas] Falló el envío de una notificación:", { externalIds, error: message });
+          return { externalIds, accepted: false, error: message };
         }
       }));
-      ctx.waitUntil(notificationTask);
-      return json({ ok: true, id, notificationQueued: true, coordinationCopySent: coordinationIds.length > 0 }, 200, origin);
+      const notificationSent = notificationResults.length > 0 &&
+        notificationResults.every(result => result.accepted);
+      return json({
+        ok: true,
+        id,
+        notificationQueued: false,
+        notificationSent,
+        notificationResults,
+        coordinationCopySent: coordinationIds.length > 0
+      }, 200, origin);
     }
 
     let body;
