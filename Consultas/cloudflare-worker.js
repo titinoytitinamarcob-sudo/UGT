@@ -195,6 +195,7 @@ export default {
       // el usuario y su suscripción existan en OneSignal.
       const resolvePushSubscriptions = async externalIds => {
         const subscriptionIds = [];
+        const resolutionDiagnostics = [];
         for (const externalId of [...new Set(externalIds)]) {
           const lookupUrl = `https://api.onesignal.com/apps/${encodeURIComponent(env.ONESIGNAL_APP_ID)}/users/by/external_id/${encodeURIComponent(externalId)}`;
           const lookup = await fetch(lookupUrl, {
@@ -202,24 +203,48 @@ export default {
             headers: { "Authorization": `Key ${env.ONESIGNAL_REST_API_KEY}`, "Accept": "application/json" },
             signal: AbortSignal.timeout(10000)
           });
-          const user = await lookup.json().catch(() => ({}));
+          const rawBody = await lookup.text();
+          let user = {};
+          try { user = rawBody ? JSON.parse(rawBody) : {}; } catch (_) {
+            resolutionDiagnostics.push({ externalId, httpStatus: lookup.status, responseIsJson: false, responsePreview: rawBody.slice(0, 700) });
+            throw new Error(`OneSignal devolvió una respuesta que no es JSON para ${externalId} (HTTP ${lookup.status}).`);
+          }
+          const subscriptions = Array.isArray(user.subscriptions) ? user.subscriptions : [];
+          const activePush = subscriptions.filter(subscription =>
+            (subscription.enabled === true || subscription.enabled === 1 || subscription.enabled === "true") &&
+            Number(subscription.notification_types) > 0
+          );
+          resolutionDiagnostics.push({
+            externalId,
+            httpStatus: lookup.status,
+            responseKeys: Object.keys(user || {}),
+            identity: user.identity || null,
+            subscriptionsIsArray: Array.isArray(user.subscriptions),
+            subscriptionCount: subscriptions.length,
+            subscriptions: subscriptions.map(subscription => ({
+              id: subscription.id || null,
+              type: subscription.type || null,
+              enabled: subscription.enabled,
+              notification_types: subscription.notification_types
+            }))
+          });
           if (!lookup.ok) {
             throw new Error(`No se pudo resolver el usuario ${externalId} en OneSignal (HTTP ${lookup.status}): ${JSON.stringify(user).slice(0, 500)}`);
           }
-          const activePush = (Array.isArray(user.subscriptions) ? user.subscriptions : [])
-            .filter(subscription => subscription.enabled === true && Number(subscription.notification_types) > 0);
           if (!activePush.length) {
-            throw new Error(`El usuario ${externalId} existe en OneSignal, pero no tiene una suscripción Push activa.`);
+            throw new Error(`OneSignal devolvió ${subscriptions.length} suscripción(es) para ${externalId}, pero ninguna cumple los criterios de Push activo. Revisa el diagnóstico de respuesta.`);
           }
           subscriptionIds.push(...activePush.map(subscription => subscription.id).filter(Boolean));
         }
-        return [...new Set(subscriptionIds)];
+        return { subscriptionIds: [...new Set(subscriptionIds)], resolutionDiagnostics };
       };
       const makePayload = async (externalIds, messageContent) => {
         try {
+          const resolved = await resolvePushSubscriptions(externalIds);
           return {
             externalIds,
-            subscriptionIds: await resolvePushSubscriptions(externalIds),
+            subscriptionIds: resolved.subscriptionIds,
+            resolutionDiagnostics: resolved.resolutionDiagnostics,
             requestBody: {
               app_id: env.ONESIGNAL_APP_ID,
               target_channel: "push",
@@ -229,7 +254,12 @@ export default {
             }
           };
         } catch (error) {
-          return { externalIds, subscriptionIds: [], resolutionError: String(error?.message || error) };
+          return {
+            externalIds,
+            subscriptionIds: [],
+            resolutionError: String(error?.message || error),
+            resolutionDiagnostics: error?.resolutionDiagnostics || []
+          };
         }
       };
       const notificationTargets = [{ ids: primaryIds, content: primaryContent }];
@@ -278,11 +308,11 @@ export default {
           if (!accepted) {
             console.error("[UGT Consultas] OneSignal no aceptó la notificación:", result.status, responseBody);
           }
-          return { externalIds, accepted, status: result.status, response: responseBody };
+          return { externalIds, accepted, status: result.status, response: responseBody, resolutionDiagnostics: payload.resolutionDiagnostics || [] };
         } catch (error) {
           const message = String(error?.message || error);
           console.error("[UGT Consultas] Falló el envío de una notificación:", { externalIds, error: message });
-          return { externalIds, accepted: false, error: message };
+          return { externalIds, accepted: false, error: message, resolutionDiagnostics: payload.resolutionDiagnostics || [] };
         }
       }));
       const notificationSent = notificationResults.length > 0 &&
