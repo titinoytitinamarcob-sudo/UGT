@@ -359,10 +359,11 @@ window.OneSignalDeferred = window.OneSignalDeferred || [];
 window.OneSignalDeferred.push(async OneSignalSDK => {
   try {
     if (!window.UGT_CONFIG?.oneSignalAppId) throw new Error("Falta el App ID de OneSignal.");
+    const isVercelPreview = location.hostname === "ugt-consultas-pruebas-jfwddta0r-ugt-pruebs.vercel.app";
     await OneSignalSDK.init({
       appId: window.UGT_CONFIG.oneSignalAppId,
-      serviceWorkerPath: "/UGT/Consultas/OneSignalSDKWorker.js",
-      serviceWorkerParam: { scope: "/UGT/Consultas/" },
+      serviceWorkerPath: isVercelPreview ? "/OneSignalSDKWorker.js" : "/UGT/Consultas/OneSignalSDKWorker.js",
+      serviceWorkerParam: { scope: isVercelPreview ? "/" : "/UGT/Consultas/" },
       notifyButton: { enable: false }
     });
     resolveOneSignalReady(OneSignalSDK);
