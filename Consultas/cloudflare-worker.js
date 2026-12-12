@@ -33,7 +33,7 @@ export default {
     // Vercel genera dominios de despliegue distintos para previews y ramas.
     // Se acepta cualquier origen HTTPS de vercel.app para que el preflight
     // de /login no quede bloqueado cuando cambia el alias del despliegue.
-    const isVercelPreview = /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin);
+    const isVercelPreview = /^https:\/\/(?:[a-z0-9-]+\.)*vercel\.app$/i.test(origin);
     const isDirectFileDownload = new URL(request.url).pathname === "/file" && request.method === "GET";
     if (!allowed.has(origin) && !isVercelPreview && !(isDirectFileDownload && !origin)) {
       console.error("[UGT Consultas] Origen rechazado:", origin, "Orígenes configurados:", [...allowed]);
