@@ -396,7 +396,7 @@ async function configurePushPanel() {
     return;
   }
   existingPushExternalId = sdk.User?.externalId || null;
-  const optedIn = Boolean(sdk.User?.PushSubscription?.optedIn);
+  const optedIn = Boolean(sdk.User?.PushSubscription?.optedIn && sdk.User?.PushSubscription?.id);
   if (existingPushExternalId) {
     identity.classList.add("hidden");
     action.classList.remove("hidden");

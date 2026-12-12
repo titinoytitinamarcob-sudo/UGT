@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="104" fill="#c90018"/>
+  <rect width="512" height="512" fill="#c90018"/>
   <rect x="56" y="96" width="400" height="320" rx="34" fill="#fff"/>
   <text x="256" y="270" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="154" font-weight="900" letter-spacing="-12" fill="#c90018">UGT</text>
   <rect x="104" y="310" width="304" height="12" rx="6" fill="#159447"/>
