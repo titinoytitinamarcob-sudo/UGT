@@ -222,6 +222,7 @@ $("#access-form").addEventListener("submit", async event => {
     $("#access-error").textContent = "";
     await playUnlockSequence();
     showProtected();
+    configurePushPanel();
     await loadList();
   } catch (error) { $("#access-error").textContent = error.message; }
   finally { button.disabled = false; }
@@ -326,3 +327,159 @@ window.addEventListener("pageshow", event => {
   if (event.persisted) lockInbox();
 });
 // Cada carga completa de esta página exige validar de nuevo la clave.
+
+let deferredInstallPrompt = null;
+const installButton = $("#install-app");
+const installHelp = $("#install-help");
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+});
+installButton.addEventListener("click", async () => {
+  if (!deferredInstallPrompt) {
+    installHelp.classList.toggle("hidden");
+    return;
+  }
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  installHelp.classList.add("hidden");
+});
+window.addEventListener("appinstalled", () => {
+  installButton.textContent = "Aplicación instalada";
+  installButton.disabled = true;
+  installHelp.classList.add("hidden");
+});
+
+// OneSignal v16: conserva la identidad que ya tenga registrada el dispositivo.
+let oneSignalInitError = null;
+let resolveOneSignalReady;
+const oneSignalReady = new Promise(resolve => { resolveOneSignalReady = resolve; });
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+window.OneSignalDeferred.push(async OneSignalSDK => {
+  try {
+    if (!window.UGT_CONFIG?.oneSignalAppId) throw new Error("Falta el App ID de OneSignal.");
+    await OneSignalSDK.init({
+      appId: window.UGT_CONFIG.oneSignalAppId,
+      serviceWorkerPath: "/UGT/Consultas/OneSignalSDKWorker.js",
+      serviceWorkerParam: { scope: "/UGT/Consultas/" },
+      notifyButton: { enable: false }
+    });
+    resolveOneSignalReady(OneSignalSDK);
+  } catch (error) {
+    oneSignalInitError = error;
+    console.error("[UGT Consultas] No se pudo iniciar OneSignal:", error);
+    resolveOneSignalReady(null);
+  }
+});
+
+let existingPushExternalId = null;
+let pendingPushExternalId = null;
+async function configurePushPanel() {
+  const panel = $("#push-setup");
+  const state = $("#push-state");
+  const message = $("#push-message");
+  const identity = $("#push-identity");
+  const action = $("#push-action");
+  panel.classList.remove("hidden");
+  state.textContent = "Comprobando…";
+  message.textContent = "Comprobando si este móvil ya tiene las notificaciones activadas.";
+  const sdk = await Promise.race([
+    oneSignalReady,
+    new Promise(resolve => window.setTimeout(() => resolve(null), 15000))
+  ]);
+  if (!sdk) {
+    state.textContent = "No disponible";
+    message.textContent = oneSignalInitError
+      ? "No se ha podido conectar con el servicio de notificaciones. La bandeja sigue funcionando; vuelve a intentarlo más tarde."
+      : "El servicio de notificaciones está tardando en responder. Actualiza la página para volver a comprobarlo.";
+    return;
+  }
+  existingPushExternalId = sdk.User?.externalId || null;
+  const optedIn = Boolean(sdk.User?.PushSubscription?.optedIn);
+  if (existingPushExternalId) {
+    identity.classList.add("hidden");
+    action.classList.remove("hidden");
+    if (optedIn) {
+      state.textContent = "Activadas";
+      message.textContent = "Este dispositivo ya está vinculado a tu usuario de OneSignal. Se conserva la activación existente; no necesitas registrarlo otra vez.";
+      action.textContent = "Comprobar notificaciones";
+    } else {
+      state.textContent = "Pendientes";
+      message.textContent = "Este dispositivo conserva su identidad, pero las notificaciones están desactivadas. Puedes volver a autorizarlas.";
+      action.textContent = "Reactivar notificaciones";
+    }
+  } else {
+    state.textContent = "Sin vincular";
+    message.textContent = "Para que los avisos lleguen al delegado correcto, vincula este móvil una sola vez con tu nombre y tu código privado. No necesitas abrir OneSignal ni usar su panel.";
+    identity.classList.remove("hidden");
+    action.classList.remove("hidden");
+    action.textContent = "Comprobar identidad";
+  }
+}
+
+$("#push-action").addEventListener("click", async () => {
+  const button = $("#push-action");
+  const message = $("#push-message");
+  const errorBox = $("#push-error");
+  const sdk = await oneSignalReady;
+  if (!sdk) {
+    errorBox.textContent = "OneSignal no está disponible. Comprueba la conexión y vuelve a intentarlo.";
+    return;
+  }
+  errorBox.textContent = "";
+  if (!existingPushExternalId && !pendingPushExternalId) {
+    const id = $("#push-delegate").value;
+    const code = $("#push-code").value.trim();
+    if (!id || !code) {
+      errorBox.textContent = "Selecciona tu nombre e introduce tu código privado.";
+      return;
+    }
+    button.disabled = true;
+    message.textContent = "Comprobando la identidad del delegado…";
+    try {
+      const response = await fetch(worker + "/activate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, code })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.externalId) throw new Error(data.error || "No se ha podido validar el código.");
+      pendingPushExternalId = data.externalId;
+      $("#push-delegate").disabled = true;
+      $("#push-code").disabled = true;
+      button.textContent = "Permitir notificaciones";
+      message.textContent = "Identidad verificada. Pulsa «Permitir notificaciones» para asociar este móvil a tu usuario y autorizar los avisos.";
+    } catch (error) {
+      errorBox.textContent = error.message || "No se ha podido verificar la identidad.";
+      message.textContent = "Comprueba el código privado e inténtalo de nuevo.";
+    } finally {
+      button.disabled = false;
+    }
+    return;
+  }
+  if (window.Notification && Notification.permission === "denied") {
+    errorBox.textContent = "Las notificaciones están bloqueadas en los ajustes del navegador. Permítelas para esta página y vuelve a intentarlo.";
+    return;
+  }
+  button.disabled = true;
+  message.textContent = "Registrando el dispositivo y solicitando permiso…";
+  try {
+    const externalId = existingPushExternalId || pendingPushExternalId;
+    const loginPromise = existingPushExternalId ? Promise.resolve() : sdk.login(externalId);
+    const optInPromise = sdk.User.PushSubscription.optIn();
+    await Promise.all([loginPromise, optInPromise]);
+    if (!sdk.User.PushSubscription.optedIn) throw new Error("El dispositivo aún no figura como suscrito. Comprueba los permisos del navegador.");
+    existingPushExternalId = externalId;
+    pendingPushExternalId = null;
+    $("#push-identity").classList.add("hidden");
+    $("#push-state").textContent = "Activadas";
+    message.textContent = "Dispositivo activado correctamente. Recibirás los avisos que correspondan a tu función.";
+    button.textContent = "Dispositivo activado";
+    button.classList.add("hidden");
+  } catch (error) {
+    errorBox.textContent = error.message || "No se ha podido activar este dispositivo.";
+    button.textContent = "Reintentar";
+    button.disabled = false;
+  }
+});
