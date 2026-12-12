@@ -343,6 +343,12 @@ $("#consultForm").addEventListener("submit", async e=>{
         if(result.status) detail="HTTP "+result.status+" · "+detail;
         item.textContent=recipients+": "+detail;
         details.appendChild(item);
+        if(Array.isArray(result.resolutionDiagnostics)&&result.resolutionDiagnostics.length){
+          const diagnostic=document.createElement("pre");
+          diagnostic.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;background:#fff;border:1px solid #e3caca;border-radius:8px;padding:10px;margin:8px 0 14px;";
+          diagnostic.textContent="Respuesta real de consulta a OneSignal (sin tokens):\\n"+JSON.stringify(result.resolutionDiagnostics,null,2);
+          details.appendChild(diagnostic);
+        }
       }
       if(!details.children.length){
         const item=document.createElement("li");
