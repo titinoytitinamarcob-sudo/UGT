@@ -223,7 +223,7 @@ $("#access-form").addEventListener("submit", async event => {
         mode: "cors",
         cache: "no-store",
         credentials: "omit",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "text/plain;charset=UTF-8" },
         body: JSON.stringify({ password }),
         signal: AbortSignal.timeout(12000)
       });
