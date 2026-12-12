@@ -216,17 +216,23 @@ export default {
         }
         return [...new Set(subscriptionIds)];
       };
-      const makePayload = async (externalIds, messageContent) => ({
-        externalIds,
-        subscriptionIds: await resolvePushSubscriptions(externalIds),
-        requestBody: {
-          app_id: env.ONESIGNAL_APP_ID,
-          target_channel: "push",
-          headings: { es: title, en: title },
-          contents: { es: messageContent, en: messageContent },
-          url: detailUrl
+      const makePayload = async (externalIds, messageContent) => {
+        try {
+          return {
+            externalIds,
+            subscriptionIds: await resolvePushSubscriptions(externalIds),
+            requestBody: {
+              app_id: env.ONESIGNAL_APP_ID,
+              target_channel: "push",
+              headings: { es: title, en: title },
+              contents: { es: messageContent, en: messageContent },
+              url: detailUrl
+            }
+          };
+        } catch (error) {
+          return { externalIds, subscriptionIds: [], resolutionError: String(error?.message || error) };
         }
-      });
+      };
       const notificationTargets = [{ ids: primaryIds, content: primaryContent }];
       if (coordinationIds.length) notificationTargets.push({ ids: coordinationIds, content: coordinationContent });
       const notifications = await Promise.all(notificationTargets.map(item => makePayload(item.ids, item.content)));
@@ -246,12 +252,14 @@ export default {
         try {
           console.info("[UGT Consultas] Enviando a OneSignal", {
             externalIds,
-            appIdConfigured: Boolean(payload.app_id),
+            subscriptionCount: payload.subscriptionIds.length,
+            appIdConfigured: Boolean(env.ONESIGNAL_APP_ID),
             restApiKeyConfigured: Boolean(env.ONESIGNAL_REST_API_KEY)
           });
           if (!env.ONESIGNAL_APP_ID || !env.ONESIGNAL_REST_API_KEY) {
             throw new Error("Falta configurar ONESIGNAL_APP_ID o ONESIGNAL_REST_API_KEY en Cloudflare.");
           }
+          if (payload.resolutionError) throw new Error(payload.resolutionError);
           const result = await fetch("https://api.onesignal.com/notifications", {
             method: "POST",
             headers: { "Content-Type": "application/json", "Authorization": `Key ${env.ONESIGNAL_REST_API_KEY}` },
