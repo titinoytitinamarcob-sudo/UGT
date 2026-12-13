@@ -47,3 +47,31 @@ jobs:
               "$WORKER/login"
             echo
           done
+
+      - name: Verificar archivos públicos realmente servidos
+        shell: bash
+        run: |
+          set -u
+          check_asset() {
+            URL="$1"
+            BODY="$(mktemp)"
+            HEADERS="$(mktemp)"
+            echo "=== GET $URL ==="
+            CODE="$(curl --silent --show-error --location --max-time 25 -D "$HEADERS" -o "$BODY" -w '%{http_code}' "$URL" || true)"
+            echo "HTTP=$CODE"
+            grep -iE '^(content-type|cache-control|etag|last-modified):' "$HEADERS" | tail -8 || true
+            echo "BYTES=$(wc -c < "$BODY") SHA256=$(sha256sum "$BODY" | cut -d' ' -f1)"
+            case "$URL" in
+              *recibidas.js*) grep -nE 'AbortSignal|workerUrl|/login|setTimeout|timeout' "$BODY" | head -30 || true ;;
+              *config.js*) grep -nE 'workerUrl|workers.dev' "$BODY" | head -20 || true ;;
+              *recibidas.html*) grep -nE 'config.js|recibidas.js' "$BODY" | head -10 || true ;;
+            esac
+            rm -f "$BODY" "$HEADERS"
+          }
+          GH='https://titinoytitinamarcob-sudo.github.io/UGT/Consultas'
+          VE='https://ugt-consultas-pruebas-git-pwa-consultas-ugt-pruebs.vercel.app'
+          for BASE in "$GH" "$VE" "$VE/Consultas"; do
+            check_asset "$BASE/recibidas.html"
+            check_asset "$BASE/config.js"
+            check_asset "$BASE/recibidas.js?v=onesignal-worker-ruta-dinamica-20261213"
+          done
