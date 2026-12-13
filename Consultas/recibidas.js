@@ -215,6 +215,8 @@ async function loadList() {
     if (requestedId) await showRequested(requestedId);
   } catch (error) {
     $("#status").textContent = error.message;
+    $("#all-consultations").classList.remove("hidden");
+    $("#toggle-list").classList.add("hidden");
   } finally {
     refreshButton.disabled = false;
     refreshButton.textContent = originalLabel;
