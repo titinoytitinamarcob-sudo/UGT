@@ -97,6 +97,12 @@ button.addEventListener("click", async () => {
         throw new Error(data.error || "No se pudo verificar el código.");
       }
 
+      if (!oneSignal) {
+        throw new Error("OneSignal todavía se está preparando. Espera unos segundos y vuelve a comprobar el código.");
+      }
+      // Vincular primero el usuario externo. No mezclar login() y optIn():
+      // ejecutarlos en paralelo puede dejar la suscripción desactivada en OneSignal.
+      await oneSignal.login(data.externalId);
       verifiedExternalId = data.externalId;
       $("#delegate").disabled = true;
       $("#code").disabled = true;
@@ -124,11 +130,9 @@ button.addEventListener("click", async () => {
   status.textContent = "Solicitando permiso y registrando este dispositivo…";
 
   try {
-    // Iniciar ambas operaciones antes de esperar para conservar el gesto del usuario
-    // al llamar a optIn(), que puede mostrar el diálogo de permiso del navegador.
-    const loginPromise = oneSignal.login(verifiedExternalId);
-    const optInPromise = oneSignal.User.PushSubscription.optIn();
-    await Promise.all([loginPromise, optInPromise]);
+    // La identidad ya quedó vinculada y confirmada en el paso anterior.
+    // Aquí solo se solicita el alta Push, directamente desde el toque del usuario.
+    await oneSignal.User.PushSubscription.optIn();
 
     if (!oneSignal.User.PushSubscription.optedIn) {
       if (window.Notification && Notification.permission === "denied") {
