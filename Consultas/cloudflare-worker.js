@@ -1,4 +1,3 @@
-// Diagnóstico de despliegue de la rama pwa-consultas.
 const DELEGATES = ["TOSCANO","RUMY","NENO","JOSE","BINETA","MARCELO","JUANMA","RAFA"];
 const MAX_FILES = 5;
 const MAX_FILE_SIZE = 10 * 1024 * 1024;

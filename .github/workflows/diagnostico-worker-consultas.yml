@@ -1,4 +1,3 @@
-# Diagnóstico de solo lectura: no despliega ni modifica Cloudflare.
 name: Diagnostico Worker consultas
 on:
   push:
@@ -8,108 +7,24 @@ on:
       - '.github/workflows/diagnostico-worker-consultas.yml'
   workflow_dispatch:
 jobs:
-  comprobar-origenes:
+  comprobar-login:
     runs-on: ubuntu-latest
     steps:
-      - name: Descargar código de la rama de pruebas
-        uses: actions/checkout@v4
-        with:
-          ref: pwa-consultas
-
-      - name: Probar envío desde Chromium real
+      - name: Probar endpoint de acceso sin revelar credenciales
         shell: bash
         run: |
-          set -e
-          npm install --no-save playwright
-          npx playwright install --with-deps chromium
-          node --input-type=module <<'NODE'
-          import { chromium } from 'playwright';
-          const browser = await chromium.launch({ headless: true });
-          for (const base of [
-            'https://titinoytitinamarcob-sudo.github.io/UGT/Consultas/recibidas.html',
-            'https://ugt-consultas-pruebas-git-pwa-consultas-ugt-pruebs.vercel.app/recibidas.html'
-          ]) {
-            const page = await browser.newPage();
-            page.on('console', msg => { if (msg.type() === 'error') console.log('CONSOLE_ERROR', msg.text()); });
-            page.on('requestfailed', req => console.log('REQUEST_FAILED', req.url(), req.failure()?.errorText));
-            page.on('response', res => { if (res.url().includes('/login')) console.log('LOGIN_RESPONSE', res.status(), res.url()); });
-            console.log('=== BROWSER TEST', base, '===');
-            try {
-              await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 30000 });
-              await page.locator('#access-password').fill('__diagnostico_clave_incorrecta__');
-              await page.locator('#access-form button[type="submit"]').click();
-              await page.waitForFunction(() => {
-                const el = document.querySelector('#access-error');
-                return el && el.textContent.trim() && el.textContent !== 'Comprobando clave…';
-              }, { timeout: 20000 });
-              console.log('LOGIN_UI_RESULT', (await page.locator('#access-error').innerText()).trim());
-            } catch (e) { console.log('BROWSER_TEST_ERROR', e.message); }
-            await page.close();
-          }
-          await browser.close();
-          NODE
-
-      - name: Comprobar CORS y tiempo de respuesta del login
-        shell: bash
-        run: |
-          set -e
-          WORKER='https://ugt-consultas.titinoytitina-marcob.workers.dev'
-          for ORIGIN in \
-            'https://titinoytitinamarcob-sudo.github.io' \
-            'https://ugt-consultas-pruebas-git-pwa-consultas-ugt-pruebs.vercel.app'
-          do
-            echo "=== PREFLIGHT: $ORIGIN ==="
-            curl --silent --show-error --max-time 20 -i \
-              -X OPTIONS \
-              -H "Origin: $ORIGIN" \
-              -H 'Access-Control-Request-Method: POST' \
-              -H 'Access-Control-Request-Headers: content-type' \
-              "$WORKER/login"
-            echo
-            echo "=== LOGIN (clave deliberadamente incorrecta): $ORIGIN ==="
-            curl --silent --show-error --max-time 20 -i \
-              -w '\nHTTP=%{http_code} TOTAL=%{time_total}s CONNECT=%{time_connect}s TLS=%{time_appconnect}s\n' \
-              -X POST \
-              -H "Origin: $ORIGIN" \
-              -H 'Content-Type: application/json' \
-              --data '{"password":"__diagnostico_clave_incorrecta__"}' \
-              "$WORKER/login"
-            echo
-            echo "=== LOGIN TEXT/PLAIN (formato exacto de la bandeja): $ORIGIN ==="
-            curl --silent --show-error --max-time 20 -i \
-              -w '\nHTTP=%{http_code} TOTAL=%{time_total}s CONNECT=%{time_connect}s TLS=%{time_appconnect}s\\n' \
-              -X POST \
-              -H "Origin: $ORIGIN" \
-              -H 'Content-Type: text/plain' \
-              --data '{"password":"__diagnostico_clave_incorrecta__"}' \
-              "$WORKER/login"
-            echo
-          done
-
-      - name: Verificar archivos públicos realmente servidos
-        shell: bash
-        run: |
-          set -u
-          check_asset() {
-            URL="$1"
-            BODY="$(mktemp)"
-            HEADERS="$(mktemp)"
-            echo "=== GET $URL ==="
-            CODE="$(curl --silent --show-error --location --max-time 25 -D "$HEADERS" -o "$BODY" -w '%{http_code}' "$URL" || true)"
-            echo "HTTP=$CODE"
-            grep -iE '^(content-type|cache-control|etag|last-modified):' "$HEADERS" | tail -8 || true
-            echo "BYTES=$(wc -c < "$BODY") SHA256=$(sha256sum "$BODY" | cut -d' ' -f1)"
-            case "$URL" in
-              *recibidas.js*) grep -nE 'AbortSignal|workerUrl|/login|setTimeout|timeout' "$BODY" | head -30 || true ;;
-              *config.js*) grep -nE 'workerUrl|workers.dev' "$BODY" | head -20 || true ;;
-              *recibidas.html*) grep -nE 'config.js|recibidas.js' "$BODY" | head -10 || true ;;
-            esac
-            rm -f "$BODY" "$HEADERS"
-          }
-          GH='https://titinoytitinamarcob-sudo.github.io/UGT/Consultas'
-          VE='https://ugt-consultas-pruebas-git-pwa-consultas-ugt-pruebs.vercel.app'
-          for BASE in "$GH" "$VE" "$VE/Consultas"; do
-            check_asset "$BASE/recibidas.html"
-            check_asset "$BASE/config.js"
-            check_asset "$BASE/recibidas.js?v=onesignal-worker-ruta-dinamica-20261213"
-          done
+          set +e
+          echo "Probando respuesta HTTP del Worker con una clave deliberadamente incorrecta."
+          curl --silent --show-error --max-time 20 -D /tmp/headers.txt -o /tmp/body.txt -w 'HTTP_STATUS=%{http_code}\nTIME_TOTAL=%{time_total}\nREMOTE_IP=%{remote_ip}\n' \
+            -X POST \
+            -H 'Origin: https://ugt-consultas-pruebas-git-pwa-consultas-ugt-pruebs.vercel.app' \
+            -H 'Content-Type: text/plain;charset=UTF-8' \
+            --data '{"password":"__diagnostico_clave_incorrecta__"}' \
+            'https://ugt-consultas.titinoytitina-marcob.workers.dev/login'
+          CURL_EXIT=$?
+          echo "CURL_EXIT=$CURL_EXIT"
+          echo "--- RESPONSE HEADERS ---"
+          cat /tmp/headers.txt 2>/dev/null || true
+          echo "--- RESPONSE BODY ---"
+          cat /tmp/body.txt 2>/dev/null || true
+          if [ "$CURL_EXIT" -ne 0 ]; then exit "$CURL_EXIT"; fi
