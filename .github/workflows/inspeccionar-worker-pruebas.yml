@@ -1,4 +1,5 @@
 name: Inspeccionar recursos Cloudflare de pruebas
+# Diagnóstico de solo lectura solicitado para verificar el Worker aislado.
 on:
   workflow_dispatch:
   push:
