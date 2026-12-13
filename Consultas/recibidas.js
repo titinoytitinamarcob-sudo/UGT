@@ -148,25 +148,10 @@ function formatDate(value) {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleString("es-ES", { dateStyle:"medium", timeStyle:"short" });
 }
 async function api(path, options = {}) {
-  const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), 12000);
-  try {
-    const response = await fetch(worker.replace(/\/$/, "") + path, {
-      ...options,
-      cache: "no-store",
-      signal: controller.signal,
-      headers: { "Content-Type":"application/json", ...(accessKey ? { "Authorization": "Bearer " + accessKey } : {}), ...(options.headers || {}) }
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || `El servidor ha respondido con HTTP ${response.status}.`);
-    return data;
-  } catch (error) {
-    if (error.name === "AbortError") throw new Error("El servidor no ha respondido en 12 segundos. Comprueba la conexión y pulsa «Actualizar» para intentarlo de nuevo.");
-    if (error instanceof TypeError) throw new Error("No se ha podido conectar con el servidor de consultas. Comprueba la conexión y vuelve a intentarlo.");
-    throw error;
-  } finally {
-    window.clearTimeout(timeout);
-  }
+  const response = await fetch(worker + path, { ...options, headers: { "Content-Type":"application/json", ...(accessKey ? { "Authorization": "Bearer " + accessKey } : {}), ...(options.headers || {}) } });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "No se ha podido completar la operación.");
+  return data;
 }
 function renderCard(item, selected = false, showRecipient = true) {
   const attachmentMarkup = item.attachments?.length ? item.attachments.map(file => {
@@ -190,10 +175,6 @@ function renderCard(item, selected = false, showRecipient = true) {
   </article>`;
 }
 async function loadList() {
-  const refreshButton = $("#refresh");
-  const originalLabel = refreshButton.textContent;
-  refreshButton.disabled = true;
-  refreshButton.textContent = "Cargando…";
   $("#status").textContent = "Cargando consultas…";
   try {
     const data = await api("/list");
@@ -215,11 +196,6 @@ async function loadList() {
     if (requestedId) await showRequested(requestedId);
   } catch (error) {
     $("#status").textContent = error.message;
-    $("#all-consultations").classList.remove("hidden");
-    $("#toggle-list").classList.add("hidden");
-  } finally {
-    refreshButton.disabled = false;
-    refreshButton.textContent = originalLabel;
   }
 }
 async function showRequested(id) {
@@ -237,28 +213,25 @@ $("#access-form").addEventListener("submit", async event => {
   const button = event.currentTarget.querySelector('button[type="submit"]');
   const password = $("#access-password").value;
   button.disabled = true;
-  const originalButtonLabel = button.textContent;
-  button.textContent = "COMPROBANDO…";
   $("#access-error").textContent = "Comprobando clave…";
   try {
-    if (!worker) throw new Error("No se ha cargado la configuración del servidor (config.js).");
-    const endpoint = worker.replace(/\/$/, "") + "/login";
-    const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 15000);
+    if (!worker) throw new Error("No se ha cargado la dirección del servicio de acceso.");
     let response;
     try {
-      response = await fetch(endpoint, {
+      response = await fetch(worker.replace(/\/$/, "") + "/login", {
         method: "POST",
-        headers: { "Content-Type": "text/plain;charset=UTF-8" },
-        body: JSON.stringify({ password }),
+        mode: "cors",
         cache: "no-store",
-        signal: controller.signal
+        credentials: "omit",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({ password }),
+        signal: AbortSignal.timeout(12000)
       });
     } catch (networkError) {
-      if (networkError.name === "AbortError") throw new Error("El servidor ha tardado más de 15 segundos en responder.");
-      throw new Error("El navegador no ha podido conectar con el servidor. Origen: " + location.origin + ". Destino: " + endpoint + ". Detalle: " + (networkError.message || "error de red") + ".");
-    } finally {
-      window.clearTimeout(timeout);
+      if (networkError?.name === "TimeoutError" || networkError?.name === "AbortError") {
+        throw new Error("El servicio de acceso no ha respondido en 12 segundos. No es un rechazo de contraseña.");
+      }
+      throw new Error("No se pudo conectar con el servicio de acceso (red o CORS).");
     }
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "No se ha podido validar la clave.");
@@ -269,7 +242,7 @@ $("#access-form").addEventListener("submit", async event => {
     configurePushPanel();
     await loadList();
   } catch (error) { $("#access-error").textContent = error.message; }
-  finally { button.disabled = false; button.textContent = originalButtonLabel; }
+  finally { button.disabled = false; }
 });
 document.addEventListener("click", async event => {
   const audioButton = event.target.closest(".protected-audio");
