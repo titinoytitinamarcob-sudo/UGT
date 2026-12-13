@@ -224,6 +224,8 @@ export default {
             requestBody: {
               app_id: env.ONESIGNAL_APP_ID,
               target_channel: "push",
+              // Prioridad alta para favorecer la entrega urgente en Chrome Android.
+              priority: 10,
               headings: { es: title, en: title },
               contents: { es: messageContent, en: messageContent },
               url: detailUrl
