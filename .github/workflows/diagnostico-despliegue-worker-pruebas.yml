@@ -34,12 +34,12 @@ jobs:
           jq -r 'if .success then "secret_count=" + ((.result // [])|length|tostring), ((.result // [])[]? | "secret_name=" + (.name // "?") + " type=" + (.type // "?")) else "secrets_error=" + ([.errors[]?.message]|join("; ")) end' /tmp/secrets.json
           echo "=== VERSIONS ==="
           curl -sS -o /tmp/versions.json -w 'versions_http=%{http_code} time=%{time_total}s\n' "${auth[@]}" "$base/versions"
-          jq -r 'if .success then "versions_result_type=" + ((.result|type)), "versions_count=" + (((.result.versions // .result // [])|length)|tostring), (((.result.versions // .result // [])[])? | "version_id=" + (.id // "?") + " item_keys=" + (keys|join(",")) + " metadata_keys=" + ((.metadata // {})|keys|join(",")) + " created=" + (.metadata.created_on // .created_on // "?") + " tag=" + (.metadata.tag // "?")) else "versions_error=" + ([.errors[]?.message]|join("; ")) end' /tmp/versions.json
+          jq -r 'if .success then "versions_result_type=" + ((.result|type)), "versions_count=" + (((.result.versions // .result // [])|length)|tostring), ((.result.versions // .result // [])[]? | if type=="object" then "version_id=" + (.id // "?") + " item_keys=" + (keys|join(",")) + " metadata_keys=" + (((.metadata // {})|if type=="object" then keys else [] end)|join(",")) + " created=" + (if (.metadata|type)=="object" then (.metadata.created_on // "?") else "?" end) + " tag=" + (if (.metadata|type)=="object" then (.metadata.tag // "?") else "?" end) else "version_item_type=" + type + " item=" + tostring end) else "versions_error=" + ([.errors[]?.message]|join("; ")) end' /tmp/versions.json
           echo "=== DEPLOYMENTS ==="
           curl -sS -o /tmp/deployments.json -w 'deployments_http=%{http_code} time=%{time_total}s\n' "${auth[@]}" "$base/deployments"
           jq -r 'if .success then "deployment_count=" + (((.result.deployments // .result // [])|length)|tostring), (((.result.deployments // .result // [])[])? | "deployment_id=" + (.id // "?") + " created=" + (.created_on // "?") + " version_ids=" + ((.versions // [])|map(if type=="object" then (.id // "?") else tostring end)|join(","))) else "deployments_error=" + ([.errors[]?.message]|join("; ")) end' /tmp/deployments.json
           echo "=== VERSION DETAIL FOR RECENT VERSIONS ==="
-          mapfile -t ids < <(jq -r '(.result.versions // .result // [])[:5][]? | .id // empty' /tmp/versions.json)
+          mapfile -t ids < <(jq -r '(.result.versions // .result // [])[:5][]? | if type=="object" then (.id // empty) else empty end' /tmp/versions.json)
           for id in "${ids[@]}"; do
             echo "-- version $id"
             curl -sS -o /tmp/version-detail.json -w 'version_detail_http=%{http_code}\n' "${auth[@]}" "$base/versions/$id"
