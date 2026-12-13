@@ -1,0 +1,41 @@
+name: Diagnostico y despliegue Worker pruebas
+on:
+  push:
+    branches: [pwa-consultas]
+    paths:
+      - .github/workflows/diagnostico-despliegue-worker-pruebas.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnostico:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Consultar estado real de Cloudflare y probar endpoints
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CF_API_TOKEN"
+          test -n "$CF_ACCOUNT_ID"
+          base="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/workers/scripts/ugt-consultas-pruebas"
+          auth=(-H "Authorization: Bearer $CF_API_TOKEN")
+          echo "=== TOKEN ==="
+          curl -fsS "${auth[@]}" https://api.cloudflare.com/client/v4/user/tokens/verify | jq -r '"token_status=" + (.result.status // "unknown")'
+          echo "=== WORKER SCRIPT METADATA ==="
+          curl -sS -o /tmp/script.json -w 'script_http=%{http_code} time=%{time_total}s\n' "${auth[@]}" "$base"
+          jq -r 'if .success then "script_present=true modified_on=" + (.result.modified_on // "unknown") + " etag=" + (.result.etag // "unknown") else "script_error=" + ([.errors[]?.message] | join("; ")) end' /tmp/script.json
+          echo "=== WORKER SETTINGS/BINDINGS ==="
+          curl -fsS "${auth[@]}" "$base/settings" | jq -r '(.result.bindings // [])[]? | "binding=" + (.name // "?") + " type=" + (.type // "?")'
+          echo "=== DEPLOYMENTS ==="
+          curl -sS -o /tmp/deployments.json -w 'deployments_http=%{http_code} time=%{time_total}s\n' "${auth[@]}" "$base/deployments"
+          jq -r 'if .success then (.result.deployments // .result // [])[]? | "deployment=" + (.id // .version_id // "?") + " created=" + (.created_on // "?") + " author=" + (.author // "?") else "deployments_error=" + ([.errors[]?.message] | join("; ")) end' /tmp/deployments.json
+          echo "=== DIRECT PUBLIC ENDPOINTS ==="
+          for path in / /login /list; do
+            echo "-- GET $path"
+            curl --silent --show-error --max-time 20 -D "/tmp/h$(echo "$path" | tr '/' '_').txt" -o /tmp/body.txt -w 'http=%{http_code} total=%{time_total}s remote=%{remote_ip}\n' "https://ugt-consultas.titinoytitina-marcob.workers.dev$path" || echo "curl_exit=$?"
+            head -c 350 /tmp/body.txt; echo
+          done
