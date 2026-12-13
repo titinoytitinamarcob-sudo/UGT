@@ -11,6 +11,44 @@ jobs:
   comprobar-origenes:
     runs-on: ubuntu-latest
     steps:
+      - name: Descargar código de la rama de pruebas
+        uses: actions/checkout@v4
+        with:
+          ref: pwa-consultas
+
+      - name: Probar envío desde Chromium real
+        shell: bash
+        run: |
+          set -e
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          node --input-type=module <<'NODE'
+          import { chromium } from 'playwright';
+          const browser = await chromium.launch({ headless: true });
+          for (const base of [
+            'https://titinoytitinamarcob-sudo.github.io/UGT/Consultas/recibidas.html',
+            'https://ugt-consultas-pruebas-git-pwa-consultas-ugt-pruebs.vercel.app/recibidas.html'
+          ]) {
+            const page = await browser.newPage();
+            page.on('console', msg => { if (msg.type() === 'error') console.log('CONSOLE_ERROR', msg.text()); });
+            page.on('requestfailed', req => console.log('REQUEST_FAILED', req.url(), req.failure()?.errorText));
+            page.on('response', res => { if (res.url().includes('/login')) console.log('LOGIN_RESPONSE', res.status(), res.url()); });
+            console.log('=== BROWSER TEST', base, '===');
+            try {
+              await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 30000 });
+              await page.locator('#access-password').fill('__diagnostico_clave_incorrecta__');
+              await page.locator('#access-form button[type="submit"]').click();
+              await page.waitForFunction(() => {
+                const el = document.querySelector('#access-error');
+                return el && el.textContent.trim() && el.textContent !== 'Comprobando clave…';
+              }, { timeout: 20000 });
+              console.log('LOGIN_UI_RESULT', (await page.locator('#access-error').innerText()).trim());
+            } catch (e) { console.log('BROWSER_TEST_ERROR', e.message); }
+            await page.close();
+          }
+          await browser.close();
+          NODE
+
       - name: Comprobar CORS y tiempo de respuesta del login
         shell: bash
         run: |
