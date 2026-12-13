@@ -26,8 +26,9 @@ jobs:
           echo "=== TOKEN ==="
           curl -fsS "${auth[@]}" https://api.cloudflare.com/client/v4/user/tokens/verify | jq -r '"token_status=" + (.result.status // "unknown")'
           echo "=== WORKER SCRIPT METADATA ==="
-          curl -sS -o /tmp/script.json -w 'script_http=%{http_code} time=%{time_total}s\n' "${auth[@]}" "$base"
-          jq -r 'if .success then "script_present=true modified_on=" + (.result.modified_on // "unknown") + " etag=" + (.result.etag // "unknown") else "script_error=" + ([.errors[]?.message] | join("; ")) end' /tmp/script.json
+          curl -sS -D /tmp/script.headers -o /tmp/script.body -w 'script_http=%{http_code} time=%{time_total}s\\n' "${auth[@]}" "$base"
+          echo "script_content_type=$(grep -i '^content-type:' /tmp/script.headers | tail -1 | tr -d '\\r')"
+          echo "script_sha256=$(sha256sum /tmp/script.body | cut -d' ' -f1)"
           echo "=== WORKER SETTINGS/BINDINGS ==="
           curl -fsS "${auth[@]}" "$base/settings" | jq -r '(.result.bindings // [])[]? | "binding=" + (.name // "?") + " type=" + (.type // "?")'
           echo "=== DEPLOYMENTS ==="
