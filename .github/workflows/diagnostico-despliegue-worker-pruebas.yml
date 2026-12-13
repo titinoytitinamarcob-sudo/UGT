@@ -1,4 +1,4 @@
-name: Diagnostico y despliegue Worker pruebas
+name: Diagnostico profundo Worker pruebas
 on:
   push:
     branches: [pwa-consultas]
@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Consultar estado real de Cloudflare y probar endpoints
+      - name: Inspeccionar configuración sin revelar secretos
         env:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -23,20 +23,30 @@ jobs:
           test -n "$CF_ACCOUNT_ID"
           base="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/workers/scripts/ugt-consultas-pruebas"
           auth=(-H "Authorization: Bearer $CF_API_TOKEN")
+          api="https://api.cloudflare.com/client/v4"
           echo "=== TOKEN ==="
-          curl -fsS "${auth[@]}" https://api.cloudflare.com/client/v4/user/tokens/verify | jq -r '"token_status=" + (.result.status // "unknown")'
-          echo "=== WORKER SCRIPT METADATA ==="
-          curl -sS -D /tmp/script.headers -o /tmp/script.body -w 'script_http=%{http_code} time=%{time_total}s\\n' "${auth[@]}" "$base"
-          echo "script_content_type=$(grep -i '^content-type:' /tmp/script.headers | tail -1 | tr -d '\\r')"
-          echo "script_sha256=$(sha256sum /tmp/script.body | cut -d' ' -f1)"
-          echo "=== WORKER SETTINGS/BINDINGS ==="
-          curl -fsS "${auth[@]}" "$base/settings" | jq -r '(.result.bindings // [])[]? | "binding=" + (.name // "?") + " type=" + (.type // "?")'
+          curl -fsS "${auth[@]}" "$api/user/tokens/verify" | jq -r '"token_status=" + (.result.status // "unknown")'
+          echo "=== SETTINGS STRUCTURE / BINDINGS ==="
+          curl -fsS "${auth[@]}" "$base/settings" -o /tmp/settings.json
+          jq -r '"top_keys=" + (keys|join(",")), "result_keys=" + ((.result // {})|keys|join(",")), ((.result.bindings // .result.settings.bindings // [])[]? | "binding=" + (.name // "?") + " type=" + (.type // "?") + (if .type=="d1" then " database_id=" + (.id // "?") else "" end) + (if .type=="r2_bucket" then " bucket_name=" + (.bucket_name // "?") else "" end) + (if .type=="plain_text" then " value_present=" + ((.text // "")|length|tostring) else "" end))' /tmp/settings.json
+          echo "=== SETTINGS NONSECRET SHAPE ==="
+          jq '{success,errors, result: {compatibility_date: .result.compatibility_date, usage_model: .result.usage_model, bindings: ((.result.bindings // .result.settings.bindings // []) | map(if .type=="secret_text" then {name,type,value:"[REDACTED]"} elif .type=="plain_text" then {name,type,value:"[REDACTED]"} else . end))}}' /tmp/settings.json
+          echo "=== SECRET NAMES ONLY ==="
+          curl -fsS "${auth[@]}" "$base/secrets" | jq -r 'if .success then (.result // [])[]? | "secret_name=" + (.name // "?") + " type=" + (.type // "?") else "secret_list_unavailable=" + ([.errors[]?.message]|join("; ")) end'
+          echo "=== VERSIONS ==="
+          curl -sS -o /tmp/versions.json -w 'versions_http=%{http_code} time=%{time_total}s\n' "${auth[@]}" "$base/versions"
+          jq -r 'if .success then (.result.versions // .result // [])[]? | "version=" + (.id // "?") + " created=" + (.metadata.created_on // .created_on // "?") + " tag=" + (.metadata.tag // "?") + " message=" + (.metadata.source // "?") else "versions_error=" + ([.errors[]?.message]|join("; ")) end' /tmp/versions.json
           echo "=== DEPLOYMENTS ==="
           curl -sS -o /tmp/deployments.json -w 'deployments_http=%{http_code} time=%{time_total}s\n' "${auth[@]}" "$base/deployments"
-          jq -r 'if .success then (.result.deployments // .result // [])[]? | "deployment=" + (.id // .version_id // "?") + " created=" + (.created_on // "?") + " author=" + (.author // "?") else "deployments_error=" + ([.errors[]?.message] | join("; ")) end' /tmp/deployments.json
-          echo "=== DIRECT PUBLIC ENDPOINTS ==="
+          jq -r 'if .success then (.result.deployments // .result // [])[]? | "deployment=" + (.id // .version_id // "?") + " created=" + (.created_on // "?") + " author=" + (.author // "?") + " versions=" + ((.versions // [])|map(.id // "?")|join(",")) else "deployments_error=" + ([.errors[]?.message] | join("; ")) end' /tmp/deployments.json
+          echo "=== SCRIPT MULTIPART SUMMARY ==="
+          curl -sS -D /tmp/script.headers -o /tmp/script.body -w 'script_http=%{http_code} time=%{time_total}s\n' "${auth[@]}" "$base"
+          grep -i '^content-type:' /tmp/script.headers | tail -1 | tr -d '\r'
+          echo "script_sha256=$(sha256sum /tmp/script.body | cut -d' ' -f1)"
+          echo "script_bytes=$(wc -c </tmp/script.body)"
+          echo "=== PUBLIC ENDPOINT RESPONSE TIMES ==="
           for path in / /login /list; do
             echo "-- GET $path"
-            curl --silent --show-error --max-time 20 -D "/tmp/h$(echo "$path" | tr '/' '_').txt" -o /tmp/body.txt -w 'http=%{http_code} total=%{time_total}s remote=%{remote_ip}\n' "https://ugt-consultas.titinoytitina-marcob.workers.dev$path" || echo "curl_exit=$?"
-            head -c 350 /tmp/body.txt; echo
+            curl --silent --show-error --max-time 20 -D /tmp/resp.headers -o /tmp/resp.body -w 'http=%{http_code} total=%{time_total}s remote=%{remote_ip}\n' "https://ugt-consultas.titinoytitina-marcob.workers.dev$path" || echo "curl_exit=$?"
+            head -c 250 /tmp/resp.body; echo
           done
