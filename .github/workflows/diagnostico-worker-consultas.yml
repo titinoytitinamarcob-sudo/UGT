@@ -10,7 +10,7 @@ jobs:
   comprobar-login:
     runs-on: ubuntu-latest
     steps:
-      - name: Probar endpoint de acceso sin revelar credenciales
+      - name: Probar respuesta HTTP del Worker con una clave deliberadamente incorrecta
         shell: bash
         run: |
           set +e
@@ -28,3 +28,4 @@ jobs:
           echo "--- RESPONSE BODY ---"
           cat /tmp/body.txt 2>/dev/null || true
           if [ "$CURL_EXIT" -ne 0 ]; then exit "$CURL_EXIT"; fi
+# Cambio inocuo para lanzar el diagnóstico en la rama de pruebas.
