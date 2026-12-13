@@ -7,25 +7,24 @@ on:
       - '.github/workflows/diagnostico-worker-consultas.yml'
   workflow_dispatch:
 jobs:
-  comprobar-login:
+  comprobar-origenes:
     runs-on: ubuntu-latest
     steps:
-      - name: Comprobar preflight CORS OPTIONS
+      - name: Comprobar CORS en los dos orígenes usados por la PWA
         shell: bash
         run: |
           set -e
-          echo "=== PREFLIGHT OPTIONS ==="
-          curl --silent --show-error --max-time 20 -i \
-            -X OPTIONS \
-            -H 'Origin: https://ugt-consultas-pruebas-git-pwa-consultas-ugt-pruebs.vercel.app' \
-            -H 'Access-Control-Request-Method: POST' \
-            -H 'Access-Control-Request-Headers: content-type' \
-            'https://ugt-consultas.titinoytitina-marcob.workers.dev/login'
-          echo
-          echo "=== POST JSON (clave deliberadamente incorrecta) ==="
-          curl --silent --show-error --max-time 20 -i \
-            -X POST \
-            -H 'Origin: https://ugt-consultas-pruebas-git-pwa-consultas-ugt-pruebs.vercel.app' \
-            -H 'Content-Type: application/json' \
-            --data '{"password":"__diagnostico_clave_incorrecta__"}' \
-            'https://ugt-consultas.titinoytitina-marcob.workers.dev/login'
+          for ORIGIN in \
+            'https://titinoytitinamarcob-sudo.github.io' \
+            'https://ugt-consultas-pruebas-git-pwa-consultas-ugt-pruebs.vercel.app' \
+            'https://ugt-consultas-pruebas-j599cx7hz-ugt-pruebs.vercel.app'
+          do
+            echo "=== ORIGEN: $ORIGIN ==="
+            curl --silent --show-error --max-time 20 -i \
+              -X OPTIONS \
+              -H "Origin: $ORIGIN" \
+              -H 'Access-Control-Request-Method: POST' \
+              -H 'Access-Control-Request-Headers: content-type' \
+              'https://ugt-consultas.titinoytitina-marcob.workers.dev/login'
+            echo
+          done
