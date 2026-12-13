@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagnóstico de conexión · UGT Consultas</title>
+<style>
+body{font:16px system-ui,sans-serif;max-width:680px;margin:32px auto;padding:0 18px;color:#222}
+h1{font-size:1.5rem}.panel{padding:18px;border:1px solid #ddd;border-radius:14px;background:#fafafa}
+button{padding:13px 18px;border:0;border-radius:9px;background:#b00020;color:white;font-weight:700;font-size:1rem}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f1f1;padding:14px;border-radius:9px;min-height:110px}
+small{color:#555}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<h1>Prueba de conexión con el servidor</h1>
+<p>Esta prueba no cambia contraseñas ni modifica consultas. Envía una clave deliberadamente incorrecta y comprueba si el servidor responde.</p>
+<div class="panel">
+<p><strong>Resultado:</strong></p>
+<pre id="result">Preparado. Pulsa el botón para iniciar la prueba.</pre>
+<button id="run" type="button">PROBAR SERVIDOR</button>
+</div>
+<p><small>La respuesta esperada es HTTP 401 «Clave incorrecta». Eso significa que el móvil sí ha conectado con el servidor.</small></p>
+<script>
+const result=document.querySelector("#result");
+const button=document.querySelector("#run");
+button.addEventListener("click",async()=>{
+ const base=window.UGT_CONFIG?.workerUrl||"";
+ const endpoint=base.replace(/\/$/,"")+"/login";
+ const started=performance.now();
+ button.disabled=true;button.textContent="PROBANDO…";
+ result.textContent="Origen: "+location.origin+"\nDestino: "+endpoint+"\nEnviando petición…";
+ const timer=setTimeout(()=>{result.textContent+="\n\nSIGUE SIN RESPUESTA tras 15 segundos. El navegador no ha recibido respuesta.";},15000);
+ try{
+  const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({password:"__DIAGNOSTICO_CLAVE_INCORRECTA__"}),cache:"no-store"});
+  const elapsed=((performance.now()-started)/1000).toFixed(2);
+  const body=await response.text();
+  result.textContent+="\n\nRESPUESTA RECIBIDA\nHTTP: "+response.status+"\nTiempo: "+elapsed+" segundos\nContenido: "+body;
+ }catch(error){
+  result.textContent+="\n\nERROR DE CONEXIÓN\nTipo: "+error.name+"\nDetalle: "+error.message+"\nTiempo: "+((performance.now()-started)/1000).toFixed(2)+" segundos";
+ }finally{clearTimeout(timer);button.disabled=false;button.textContent="REPETIR PRUEBA";}
+});
+</script>
+</body>
+</html>
