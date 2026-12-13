@@ -26,25 +26,31 @@ jobs:
           api="https://api.cloudflare.com/client/v4"
           echo "=== TOKEN ==="
           curl -fsS "${auth[@]}" "$api/user/tokens/verify" | jq -r '"token_status=" + (.result.status // "unknown")'
-          echo "=== SETTINGS STRUCTURE / BINDINGS ==="
+          echo "=== SETTINGS / BINDINGS ==="
           curl -fsS "${auth[@]}" "$base/settings" -o /tmp/settings.json
-          jq -r '"top_keys=" + (keys|join(",")), "result_keys=" + ((.result // {})|keys|join(",")), ((.result.bindings // .result.settings.bindings // [])[]? | "binding=" + (.name // "?") + " type=" + (.type // "?") + (if .type=="d1" then " database_id=" + (.id // "?") else "" end) + (if .type=="r2_bucket" then " bucket_name=" + (.bucket_name // "?") else "" end) + (if .type=="plain_text" then " value_present=" + ((.text // "")|length|tostring) else "" end))' /tmp/settings.json
-          echo "=== SETTINGS NONSECRET SHAPE ==="
-          jq '{success,errors, result: {compatibility_date: .result.compatibility_date, usage_model: .result.usage_model, bindings: ((.result.bindings // .result.settings.bindings // []) | map(if .type=="secret_text" then {name,type,value:"[REDACTED]"} elif .type=="plain_text" then {name,type,value:"[REDACTED]"} else . end))}}' /tmp/settings.json
+          jq -r '"settings_success=" + (.success|tostring), "compatibility_date=" + (.result.compatibility_date // "?"), ((.result.bindings // [])[]? | "binding=" + (.name // "?") + " type=" + (.type // "?") + (if .type=="d1" then " database_id=" + (.id // "?") else "" end) + (if .type=="r2_bucket" then " bucket_name=" + (.bucket_name // "?") else "" end))' /tmp/settings.json
           echo "=== SECRET NAMES ONLY ==="
-          curl -fsS "${auth[@]}" "$base/secrets" | jq -r 'if .success then (.result // [])[]? | "secret_name=" + (.name // "?") + " type=" + (.type // "?") else "secret_list_unavailable=" + ([.errors[]?.message]|join("; ")) end'
+          curl -sS -o /tmp/secrets.json -w 'secrets_http=%{http_code}\n' "${auth[@]}" "$base/secrets"
+          jq -r 'if .success then "secret_count=" + ((.result // [])|length|tostring), ((.result // [])[]? | "secret_name=" + (.name // "?") + " type=" + (.type // "?")) else "secrets_error=" + ([.errors[]?.message]|join("; ")) end' /tmp/secrets.json
           echo "=== VERSIONS ==="
           curl -sS -o /tmp/versions.json -w 'versions_http=%{http_code} time=%{time_total}s\n' "${auth[@]}" "$base/versions"
-          jq -r 'if .success then (.result.versions // .result // [])[]? | "version=" + (.id // "?") + " created=" + (.metadata.created_on // .created_on // "?") + " tag=" + (.metadata.tag // "?") + " message=" + (.metadata.source // "?") else "versions_error=" + ([.errors[]?.message]|join("; ")) end' /tmp/versions.json
+          jq -r 'if .success then "versions_result_type=" + ((.result|type)), "versions_count=" + (((.result.versions // .result // [])|length)|tostring), (((.result.versions // .result // [])[])? | "version_id=" + (.id // "?") + " item_keys=" + (keys|join(",")) + " metadata_keys=" + ((.metadata // {})|keys|join(",")) + " created=" + (.metadata.created_on // .created_on // "?") + " tag=" + (.metadata.tag // "?")) else "versions_error=" + ([.errors[]?.message]|join("; ")) end' /tmp/versions.json
           echo "=== DEPLOYMENTS ==="
           curl -sS -o /tmp/deployments.json -w 'deployments_http=%{http_code} time=%{time_total}s\n' "${auth[@]}" "$base/deployments"
-          jq -r 'if .success then (.result.deployments // .result // [])[]? | "deployment=" + (.id // .version_id // "?") + " created=" + (.created_on // "?") + " author=" + (.author // "?") + " versions=" + ((.versions // [])|map(.id // "?")|join(",")) else "deployments_error=" + ([.errors[]?.message] | join("; ")) end' /tmp/deployments.json
-          echo "=== SCRIPT MULTIPART SUMMARY ==="
+          jq -r 'if .success then "deployment_count=" + (((.result.deployments // .result // [])|length)|tostring), (((.result.deployments // .result // [])[])? | "deployment_id=" + (.id // "?") + " created=" + (.created_on // "?") + " version_ids=" + ((.versions // [])|map(if type=="object" then (.id // "?") else tostring end)|join(","))) else "deployments_error=" + ([.errors[]?.message]|join("; ")) end' /tmp/deployments.json
+          echo "=== VERSION DETAIL FOR RECENT VERSIONS ==="
+          mapfile -t ids < <(jq -r '(.result.versions // .result // [])[:5][]? | .id // empty' /tmp/versions.json)
+          for id in "${ids[@]}"; do
+            echo "-- version $id"
+            curl -sS -o /tmp/version-detail.json -w 'version_detail_http=%{http_code}\n' "${auth[@]}" "$base/versions/$id"
+            jq -r 'if .success then "detail_keys=" + ((.result // {})|keys|join(",")), "metadata=" + ((.result.metadata // {})|{created_on,source,tag,author,usage_model,compatibility_date}|tostring), "bindings=" + (((.result.resources.bindings // .result.bindings // [])|map({name,type,id,bucket_name,namespace_id}))|tostring) else "detail_error=" + ([.errors[]?.message]|join("; ")) end' /tmp/version-detail.json
+          done
+          echo "=== ACTIVE SCRIPT MULTIPART SUMMARY ==="
           curl -sS -D /tmp/script.headers -o /tmp/script.body -w 'script_http=%{http_code} time=%{time_total}s\n' "${auth[@]}" "$base"
           grep -i '^content-type:' /tmp/script.headers | tail -1 | tr -d '\r'
           echo "script_sha256=$(sha256sum /tmp/script.body | cut -d' ' -f1)"
           echo "script_bytes=$(wc -c </tmp/script.body)"
-          echo "=== PUBLIC ENDPOINT RESPONSE TIMES ==="
+          echo "=== ENDPOINT RESPONSE TIMES ==="
           for path in / /login /list; do
             echo "-- GET $path"
             curl --silent --show-error --max-time 20 -D /tmp/resp.headers -o /tmp/resp.body -w 'http=%{http_code} total=%{time_total}s remote=%{remote_ip}\n' "https://ugt-consultas.titinoytitina-marcob.workers.dev$path" || echo "curl_exit=$?"
