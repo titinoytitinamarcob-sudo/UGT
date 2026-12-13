@@ -1,8 +1,13 @@
 {
+  "id": "./",
   "name": "UGT FeSMC Sevilla - Consultas",
   "short_name": "UGT Consultas",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  },
   "background_color": "#ffffff",
   "theme_color": "#c90018",
   "icons": [
