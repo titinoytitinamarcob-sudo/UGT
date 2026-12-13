@@ -79,61 +79,20 @@ function replayLockEntrance() {
   stage.classList.add("lock-arrival");
   prepareLockImage();
 }
-function wait(ms) {
-  return new Promise(resolve => window.setTimeout(resolve, ms));
-}
-function explodePasswordCharacters() {
-  return new Promise(resolve => {
-    const input = $("#access-password");
-    const wrap = $(".access-password-wrap");
-    const value = input.value;
-    if (!value) return resolve();
-    const layer = document.createElement("div");
-    layer.className = "password-explosion-layer";
-    const style = getComputedStyle(input);
-    const canvas = document.createElement("canvas");
-    const context = canvas.getContext("2d");
-    context.font = style.font;
-    const widths = [...value].map(char => context.measureText(char).width);
-    const total = widths.reduce((sum, width) => sum + width, 0);
-    let cursor = (input.clientWidth - total) / 2;
-    [...value].forEach((char, index) => {
-      const letter = document.createElement("span");
-      letter.className = "password-explosion-letter";
-      letter.textContent = char;
-      letter.style.left = (input.offsetLeft + cursor) + "px";
-      letter.style.top = (input.offsetTop + input.clientHeight / 2) + "px";
-      letter.style.setProperty("--delay", (index * 75) + "ms");
-      letter.style.setProperty("--burst-x", ((Math.random() - .5) * 70) + "px");
-      letter.style.setProperty("--burst-y", ((Math.random() - .5) * 70 - 18) + "px");
-      layer.appendChild(letter);
-      cursor += widths[index];
-    });
-    wrap.appendChild(layer);
-    input.classList.add("password-text-hidden");
-    const duration = Math.max(650, value.length * 75 + 520);
-    window.setTimeout(() => {
-      layer.remove();
-      input.classList.remove("password-text-hidden");
-      resolve();
-    }, duration);
-  });
-}
 function playUnlockSequence() {
-  return new Promise(async resolve => {
+  return new Promise(resolve => {
     const overlay = $("#access-overlay");
     const welcome = $("#access-welcome");
     const stage = $(".lock-stage");
     document.body.classList.add("access-unlocking");
-    await explodePasswordCharacters();
-    $("#access-password").value = "";
-    await wait(1000);
-    welcome.classList.add("is-visible");
+    // El candado permanece inmóvil: solo se difumina y desvanece.
     stage.classList.add("lock-fading");
-    await wait(1450);
-    overlay.classList.add("is-hidden");
-    document.body.classList.remove("access-lock-active", "access-unlocking");
-    resolve();
+    welcome.classList.add("is-visible");
+    window.setTimeout(() => {
+      overlay.classList.add("is-hidden");
+      document.body.classList.remove("access-lock-active", "access-unlocking");
+      resolve();
+    }, 1450);
   });
 }
 replayLockEntrance();
@@ -154,20 +113,11 @@ async function api(path, options = {}) {
   return data;
 }
 function renderCard(item, selected = false, showRecipient = true) {
-  const attachmentMarkup = item.attachments?.length ? item.attachments.map(file => {
-    const url = `${worker}/file?id=${encodeURIComponent(item.id)}&fileId=${encodeURIComponent(file.id)}`;
-    const isAudio = String(file.mime_type || "").startsWith("audio/");
-    const name = escapeText(file.file_name);
-    const size = (Number(file.size || 0) / 1024 / 1024).toFixed(2);
-    return isAudio
-      ? `<li><button type="button" class="inbox-secondary protected-audio" data-url="${escapeText(url)}">▶ Escuchar audio</button><audio class="inbox-audio-player hidden" controls preload="none"></audio> <small>${name} · ${size} MB</small></li>`
-      : `<li><a href="${url}" class="protected-file" data-id="${escapeText(item.id)}" data-file-id="${escapeText(file.id)}">${name}</a> <small>(${size} MB)</small></li>`;
-  }).join("") : "";
   return `<article class="consultation-item ${selected ? "is-selected" : ""}">
     <div class="consultation-meta"><strong>${escapeText(item.category || "Consulta")}</strong><time>${escapeText(formatDate(item.created_at))}</time></div>
-    ${showRecipient ? `<p class="consultation-recipient">Dirigida originalmente a: <span class="recipient-name">${escapeText(item.recipient)}</span></p>` : ""}
-    <p class="consultation-question">${escapeText(item.question || "Consulta enviada mediante mensaje de audio.")}</p>
-    ${attachmentMarkup ? `<div class="consultation-attachments"><strong>Archivos adjuntos (${item.attachments.length})</strong><ul>${attachmentMarkup}</ul></div>` : ""}
+    ${showRecipient ? `<p class="consultation-recipient">Dirigida originalmente a: ${escapeText(item.recipient)}</p>` : ""}
+    <p class="consultation-question">${escapeText(item.question)}</p>
+    ${item.attachments?.length ? `<div class="consultation-attachments"><strong>Archivos adjuntos (${item.attachments.length})</strong><ul>${item.attachments.map(file => `<li><a href="${worker}/file?id=${encodeURIComponent(item.id)}&fileId=${encodeURIComponent(file.id)}" class="protected-file" data-id="${escapeText(item.id)}" data-file-id="${escapeText(file.id)}">${escapeText(file.file_name)}</a> <small>(${(Number(file.size||0)/1024/1024).toFixed(2)} MB)</small></li>`).join("")}</ul></div>` : ""}
     <div class="consultation-actions">
       <button type="button" class="inbox-secondary copy-question" data-id="${escapeText(item.id)}">Copiar</button>
       <button type="button" class="inbox-resolve" data-id="${escapeText(item.id)}">Resuelta</button>
@@ -179,19 +129,7 @@ async function loadList() {
   try {
     const data = await api("/list");
     const items = data.consultations || [];
-    $("#status").textContent = items.length ? `${items.length} consulta(s) pendiente(s).` : "No hay más consultas.";
-    const toggleButton = $("#toggle-list");
-    const wasEmpty = toggleButton.classList.contains("hidden");
-    toggleButton.classList.toggle("hidden", items.length === 0);
-    if (!items.length) {
-      $("#all-consultations").classList.remove("hidden");
-      toggleButton.setAttribute("aria-expanded", "false");
-      toggleButton.textContent = "Ver todas las consultas";
-    } else if (wasEmpty) {
-      $("#all-consultations").classList.add("hidden");
-      toggleButton.setAttribute("aria-expanded", "false");
-      toggleButton.textContent = "Ver todas las consultas";
-    }
+    $("#status").textContent = items.length ? `${items.length} consulta(s) pendiente(s).` : "No hay consultas pendientes.";
     $("#consultations").innerHTML = items.map(item => renderCard(item, item.id === requestedId)).join("");
     if (requestedId) await showRequested(requestedId);
   } catch (error) {
@@ -219,6 +157,7 @@ $("#access-form").addEventListener("submit", async event => {
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "No se ha podido validar la clave.");
     accessKey = password;
+    $("#access-password").value = "";
     $("#access-error").textContent = "";
     await playUnlockSequence();
     showProtected();
@@ -227,26 +166,6 @@ $("#access-form").addEventListener("submit", async event => {
   finally { button.disabled = false; }
 });
 document.addEventListener("click", async event => {
-  const audioButton = event.target.closest(".protected-audio");
-  if (audioButton) {
-    audioButton.disabled = true;
-    audioButton.textContent = "Preparando audio…";
-    try {
-      const response = await fetch(audioButton.dataset.url, { headers: { "Authorization": "Bearer " + accessKey } });
-      if (!response.ok) throw new Error("No se ha podido cargar el audio.");
-      const blob = await response.blob();
-      const player = audioButton.parentElement.querySelector(".inbox-audio-player");
-      player.src = URL.createObjectURL(blob);
-      player.classList.remove("hidden");
-      audioButton.textContent = "Audio listo";
-    } catch (error) {
-      audioButton.disabled = false;
-      audioButton.textContent = "▶ Escuchar audio";
-      alert(error.message);
-    }
-    return;
-  }
-
   const fileLink = event.target.closest(".protected-file");
   if (fileLink) {
     event.preventDefault();
