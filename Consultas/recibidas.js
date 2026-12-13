@@ -215,7 +215,25 @@ $("#access-form").addEventListener("submit", async event => {
   button.disabled = true;
   $("#access-error").textContent = "Comprobando clave…";
   try {
-    const response = await fetch(worker + "/login", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({password}) });
+    if (!worker) throw new Error("No se ha cargado la configuración del servidor (config.js).");
+    const endpoint = worker.replace(/\/$/, "") + "/login";
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 15000);
+    let response;
+    try {
+      response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+        cache: "no-store",
+        signal: controller.signal
+      });
+    } catch (networkError) {
+      if (networkError.name === "AbortError") throw new Error("El servidor ha tardado más de 15 segundos en responder.");
+      throw new Error("El navegador no ha podido conectar con el servidor. Origen: " + location.origin + ". Destino: " + endpoint + ". Detalle: " + (networkError.message || "error de red") + ".");
+    } finally {
+      window.clearTimeout(timeout);
+    }
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "No se ha podido validar la clave.");
     accessKey = password;
