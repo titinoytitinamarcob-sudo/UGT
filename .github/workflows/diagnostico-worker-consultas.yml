@@ -10,21 +10,30 @@ jobs:
   comprobar-origenes:
     runs-on: ubuntu-latest
     steps:
-      - name: Comprobar CORS en los dos orígenes usados por la PWA
+      - name: Comprobar CORS y tiempo de respuesta del login
         shell: bash
         run: |
           set -e
+          WORKER='https://ugt-consultas.titinoytitina-marcob.workers.dev'
           for ORIGIN in \
             'https://titinoytitinamarcob-sudo.github.io' \
-            'https://ugt-consultas-pruebas-git-pwa-consultas-ugt-pruebs.vercel.app' \
-            'https://ugt-consultas-pruebas-j599cx7hz-ugt-pruebs.vercel.app'
+            'https://ugt-consultas-pruebas-git-pwa-consultas-ugt-pruebs.vercel.app'
           do
-            echo "=== ORIGEN: $ORIGIN ==="
+            echo "=== PREFLIGHT: $ORIGIN ==="
             curl --silent --show-error --max-time 20 -i \
               -X OPTIONS \
               -H "Origin: $ORIGIN" \
               -H 'Access-Control-Request-Method: POST' \
               -H 'Access-Control-Request-Headers: content-type' \
-              'https://ugt-consultas.titinoytitina-marcob.workers.dev/login'
+              "$WORKER/login"
+            echo
+            echo "=== LOGIN (clave deliberadamente incorrecta): $ORIGIN ==="
+            curl --silent --show-error --max-time 20 -i \
+              -w '\nHTTP=%{http_code} TOTAL=%{time_total}s CONNECT=%{time_connect}s TLS=%{time_appconnect}s\n' \
+              -X POST \
+              -H "Origin: $ORIGIN" \
+              -H 'Content-Type: application/json' \
+              --data '{"password":"__diagnostico_clave_incorrecta__"}' \
+              "$WORKER/login"
             echo
           done
