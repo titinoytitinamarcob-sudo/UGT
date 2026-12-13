@@ -1,0 +1,38 @@
+name: Recuperacion segura consultas - inventario Cloudflare
+on:
+  push:
+    branches: [pwa-consultas]
+    paths:
+      - .github/workflows/recuperacion-segura-consultas.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventario:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comprobar recursos originales y bindings sin exponer secretos
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CF_API_TOKEN"
+          test -n "$CF_ACCOUNT_ID"
+          api="https://api.cloudflare.com/client/v4"
+          auth=(-H "Authorization: Bearer $CF_API_TOKEN")
+          echo "=== TOKEN ==="
+          curl -fsS "${auth[@]}" "$api/user/tokens/verify" | jq -r '"token_status=" + (.result.status // "unknown")'
+          echo "=== D1 DATABASES (NAMES AND IDS ONLY) ==="
+          curl -fsS "${auth[@]}" "$api/accounts/$CF_ACCOUNT_ID/d1/database" | jq -r 'if .success then (.result[]? | "d1_name=" + .name + " id=" + .uuid) else "D1_ERROR " + ([.errors[]?.message]|join("; ")) end'
+          echo "=== R2 BUCKETS (NAMES ONLY) ==="
+          curl -fsS "${auth[@]}" "$api/accounts/$CF_ACCOUNT_ID/r2/buckets" | jq -r 'if .success then (.result.buckets[]? | "r2_bucket=" + .name) else "R2_ERROR " + ([.errors[]?.message]|join("; ")) end'
+          for worker in ugt-consultas-pruebas ugt-consultas; do
+            echo "=== WORKER $worker SETTINGS ==="
+            curl -sS -o /tmp/settings.json -w 'settings_http=%{http_code}\n' "${auth[@]}" "$api/accounts/$CF_ACCOUNT_ID/workers/scripts/$worker/settings"
+            jq -r 'if .success then "compatibility_date=" + (.result.compatibility_date // "?"), ((.result.bindings // [])[]? | "binding=" + (.name // "?") + " type=" + (.type // "?") + (if .type=="d1" then " database_id=" + (.id // "?") else "" end) + (if .type=="r2_bucket" then " bucket_name=" + (.bucket_name // "?") else "" end)) else "settings_error=" + ([.errors[]?.message]|join("; ")) end' /tmp/settings.json
+            echo "=== WORKER $worker SECRET NAMES ONLY ==="
+            curl -sS -o /tmp/secrets.json -w 'secrets_http=%{http_code}\n' "${auth[@]}" "$api/accounts/$CF_ACCOUNT_ID/workers/scripts/$worker/secrets"
+            jq -r 'if .success then "secret_count=" + ((.result // [])|length|tostring), ((.result // [])[]? | "secret_name=" + (.name // "?") + " type=" + (.type // "?")) else "secrets_error=" + ([.errors[]?.message]|join("; ")) end' /tmp/secrets.json
+          done
