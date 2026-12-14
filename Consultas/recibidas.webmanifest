@@ -4,7 +4,7 @@
   "short_name": "UGT Consultas",
   "description": "Bandeja de consultas para el equipo de delegados de UGT FeSMC Sevilla.",
   "start_url": "./recibidas.html",
-  "scope": "./",
+  "scope": "./recibidas.html",
   "display": "standalone",
   "display_override": [
     "standalone",
