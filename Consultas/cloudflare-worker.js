@@ -253,6 +253,8 @@ export default {
               priority: 10,
               headings: { es: title, en: title },
               contents: { es: messageContent, en: messageContent },
+              chrome_web_icon: "https://titinoytitinamarcob-sudo.github.io/UGT/Consultas/logo-ugt-fesmc.png",
+              chrome_web_badge: "https://titinoytitinamarcob-sudo.github.io/UGT/Consultas/logo-ugt-fesmc.png",
               url: detailUrl
             }
           };
