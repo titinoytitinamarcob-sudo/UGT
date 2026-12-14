@@ -1,0 +1,33 @@
+name: Desplegar Worker UGT Consultas en Cloudflare
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'Consultas/cloudflare-worker.js'
+      - 'Consultas/wrangler.jsonc'
+      - '.github/workflows/desplegar-worker-cloudflare.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-worker-ugt-consultas-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código de main
+        uses: actions/checkout@v4
+
+      - name: Desplegar Worker en Cloudflare
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: Consultas
+          command: deploy --config wrangler.jsonc
