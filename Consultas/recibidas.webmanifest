@@ -6,7 +6,10 @@
   "start_url": "./recibidas.html",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "launch_handler": {
     "client_mode": "navigate-existing"
   },
@@ -14,10 +17,10 @@
   "theme_color": "#c90018",
   "icons": [
     {
-      "src": "assets/ugt-icon.svg",
+      "src": "logo-ugt-fesmc.png",
       "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
