@@ -1,4 +1,4 @@
-name: Diagnostico profundo Worker pruebas
+name: Diagnostico profundo Worker produccion
 on:
   push:
     branches: [pwa-consultas]
@@ -21,7 +21,7 @@ jobs:
           set -euo pipefail
           test -n "$CF_API_TOKEN"
           test -n "$CF_ACCOUNT_ID"
-          base="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/workers/scripts/ugt-consultas-pruebas"
+          base="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/workers/scripts/ugt-consultas"
           auth=(-H "Authorization: Bearer $CF_API_TOKEN")
           api="https://api.cloudflare.com/client/v4"
           echo "=== TOKEN ==="
