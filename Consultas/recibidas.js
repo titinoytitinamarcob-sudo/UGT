@@ -153,26 +153,35 @@ async function api(path, options = {}) {
   if (!response.ok) throw new Error(data.error || "No se ha podido completar la operación.");
   return data;
 }
-function animateResolvedCard(card) {
-  return new Promise(resolve => {
-    if (!card) return resolve();
-    const layer = document.createElement("div");
-    layer.className = "resolve-stars";
-    const symbols = ["✦","✧","⋆","✦","·","✧","⋆","✦","✧","⋆","✦","·","✧","✦","⋆","✧","✦","⋆"];
-    symbols.forEach((symbol, index) => {
-      const star = document.createElement("span");
-      star.className = "resolve-star";
-      star.textContent = symbol;
-      star.style.setProperty("--sx", (Math.random() * 180 - 90) + "px");
-      star.style.setProperty("--sy", (Math.random() * 150 - 75) + "px");
-      star.style.setProperty("--delay", (Math.random() * 260) + "ms");
-      star.style.setProperty("--size", (10 + Math.random() * 13) + "px");
-      layer.appendChild(star);
-    });
-    card.appendChild(layer);
-    card.classList.add("is-resolving");
-    window.setTimeout(resolve, 1550);
+async function animateResolvedCard(card) {
+  if (!card) return;
+  card.style.position = "relative";
+  card.style.overflow = "hidden";
+  const layer = document.createElement("div");
+  layer.style.cssText = "position:absolute;inset:0;z-index:20;pointer-events:none;overflow:visible";
+  card.appendChild(layer);
+  const symbols = ["✦","✧","⋆","✦","·","✧","⋆","✦","✧","⋆","✦","·","✧","✦","⋆","✧","✦","⋆","✧","✦","⋆","✧"];
+  const starAnimations = symbols.map(symbol => {
+    const star = document.createElement("span");
+    star.textContent = symbol;
+    star.style.cssText = "position:absolute;left:50%;top:50%;display:block;color:#e2b83f;font-size:"+(11+Math.random()*14)+"px;font-weight:900;text-shadow:0 0 5px #fff4b0,0 0 12px #e6bd4b;opacity:0";
+    layer.appendChild(star);
+    const dx = (Math.random()-.5)*Math.max(180,card.clientWidth*.9);
+    const dy = (Math.random()-.5)*Math.max(130,card.clientHeight*1.1);
+    const delay = Math.random()*420;
+    return star.animate([
+      {opacity:0,transform:"translate(-50%,-50%) scale(.2) rotate(0deg)",filter:"blur(0px)"},
+      {opacity:1,offset:.18,transform:"translate(-50%,-50%) scale(1) rotate(35deg)"},
+      {opacity:0,transform:"translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px)) scale(.12) rotate(190deg)",filter:"blur(3px)"}
+    ],{duration:1250,delay,easing:"ease-out",fill:"forwards"});
   });
+  const cardAnimation = card.animate([
+    {opacity:1,filter:"blur(0px)",transform:"scale(1)"},
+    {opacity:.78,offset:.32,filter:"blur(1.5px)",transform:"scale(.985)"},
+    {opacity:0,filter:"blur(13px)",transform:"scale(.9)"}
+  ],{duration:1750,easing:"ease-in-out",fill:"forwards"});
+  await Promise.all([cardAnimation.finished,...starAnimations.map(animation=>animation.finished)]);
+  layer.remove();
 }
 function renderCard(item, selected = false, showRecipient = true) {
   const attachmentMarkup = item.attachments?.length ? item.attachments.map(file => {
