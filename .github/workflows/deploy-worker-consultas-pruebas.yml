@@ -5,6 +5,7 @@ on:
     paths:
       - 'Consultas/cloudflare-worker.js'
       - 'Consultas/wrangler-pruebas.jsonc'
+      - 'Consultas/wrangler.jsonc'
       - '.github/workflows/deploy-worker-consultas-pruebas.yml'
 permissions:
   contents: read
@@ -26,3 +27,21 @@ jobs:
           test -n "$CLOUDFLARE_API_TOKEN"
           test -n "$CLOUDFLARE_ACCOUNT_ID"
           npx --yes wrangler@4 deploy --config wrangler-pruebas.jsonc
+
+  deploy-production:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Desplegar Worker de producción conservando secretos existentes
+        working-directory: Consultas
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          npx --yes wrangler@4 deploy --config wrangler.jsonc
