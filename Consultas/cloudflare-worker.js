@@ -291,7 +291,13 @@ export default {
           return { externalIds, accepted: false, error: message };
         }
       }));
-      const failedNotifications = notificationResults.filter(result => !result.accepted);
+      // Solo se considera fallo el aviso dirigido al delegado elegido.
+      // Los avisos secundarios de coordinación no deben generar una falsa
+      // incidencia si el destinatario principal sí recibió/aceptó su aviso.
+      const primaryNotificationResult = notificationResults[0];
+      const failedNotifications = primaryNotificationResult && !primaryNotificationResult.accepted
+        ? [primaryNotificationResult]
+        : [];
       if (failedNotifications.length) {
         const failedTargets = failedNotifications.map(result => {
           const targets = (result.externalIds || []).join(", ");
