@@ -239,7 +239,6 @@ $("#access-form").addEventListener("submit", async event => {
     $("#access-error").textContent = "";
     await playUnlockSequence();
     showProtected();
-    configurePushPanel();
     await loadList();
   } catch (error) { $("#access-error").textContent = error.message; }
   finally { button.disabled = false; }
@@ -402,6 +401,19 @@ window.OneSignalDeferred.push(async OneSignalSDK => {
 
 let existingPushExternalId = null;
 let pendingPushExternalId = null;
+const delegateNamesByExternalId = {
+  "ugt-toscano":"Toscano", "ugt-rumy":"Rumy", "ugt-neno":"Neno",
+  "ugt-jose":"Jose", "ugt-bineta":"Bineta", "ugt-marcelo":"Marcelo",
+  "ugt-juanma":"Juanma", "ugt-rafa":"Rafa"
+};
+function setPushActivated(externalId) {
+  const name = delegateNamesByExternalId[String(externalId || "").toLowerCase()];
+  const indicator = $("#activation-indicator");
+  indicator.querySelector("span").textContent = name ? "Activado · " + name : "Activado";
+  indicator.classList.remove("hidden");
+  installPanel.classList.remove("hidden");
+  $("#push-setup").classList.add("hidden");
+}
 async function configurePushPanel() {
   const panel = $("#push-setup");
   const state = $("#push-state");
@@ -409,6 +421,8 @@ async function configurePushPanel() {
   const identity = $("#push-identity");
   const action = $("#push-action");
   panel.classList.remove("hidden");
+  $("#activation-indicator").classList.add("hidden");
+  installPanel.classList.add("hidden");
   state.textContent = "Comprobando…";
   message.textContent = "Comprobando si este móvil ya tiene las notificaciones activadas.";
   const sdk = await Promise.race([
@@ -428,9 +442,7 @@ async function configurePushPanel() {
     identity.classList.add("hidden");
     action.classList.remove("hidden");
     if (optedIn) {
-      state.textContent = "Activadas";
-      message.textContent = "Este dispositivo ya está vinculado a tu usuario de OneSignal. Se conserva la activación existente; no necesitas registrarlo otra vez.";
-      action.textContent = "Comprobar notificaciones";
+      setPushActivated(existingPushExternalId);
     } else {
       state.textContent = "Pendientes";
       message.textContent = "Este dispositivo conserva su identidad, pero las notificaciones están desactivadas. Puedes volver a autorizarlas.";
@@ -444,6 +456,8 @@ async function configurePushPanel() {
     action.textContent = "Comprobar identidad";
   }
 }
+
+configurePushPanel();
 
 $("#push-action").addEventListener("click", async () => {
   const button = $("#push-action");
@@ -500,11 +514,7 @@ $("#push-action").addEventListener("click", async () => {
     if (!sdk.User.PushSubscription.optedIn) throw new Error("El dispositivo aún no figura como suscrito. Comprueba los permisos del navegador.");
     existingPushExternalId = externalId;
     pendingPushExternalId = null;
-    $("#push-identity").classList.add("hidden");
-    $("#push-state").textContent = "Activadas";
-    message.textContent = "Dispositivo activado correctamente. Recibirás los avisos que correspondan a tu función.";
-    button.textContent = "Dispositivo activado";
-    button.classList.add("hidden");
+    setPushActivated(externalId);
   } catch (error) {
     errorBox.textContent = error.message || "No se ha podido activar este dispositivo.";
     button.textContent = "Reintentar";
