@@ -12,9 +12,9 @@
   "theme_color": "#c90018",
   "icons": [
     {
-      "src": "recibidas-192.jpg?v=20261215-3",
+      "src": "recibidas-192.png?v=20261215-4",
       "sizes": "192x192",
-      "type": "image/jpeg",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
