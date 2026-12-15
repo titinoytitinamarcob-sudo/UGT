@@ -56,3 +56,5 @@ jobs:
             curl --silent --show-error --max-time 20 -D /tmp/resp.headers -o /tmp/resp.body -w 'http=%{http_code} total=%{time_total}s remote=%{remote_ip}\n' "https://ugt-consultas.titinoytitina-marcob.workers.dev$path" || echo "curl_exit=$?"
             head -c 250 /tmp/resp.body; echo
           done
+
+# Diagnóstico de despliegue ejecutado tras actualizar el icono UGT.
