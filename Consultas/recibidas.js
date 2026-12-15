@@ -348,6 +348,14 @@ window.addEventListener("pageshow", event => {
 let deferredInstallPrompt = null;
 const installButton = $("#install-app");
 const installHelp = $("#install-help");
+const installPanel = installButton.closest(".pwa-install");
+function updateInstallVisibility() {
+  const isInstalled = window.matchMedia("(display-mode: standalone)").matches
+    || window.navigator.standalone === true;
+  installPanel.classList.toggle("hidden", isInstalled);
+}
+updateInstallVisibility();
+window.matchMedia("(display-mode: standalone)").addEventListener?.("change", updateInstallVisibility);
 window.addEventListener("beforeinstallprompt", event => {
   event.preventDefault();
   deferredInstallPrompt = event;
@@ -363,8 +371,7 @@ installButton.addEventListener("click", async () => {
   installHelp.classList.add("hidden");
 });
 window.addEventListener("appinstalled", () => {
-  installButton.textContent = "Aplicación instalada";
-  installButton.disabled = true;
+  installPanel.classList.add("hidden");
   installHelp.classList.add("hidden");
 });
 
