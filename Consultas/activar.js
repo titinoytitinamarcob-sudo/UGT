@@ -35,7 +35,7 @@ window.OneSignalDeferred.push(async OneSignalSDK => {
     await OneSignalSDK.init({
       appId: window.UGT_CONFIG.oneSignalAppId,
       serviceWorkerPath: "/OneSignalSDKWorker.js",
-      serviceWorkerParam: { scope: "/" },
+      serviceWorkerParam: { scope: "/recibidas.html" },
       notifyButton: { enable: false }
     });
 
