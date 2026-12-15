@@ -32,8 +32,11 @@
   <script src="recibidas.js?v=consultas-acceso-20261212-2" defer></script>
 <style>
     .pwa-install{margin-top:16px;display:grid;justify-items:center;gap:8px}
-    .activation-indicator{margin-left:auto;display:flex;align-items:center;gap:7px;color:#111;font-size:.82rem;font-weight:800;white-space:nowrap}
-    .activation-indicator i{width:10px;height:10px;border-radius:50%;background:#20a34a;box-shadow:0 0 0 3px #20a34a22}
+    .inbox-brand{position:relative}
+    .activation-indicator{position:absolute;top:2px;right:4px;z-index:3;display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:0 0 12px 12px;background:linear-gradient(180deg,#eaffef 0%,#baffc8 48%,#eaffef 100%);box-shadow:0 4px 13px #00d64a35;color:#075b20;font-size:.82rem;font-weight:900;white-space:nowrap;text-shadow:0 1px #fff}
+    .activation-indicator i{width:11px;height:11px;border-radius:50%;background:#39ff14;box-shadow:0 0 5px 2px #39ff14,0 0 12px 4px #20d84b88,inset 0 0 2px #fff}
+    .delegate-name{display:none;margin:9px 4px 0;text-align:right;font-size:1rem;font-weight:800;font-style:italic;color:#242424}
+    .delegate-name.visible{display:block}
     .activation-indicator.hidden{display:none!important}
     .pwa-install.hidden{display:none!important}
     .push-identity.hidden{display:none!important}
@@ -53,6 +56,7 @@
       <img class="moove-logo" src="logo-moove-cars.png" alt="Moove Cars">
       <div id="activation-indicator" class="activation-indicator hidden" aria-live="polite"><span>Activado</span><i aria-hidden="true"></i></div>
     </header>
+    <div id="delegate-name" class="delegate-name" aria-live="polite"></div>
     <section class="intro">
       <p class="eyebrow">CANAL DE ATENCIÓN SINDICAL</p>
       <h1>Consultas recibidas</h1>
