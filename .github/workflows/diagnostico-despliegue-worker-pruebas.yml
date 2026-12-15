@@ -28,7 +28,7 @@ jobs:
           curl -fsS "${auth[@]}" "$api/user/tokens/verify" | jq -r '"token_status=" + (.result.status // "unknown")'
           echo "=== SETTINGS / BINDINGS ==="
           curl -fsS "${auth[@]}" "$base/settings" -o /tmp/settings.json
-          jq -r '"settings_success=" + (.success|tostring), "compatibility_date=" + (.result.compatibility_date // "?"), ((.result.bindings // [])[]? | "binding=" + (.name // "?") + " type=" + (.type // "?") + (if .type=="d1" then " database_id=" + (.id // "?") else "" end) + (if .type=="r2_bucket" then " bucket_name=" + (.bucket_name // "?") else "" end))' /tmp/settings.json
+          jq -r '"settings_success=" + (.success|tostring), "compatibility_date=" + (.result.compatibility_date // "?"), ((.result.bindings // [])[]? | "binding=" + (.name // "?") + " type=" + (.type // "?") + (if .type=="d1" then " database_id=" + (.id // "?") else "" end) + (if .type=="r2_bucket" then " bucket_name=" + (.bucket_name // "?") else "" end) + (if .name=="ONESIGNAL_APP_ID" or .name=="PUBLIC_SITE_URL" or .name=="ALLOWED_ORIGIN" then " value=" + (.text // "?") else "" end))' /tmp/settings.json
           echo "=== SECRET NAMES ONLY ==="
           curl -sS -o /tmp/secrets.json -w 'secrets_http=%{http_code}\n' "${auth[@]}" "$base/secrets"
           jq -r 'if .success then "secret_count=" + ((.result // [])|length|tostring), ((.result // [])[]? | "secret_name=" + (.name // "?") + " type=" + (.type // "?")) else "secrets_error=" + ([.errors[]?.message]|join("; ")) end' /tmp/secrets.json
@@ -53,7 +53,7 @@ jobs:
           echo "=== ENDPOINT RESPONSE TIMES ==="
           for path in / /login /list; do
             echo "-- GET $path"
-            curl --silent --show-error --max-time 20 -D /tmp/resp.headers -o /tmp/resp.body -w 'http=%{http_code} total=%{time_total}s remote=%{remote_ip}\n' "https://ugt-consultas.titinoytitina-marcob.workers.dev$path" || echo "curl_exit=$?"
+            curl --silent --show-error --max-time 20 -H 'Origin: https://ugt-consultas-pruebas-git-pwa-consultas-ugt-pruebs.vercel.app' -D /tmp/resp.headers -o /tmp/resp.body -w 'http=%{http_code} total=%{time_total}s remote=%{remote_ip}\n' "https://ugt-consultas.titinoytitina-marcob.workers.dev$path" || echo "curl_exit=$?"
             head -c 250 /tmp/resp.body; echo
           done
 
