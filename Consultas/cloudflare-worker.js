@@ -291,16 +291,36 @@ export default {
           return { externalIds, accepted: false, error: message };
         }
       }));
-      const notificationSent = notificationResults.length > 0 &&
-        notificationResults.every(result => result.accepted);
-      return json({
-        ok: true,
-        id,
-        notificationQueued: false,
-        notificationSent,
-        notificationResults,
-        coordinationCopySent: coordinationIds.length > 0
-      }, 200, origin);
+      const failedNotifications = notificationResults.filter(result => !result.accepted);
+      if (failedNotifications.length) {
+        const failedTargets = failedNotifications.map(result => {
+          const targets = (result.externalIds || []).join(", ");
+          const reason = result.error || JSON.stringify(result.response || {}).slice(0, 900) || "OneSignal rechazó la notificación";
+          return targets + ": " + reason;
+        }).join("\\n");
+        const logId = crypto.randomUUID();
+        const logTime = new Date().toISOString();
+        const logQuestion = [
+          "Ha fallado el envío de una notificación de OneSignal.",
+          "Consulta original: " + id,
+          "Destinatario original: " + recipient,
+          "Fecha: " + logTime,
+          "Destinos con error:",
+          failedTargets
+        ].join("\\n").slice(0, 1800);
+        try {
+          await env.DB.prepare(
+            "INSERT INTO consultations (id, recipient, category, question, created_at) VALUES (?, ?, ?, ?, ?)"
+          ).bind(logId, "ONESIGNAL", "OneSignal ha fallado", logQuestion, logTime).run();
+          console.error("[UGT Consultas] REGISTRO DE FALLO ONESIGNAL", {logId, consultationId:id, recipient, failedNotifications});
+        } catch (logError) {
+          console.error("[UGT Consultas] No se pudo guardar el registro de fallo OneSignal en la bandeja", {
+            consultationId:id, recipient, error:String(logError?.message || logError), failedNotifications
+          });
+        }
+      }
+      // La respuesta pública nunca expone estados, errores ni datos técnicos de OneSignal.
+      return json({ ok: true, id }, 200, origin);
     }
 
     let body;
