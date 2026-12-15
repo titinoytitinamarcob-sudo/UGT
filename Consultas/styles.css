@@ -957,3 +957,22 @@ body.intro-video-revealed .shell{opacity:1;visibility:visible;transform:translat
   font-weight:900!important;
   text-transform:uppercase!important;
 }
+
+
+/* Estado vacío en rojo y salida de consulta con destellos */
+.inbox-status.is-empty{color:var(--red);font-weight:800}
+.consultation-item{position:relative;overflow:hidden}
+.consultation-item.is-resolving{animation:consultation-dissolve 1.5s ease forwards;pointer-events:none}
+@keyframes consultation-dissolve{
+  0%{opacity:1;filter:blur(0);transform:scale(1)}
+  38%{opacity:.72;filter:blur(1.5px);transform:scale(.985)}
+  100%{opacity:0;filter:blur(12px);transform:scale(.91)}
+}
+.resolve-stars{position:absolute;inset:0;z-index:5;pointer-events:none}
+.resolve-star{position:absolute;left:50%;top:50%;font-size:var(--size);color:#e2b83f;text-shadow:0 0 5px #fff4b0,0 0 12px #e6bd4b;opacity:0;animation:resolve-star-rise 1.15s ease-out var(--delay) forwards}
+@keyframes resolve-star-rise{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(0deg)}
+  18%{opacity:1}
+  100%{opacity:0;transform:translate(calc(-50% + var(--sx)),calc(-50% + var(--sy))) scale(.15) rotate(150deg);filter:blur(2px)}
+}
+@media(prefers-reduced-motion:reduce){.consultation-item.is-resolving{animation:none;opacity:0}.resolve-star{animation:none}}
