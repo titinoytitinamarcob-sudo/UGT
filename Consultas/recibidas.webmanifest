@@ -4,7 +4,7 @@
   "short_name": "Recibidas",
   "description": "Bandeja privada de consultas recibidas para el equipo de delegados de UGT FeSMC Sevilla.",
   "start_url": "./recibidas.html?app=recibidas-v6",
-  "scope": "./",
+  "scope": "./recibidas.html",
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "background_color": "#ffffff",
