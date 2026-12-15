@@ -153,6 +153,27 @@ async function api(path, options = {}) {
   if (!response.ok) throw new Error(data.error || "No se ha podido completar la operación.");
   return data;
 }
+function animateResolvedCard(card) {
+  return new Promise(resolve => {
+    if (!card) return resolve();
+    const layer = document.createElement("div");
+    layer.className = "resolve-stars";
+    const symbols = ["✦","✧","⋆","✦","·","✧","⋆","✦","✧","⋆","✦","·","✧","✦","⋆","✧","✦","⋆"];
+    symbols.forEach((symbol, index) => {
+      const star = document.createElement("span");
+      star.className = "resolve-star";
+      star.textContent = symbol;
+      star.style.setProperty("--sx", (Math.random() * 180 - 90) + "px");
+      star.style.setProperty("--sy", (Math.random() * 150 - 75) + "px");
+      star.style.setProperty("--delay", (Math.random() * 260) + "ms");
+      star.style.setProperty("--size", (10 + Math.random() * 13) + "px");
+      layer.appendChild(star);
+    });
+    card.appendChild(layer);
+    card.classList.add("is-resolving");
+    window.setTimeout(resolve, 1550);
+  });
+}
 function renderCard(item, selected = false, showRecipient = true) {
   const attachmentMarkup = item.attachments?.length ? item.attachments.map(file => {
     const url = `${worker}/file?id=${encodeURIComponent(item.id)}&fileId=${encodeURIComponent(file.id)}`;
@@ -179,7 +200,8 @@ async function loadList() {
   try {
     const data = await api("/list");
     const items = data.consultations || [];
-    $("#status").textContent = items.length ? `${items.length} consulta(s) pendiente(s).` : "No hay más consultas.";
+    $("#status").textContent = items.length ? `${items.length} consulta(s) pendiente(s).` : "No hay consultas.";
+    $("#status").classList.toggle("is-empty", items.length === 0);
     const toggleButton = $("#toggle-list");
     const wasEmpty = toggleButton.classList.contains("hidden");
     toggleButton.classList.toggle("hidden", items.length === 0);
@@ -289,7 +311,9 @@ document.addEventListener("click", async event => {
     const ok = window.confirm("¿Quieres marcar esta consulta como resuelta y eliminarla definitivamente?");
     if (!ok) return;
     resolve.disabled = true;
+    const card = resolve.closest(".consultation-item");
     try {
+      await animateResolvedCard(card);
       await api("/resolve", { method:"POST", body:JSON.stringify({ id:resolve.dataset.id }) });
       if (requestedId === resolve.dataset.id) {
         $("#detail").classList.add("hidden");
@@ -299,6 +323,8 @@ document.addEventListener("click", async event => {
     } catch (error) {
       alert(error.message);
       resolve.disabled = false;
+      if (card) card.classList.remove("is-resolving");
+      await loadList();
     }
   }
 });
