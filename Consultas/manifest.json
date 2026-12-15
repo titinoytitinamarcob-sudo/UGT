@@ -12,9 +12,9 @@
   "theme_color": "#c90018",
   "icons": [
     {
-      "src": "assets/ugt-icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "recibidas-192.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
       "purpose": "any maskable"
     }
   ]
