@@ -237,6 +237,30 @@ $("#access-form").addEventListener("submit", async event => {
     if (!response.ok) throw new Error(data.error || "No se ha podido validar la clave.");
     accessKey = password;
     $("#access-error").textContent = "";
+
+    // Alta simplificada: la clave común y la identidad individual se introducen
+    // en una sola pantalla. La autorización Push conserva su propio toque explícito.
+    const delegateId = $("#access-delegate")?.value || "";
+    const delegateCode = $("#access-delegate-code")?.value.trim() || "";
+    if (delegateId || delegateCode) {
+      if (!delegateId || !delegateCode) {
+        throw new Error("Para activar las notificaciones, selecciona tu nombre e introduce tu código privado. Si este móvil ya estaba activado, deja ambos campos vacíos.");
+      }
+      const activationResponse = await fetch(worker + "/activate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: delegateId, code: delegateCode })
+      });
+      const activationData = await activationResponse.json().catch(() => ({}));
+      if (!activationResponse.ok || !activationData.externalId) {
+        throw new Error(activationData.error || "No se ha podido validar el código privado del delegado.");
+      }
+      pendingPushExternalId = activationData.externalId;
+      $("#push-delegate").value = delegateId;
+      $("#push-code").value = "";
+      $("#push-identity").classList.add("hidden");
+    }
+
     await playUnlockSequence();
     showProtected();
     configurePushPanel();
@@ -415,7 +439,13 @@ async function configurePushPanel() {
   }
   existingPushExternalId = sdk.User?.externalId || null;
   const optedIn = Boolean(sdk.User?.PushSubscription?.optedIn && sdk.User?.PushSubscription?.id);
-  if (existingPushExternalId) {
+  if (pendingPushExternalId && !existingPushExternalId) {
+    identity.classList.add("hidden");
+    action.classList.remove("hidden");
+    state.textContent = "Identidad verificada";
+    message.textContent = "Código correcto. Solo falta permitir las notificaciones en este móvil.";
+    action.textContent = "Permitir notificaciones";
+  } else if (existingPushExternalId) {
     identity.classList.add("hidden");
     action.classList.remove("hidden");
     if (optedIn) {
