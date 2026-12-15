@@ -226,6 +226,8 @@ export default {
               target_channel: "push",
               // Prioridad alta para favorecer la entrega urgente en Chrome Android.
               priority: 10,
+              // Icono circular oficial de UGT Consultas para Chrome Android.
+              chrome_web_icon: String(env.PUBLIC_SITE_URL || '').replace(/\/?$/, '/') + 'recibidas-192.jpg?v=20261215-2',
               headings: { es: title, en: title },
               contents: { es: messageContent, en: messageContent },
               url: detailUrl
