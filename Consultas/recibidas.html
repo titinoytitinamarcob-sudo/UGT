@@ -97,23 +97,12 @@
       <div class="lock-stage">
         <img id="lock-image" class="lock-image" src="candado.png" alt="Candado UGT FeSMC Andalucía"><img id="lock-shackle" class="lock-shackle" alt="">
         <form id="access-form" class="lock-form">
-          <label class="visually-hidden" for="access-password">Clave de acceso del equipo</label>
+          <label class="visually-hidden" for="access-password">Clave de acceso</label>
           <div class="access-password-wrap">
-            <input id="access-password" type="password" autocomplete="current-password" placeholder="Clave de acceso del equipo" required>
+            <input id="access-password" type="password" autocomplete="current-password" placeholder="Contraseña" required>
             <button id="toggle-password" class="password-toggle" type="button" aria-label="Mostrar contraseña" aria-pressed="false">👁</button>
           </div>
-          <p class="access-instruction" style="margin:10px 0 6px">Alta de notificaciones en este mismo paso (solo la primera vez en cada móvil).</p>
-          <label class="visually-hidden" for="access-delegate">Nombre del delegado</label>
-          <select id="access-delegate" style="width:100%;min-height:44px;margin:5px 0;padding:10px 12px;border:1px solid #d5d5d5;border-radius:10px;background:#fff;color:#222;font:inherit">
-            <option value="">Selecciona tu nombre (opcional si ya activaste este móvil)</option>
-            <option value="TOSCANO">Toscano</option><option value="RUMY">Rumy</option>
-            <option value="NENO">Neno</option><option value="JOSE">Jose</option>
-            <option value="BINETA">Bineta</option><option value="MARCELO">Marcelo</option>
-            <option value="JUANMA">Juanma</option><option value="RAFA">Rafa</option>
-          </select>
-          <label class="visually-hidden" for="access-delegate-code">Código privado del delegado</label>
-          <input id="access-delegate-code" type="password" autocomplete="one-time-code" placeholder="Código privado del delegado (primera activación)" style="width:100%;min-height:44px;margin:5px 0 12px;padding:10px 12px;border:1px solid #d5d5d5;border-radius:10px;background:#fff;color:#222;font:inherit">
-          <button class="access-submit" type="submit">ACCEDER Y CONTINUAR</button>
+          <button class="access-submit" type="submit">DESBLOQUEAR</button>
           <p id="access-error" class="access-error" role="alert"></p>
         </form>
       </div>
