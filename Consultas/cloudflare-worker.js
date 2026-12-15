@@ -297,7 +297,7 @@ export default {
           const targets = (result.externalIds || []).join(", ");
           const reason = result.error || JSON.stringify(result.response || {}).slice(0, 900) || "OneSignal rechazó la notificación";
           return targets + ": " + reason;
-        }).join("\\n");
+        }).join("\n");
         const logId = crypto.randomUUID();
         const logTime = new Date().toISOString();
         const logQuestion = [
@@ -307,7 +307,7 @@ export default {
           "Fecha: " + logTime,
           "Destinos con error:",
           failedTargets
-        ].join("\\n").slice(0, 1800);
+        ].join("\n").slice(0, 1800);
         try {
           await env.DB.prepare(
             "INSERT INTO consultations (id, recipient, category, question, created_at) VALUES (?, ?, ?, ?, ?)"
