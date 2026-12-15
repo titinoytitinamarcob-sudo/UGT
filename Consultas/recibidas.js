@@ -348,10 +348,11 @@ let deferredInstallPrompt = null;
 const installButton = $("#install-app");
 const installHelp = $("#install-help");
 const installPanel = installButton.closest(".pwa-install");
+let pushActivationConfirmed = false;
 function updateInstallVisibility() {
   const isInstalled = window.matchMedia("(display-mode: standalone)").matches
     || window.navigator.standalone === true;
-  installPanel.classList.toggle("hidden", isInstalled);
+  installPanel.classList.toggle("hidden", isInstalled || !pushActivationConfirmed);
 }
 updateInstallVisibility();
 window.matchMedia("(display-mode: standalone)").addEventListener?.("change", updateInstallVisibility);
@@ -409,9 +410,13 @@ const delegateNamesByExternalId = {
 function setPushActivated(externalId) {
   const name = delegateNamesByExternalId[String(externalId || "").toLowerCase()];
   const indicator = $("#activation-indicator");
-  indicator.querySelector("span").textContent = name ? "Activado · " + name : "Activado";
+  const delegateName = $("#delegate-name");
+  pushActivationConfirmed = true;
+  indicator.querySelector("span").textContent = "Activado";
   indicator.classList.remove("hidden");
-  installPanel.classList.remove("hidden");
+  delegateName.textContent = name || "";
+  delegateName.classList.toggle("visible", Boolean(name));
+  updateInstallVisibility();
   $("#push-setup").classList.add("hidden");
 }
 async function configurePushPanel() {
@@ -422,6 +427,9 @@ async function configurePushPanel() {
   const action = $("#push-action");
   panel.classList.remove("hidden");
   $("#activation-indicator").classList.add("hidden");
+  $("#delegate-name").classList.remove("visible");
+  $("#delegate-name").textContent = "";
+  pushActivationConfirmed = false;
   installPanel.classList.add("hidden");
   state.textContent = "Comprobando…";
   message.textContent = "Comprobando si este móvil ya tiene las notificaciones activadas.";
