@@ -491,9 +491,10 @@ $("#push-action").addEventListener("click", async () => {
   message.textContent = "Registrando el dispositivo y solicitando permiso…";
   try {
     const externalId = existingPushExternalId || pendingPushExternalId;
-    const loginPromise = existingPushExternalId ? Promise.resolve() : sdk.login(externalId);
-    const optInPromise = sdk.User.PushSubscription.optIn();
-    await Promise.all([loginPromise, optInPromise]);
+    // Mantener el mismo orden que activar.js: primero vincular identidad y
+    // después activar Push. No ejecutar login() y optIn() en paralelo.
+    await sdk.login(externalId);
+    await sdk.User.PushSubscription.optIn();
     if (!sdk.User.PushSubscription.optedIn) throw new Error("El dispositivo aún no figura como suscrito. Comprueba los permisos del navegador.");
     existingPushExternalId = externalId;
     pendingPushExternalId = null;
