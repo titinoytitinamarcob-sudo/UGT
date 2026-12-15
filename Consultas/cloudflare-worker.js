@@ -227,8 +227,8 @@ export default {
               // Prioridad alta para favorecer la entrega urgente en Chrome Android.
               priority: 10,
               // Icono circular UGT: URL absoluta pública, sin depender de variables de entorno.
-              chrome_web_icon: 'https://ugt-consultas-pruebas-git-pwa-consultas-ugt-pruebs.vercel.app/recibidas-192.jpg?v=20261215-3',
-              chrome_web_badge: 'https://ugt-consultas-pruebas-git-pwa-consultas-ugt-pruebs.vercel.app/recibidas-192.jpg?v=20261215-3',
+              chrome_web_icon: 'https://ugt-consultas-pruebas-git-pwa-consultas-ugt-pruebs.vercel.app/recibidas-192.png?v=20261215-7',
+              chrome_web_badge: 'https://ugt-consultas-pruebas-git-pwa-consultas-ugt-pruebs.vercel.app/recibidas-192.png?v=20261215-7',
               headings: { es: title, en: title },
               contents: { es: messageContent, en: messageContent },
               url: detailUrl
