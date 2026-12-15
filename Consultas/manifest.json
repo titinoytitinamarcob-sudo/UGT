@@ -1,13 +1,18 @@
 {
-  "id": "/UGT/recibidas.html",
+  "id": "./",
   "name": "UGT FeSMC Sevilla - Consultas",
   "short_name": "UGT Consultas",
   "description": "Canal de consultas sindicales y bandeja del equipo de delegados de UGT FeSMC Sevilla.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
-  "launch_handler": {"client_mode": "navigate-existing"},
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  },
   "background_color": "#ffffff",
   "theme_color": "#c90018",
   "icons": [
