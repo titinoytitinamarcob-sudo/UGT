@@ -388,6 +388,8 @@ window.OneSignalDeferred.push(async OneSignalSDK => {
       appId: window.UGT_CONFIG.oneSignalAppId,
       serviceWorkerPath: isVercelPreview ? "/OneSignalSDKWorker.js" : "/UGT/Consultas/OneSignalSDKWorker.js",
       serviceWorkerParam: { scope: isVercelPreview ? "/" : "/UGT/Consultas/" },
+      notificationClickHandlerMatch: "origin",
+      notificationClickHandlerAction: "navigate",
       notifyButton: { enable: false }
     });
     resolveOneSignalReady(OneSignalSDK);
