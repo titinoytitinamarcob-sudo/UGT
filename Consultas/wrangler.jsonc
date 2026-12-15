@@ -17,5 +17,8 @@
       "binding": "FILES",
       "bucket_name": "ugt-consultas-archivos"
     }
-  ]
+  ],
+  "vars": {
+    "ONESIGNAL_APP_ID": "23d6a000-c173-4d25-a1dd-ac092cfb0ac7"
+  }
 }
