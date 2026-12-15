@@ -3,10 +3,13 @@
   "name": "UGT FeSMC Sevilla - Consultas recibidas",
   "short_name": "Recibidas",
   "description": "Bandeja privada de consultas recibidas para el equipo de delegados de UGT FeSMC Sevilla.",
-  "start_url": "./recibidas.html?app=recibidas-v6",
-  "scope": "./recibidas.html",
+  "start_url": "./recibidas.html?app=recibidas-v7",
+  "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "background_color": "#ffffff",
   "theme_color": "#c90018",
   "icons": [
@@ -22,5 +25,8 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
-  ]
+  ],
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  }
 }
