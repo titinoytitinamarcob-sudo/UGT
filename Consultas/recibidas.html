@@ -35,6 +35,9 @@
     .inbox-brand{position:relative}
     .activation-indicator{position:absolute;top:2px;right:4px;z-index:3;display:flex;align-items:center;gap:7px;padding:4px 2px;background:transparent;box-shadow:none;color:#075b20;font-size:.82rem;font-weight:900;white-space:nowrap;text-shadow:0 1px 5px #baffc8,0 0 9px #39ff1466}
     .activation-indicator i{width:8px;height:8px;border-radius:50%;background:#39ff14;box-shadow:0 0 4px 1px #39ff14,0 0 9px 3px #20d84b88,inset 0 0 2px #fff}
+    .activation-indicator i{animation:activation-blink 1.15s ease-in-out infinite}
+    @keyframes activation-blink{0%,100%{opacity:1;filter:brightness(1);box-shadow:0 0 4px 1px #39ff14,0 0 9px 3px #20d84b88,inset 0 0 2px #fff}50%{opacity:.28;filter:brightness(.7);box-shadow:0 0 2px #39ff14,0 0 5px 1px #20d84b66}}
+    @media(prefers-reduced-motion:reduce){.activation-indicator i{animation:none}}
     .delegate-name{display:none;margin:9px 4px 0;text-align:right;font-size:1rem;font-weight:800;font-style:italic;color:#242424}
     .delegate-name.visible{display:block}
     .activation-indicator.hidden{display:none!important}
