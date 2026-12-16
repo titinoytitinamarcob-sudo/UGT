@@ -27,7 +27,7 @@ export default {
     // Orígenes oficiales desde los que se sirve la bandeja de consultas.
     const knownOrigins = [
       "https://titinoytitinamarcob-sudo.github.io",
-      "https://ugt-consultas-pruebas-git-pwa-consultas-ugt-pruebs.vercel.app"
+      "https://titinoytitinamarcob-sudo.github.io/UGT/Consultas"
     ];
     const allowed = new Set([...configuredOrigins, publicOrigin, ...knownOrigins].filter(Boolean));
     // Vercel genera dominios de despliegue distintos para previews y ramas.
@@ -189,7 +189,7 @@ export default {
       const attachmentNote = files.length ? ` · ${files.length} archivo(s) adjunto(s)` : "";
       const primaryContent = `${category}: ${question || "Mensaje de audio"}${attachmentNote}`.slice(0, 1900);
       const coordinationContent = `Destinatario original: ${delegateNames[recipient]}\n${category}: ${question || "Mensaje de audio"}${attachmentNote}`.slice(0, 1900);
-      const detailUrl = `https://ugt-consultas-pruebas-git-pwa-consultas-ugt-pruebs.vercel.app/recibidas.html?id=${encodeURIComponent(id)}`;
+      const detailUrl = `https://titinoytitinamarcob-sudo.github.io/UGT/Consultas/recibidas.html?id=${encodeURIComponent(id)}`;
       // Resolver primero los external_id a suscripciones Push activas.
       // Evita el rechazo invalid_aliases que devuelve /notifications aunque
       // el usuario y su suscripción existan en OneSignal.
@@ -227,8 +227,8 @@ export default {
               // Prioridad alta para favorecer la entrega urgente en Chrome Android.
               priority: 10,
               // Icono circular UGT: URL absoluta pública, sin depender de variables de entorno.
-              chrome_web_icon: 'https://ugt-consultas-pruebas-git-pwa-consultas-ugt-pruebs.vercel.app/recibidas-192.png?v=20261215-7',
-              chrome_web_badge: 'https://ugt-consultas-pruebas-git-pwa-consultas-ugt-pruebs.vercel.app/recibidas-192.png?v=20261215-7',
+              chrome_web_icon: 'https://titinoytitinamarcob-sudo.github.io/UGT/Consultas/recibidas-192.png?v=20261215-7',
+              chrome_web_badge: 'https://titinoytitinamarcob-sudo.github.io/UGT/Consultas/recibidas-192.png?v=20261215-7',
               headings: { es: title, en: title },
               contents: { es: messageContent, en: messageContent },
               url: detailUrl
