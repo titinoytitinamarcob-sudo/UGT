@@ -22,6 +22,7 @@
   const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   window.setTimeout(revealPage,reducedMotion?900:3600);
 })();
+
 const DELEGATES = [
   {id:"TOSCANO",name:"Toscano",photo:"https://titinoytitinamarcob-sudo.github.io/UGT/Delegados/Toscano-611099805.jpg"},
   {id:"RUMY",name:"Rumy",photo:"https://titinoytitinamarcob-sudo.github.io/UGT/Delegados/Rumy-674956345.jpg"},

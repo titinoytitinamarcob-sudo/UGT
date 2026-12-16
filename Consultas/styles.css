@@ -369,62 +369,37 @@ body.delegate-screen-flash::after{
 }
 
 
-/* Presentación de entrada: vídeo a pantalla completa antes del canal de consultas */
-body.intro-video-running{overflow:hidden}
-body.intro-video-running .shell{
-  opacity:0;
-  visibility:hidden;
-  transform:translateY(12px);
-}
-.shell{
-  transition:opacity .85s ease,transform .85s ease,visibility .85s ease;
-}
-body.intro-video-revealed .shell{
-  opacity:1;
-  visibility:visible;
-  transform:translateY(0);
-}
-.intro-video-screen{
-  position:fixed;
-  inset:0;
-  z-index:9999;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  overflow:hidden;
-  background:#000;
-  opacity:1;
-  visibility:visible;
-  transition:opacity .95s ease,visibility .95s ease;
-}
-.intro-video-screen video{
-  display:block;
-  width:100%;
-  height:100%;
-  object-fit:cover;
-  background:#000;
-  opacity:1;
-  transition:opacity .8s ease;
-}
-.intro-video-screen.is-ending video{opacity:0}
-.intro-video-screen.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
-@media(prefers-reduced-motion:reduce){
-  .intro-video-screen,.intro-video-screen video,.shell{transition:none!important}
-}
-
-
-/* Presentación de entrada: vídeo a pantalla completa antes del canal de consultas */
+/* Presentación de entrada UGT: animación local, sin vídeo ni espera de red. */
 body.intro-video-running{overflow:hidden}
 body.intro-video-running .shell{opacity:0;visibility:hidden;transform:translateY(12px)}
 .shell{transition:opacity .85s ease,transform .85s ease,visibility .85s ease}
 body.intro-video-revealed .shell{opacity:1;visibility:visible;transform:translateY(0)}
-.intro-video-screen{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#000;opacity:1;visibility:visible;transition:opacity .95s ease,visibility .95s ease}
-.intro-video-screen video{display:block;width:100%;height:100%;object-fit:cover;background:#000;opacity:1;transition:opacity .8s ease}
-.intro-video-screen.is-ending video{opacity:0}
-.intro-video-screen.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
-@media(prefers-reduced-motion:reduce){.intro-video-screen,.intro-video-screen video,.shell{transition:none!important}}
-
-
+.intro-animation-screen{
+  position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;background:#fff;opacity:1;visibility:visible;
+  transition:opacity .65s ease,visibility .65s ease;
+}
+.intro-animation-brand{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(22px,5vh,42px);width:100%;padding:24px}
+.intro-animation-logo{display:block;width:min(64vw,300px);max-height:34vh;object-fit:contain;opacity:0;transform:scale(.88);animation:introLogoAppear .8s cubic-bezier(.2,.8,.25,1) .12s forwards}
+.intro-animation-word{display:flex;align-items:center;justify-content:center;gap:clamp(1px,.6vw,5px);color:#c90018;font:900 clamp(28px,8.5vw,58px)/1 system-ui,sans-serif;letter-spacing:.015em;text-shadow:0 3px 0 rgba(0,0,0,.08),0 8px 18px rgba(0,0,0,.13)}
+.intro-animation-word span{display:inline-block;opacity:0;transform:translate(-22px,-75px) rotate(-12deg);animation:introLetterFall .55s cubic-bezier(.18,.8,.25,1.18) forwards}
+.intro-animation-word span:nth-child(1){animation-delay:.72s}
+.intro-animation-word span:nth-child(2){animation-delay:.84s}
+.intro-animation-word span:nth-child(3){animation-delay:.96s}
+.intro-animation-word span:nth-child(4){animation-delay:1.08s}
+.intro-animation-word span:nth-child(5){animation-delay:1.20s}
+.intro-animation-word span:nth-child(6){animation-delay:1.32s}
+.intro-animation-word span:nth-child(7){animation-delay:1.44s}
+.intro-animation-word span:nth-child(8){animation-delay:1.56s}
+.intro-animation-word span:nth-child(9){animation-delay:1.68s}
+@keyframes introLogoAppear{to{opacity:1;transform:scale(1)}}
+@keyframes introLetterFall{0%{opacity:0;transform:translate(-22px,-75px) rotate(-12deg)}72%{opacity:1;transform:translate(0,5px) rotate(2deg)}100%{opacity:1;transform:translate(0,0) rotate(0)}}
+.intro-animation-screen.is-ending{opacity:0;visibility:hidden;pointer-events:none}
+.intro-animation-screen.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+@media(prefers-reduced-motion:reduce){
+  .intro-animation-screen,.shell{transition:none!important}
+  .intro-animation-logo,.intro-animation-word span{animation:none!important;opacity:1;transform:none}
+}
 /* Botón de entrada: cae sobre la pantalla negra y activa el audio en el mismo vídeo */
 .intro-consult{
   position:absolute;
@@ -959,34 +934,20 @@ body.intro-video-revealed .shell{opacity:1;visibility:visible;transform:translat
 }
 
 
-/* Presentación de entrada UGT: animación local, sin vídeo ni espera de red. */
-body.intro-video-running{overflow:hidden}
-body.intro-video-running .shell{opacity:0;visibility:hidden;transform:translateY(12px)}
-.shell{transition:opacity .85s ease,transform .85s ease,visibility .85s ease}
-body.intro-video-revealed .shell{opacity:1;visibility:visible;transform:translateY(0)}
-.intro-animation-screen{
-  position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
-  overflow:hidden;background:#fff;opacity:1;visibility:visible;
-  transition:opacity .65s ease,visibility .65s ease;
+/* Estado vacío en rojo y salida de consulta con destellos */
+.inbox-status.is-empty{color:var(--red);font-weight:800}
+.consultation-item{position:relative;overflow:hidden}
+.consultation-item.is-resolving{animation:consultation-dissolve 1.5s ease forwards;pointer-events:none}
+@keyframes consultation-dissolve{
+  0%{opacity:1;filter:blur(0);transform:scale(1)}
+  38%{opacity:.72;filter:blur(1.5px);transform:scale(.985)}
+  100%{opacity:0;filter:blur(12px);transform:scale(.91)}
 }
-.intro-animation-brand{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(22px,5vh,42px);width:100%;padding:24px}
-.intro-animation-logo{display:block;width:min(64vw,300px);max-height:34vh;object-fit:contain;opacity:0;transform:scale(.88);animation:introLogoAppear .8s cubic-bezier(.2,.8,.25,1) .12s forwards}
-.intro-animation-word{display:flex;align-items:center;justify-content:center;gap:clamp(1px,.6vw,5px);color:#c90018;font:900 clamp(28px,8.5vw,58px)/1 system-ui,sans-serif;letter-spacing:.015em;text-shadow:0 3px 0 rgba(0,0,0,.08),0 8px 18px rgba(0,0,0,.13)}
-.intro-animation-word span{display:inline-block;opacity:0;transform:translate(-22px,-75px) rotate(-12deg);animation:introLetterFall .55s cubic-bezier(.18,.8,.25,1.18) forwards}
-.intro-animation-word span:nth-child(1){animation-delay:.72s}
-.intro-animation-word span:nth-child(2){animation-delay:.84s}
-.intro-animation-word span:nth-child(3){animation-delay:.96s}
-.intro-animation-word span:nth-child(4){animation-delay:1.08s}
-.intro-animation-word span:nth-child(5){animation-delay:1.20s}
-.intro-animation-word span:nth-child(6){animation-delay:1.32s}
-.intro-animation-word span:nth-child(7){animation-delay:1.44s}
-.intro-animation-word span:nth-child(8){animation-delay:1.56s}
-.intro-animation-word span:nth-child(9){animation-delay:1.68s}
-@keyframes introLogoAppear{to{opacity:1;transform:scale(1)}}
-@keyframes introLetterFall{0%{opacity:0;transform:translate(-22px,-75px) rotate(-12deg)}72%{opacity:1;transform:translate(0,5px) rotate(2deg)}100%{opacity:1;transform:translate(0,0) rotate(0)}}
-.intro-animation-screen.is-ending{opacity:0;visibility:hidden;pointer-events:none}
-.intro-animation-screen.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
-@media(prefers-reduced-motion:reduce){
-  .intro-animation-screen,.shell{transition:none!important}
-  .intro-animation-logo,.intro-animation-word span{animation:none!important;opacity:1;transform:none}
+.resolve-stars{position:absolute;inset:0;z-index:5;pointer-events:none}
+.resolve-star{position:absolute;left:50%;top:50%;font-size:var(--size);color:#e2b83f;text-shadow:0 0 5px #fff4b0,0 0 12px #e6bd4b;opacity:0;animation:resolve-star-rise 1.15s ease-out var(--delay) forwards}
+@keyframes resolve-star-rise{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(0deg)}
+  18%{opacity:1}
+  100%{opacity:0;transform:translate(calc(-50% + var(--sx)),calc(-50% + var(--sy))) scale(.15) rotate(150deg);filter:blur(2px)}
 }
+@media(prefers-reduced-motion:reduce){.consultation-item.is-resolving{animation:none;opacity:0}.resolve-star{animation:none}}

@@ -36,9 +36,6 @@ window.OneSignalDeferred.push(async OneSignalSDK => {
       appId: window.UGT_CONFIG.oneSignalAppId,
       serviceWorkerPath: "/UGT/Consultas/OneSignalSDKWorker.js",
       serviceWorkerParam: { scope: "/UGT/Consultas/" },
-      // No reutilizar cualquier pestaña de Chrome del mismo origen.
-      // Solo enfocar una pestaña si coincide exactamente con la URL del aviso;
-      // así Android puede entregar el enlace al PWA instalado dentro de su ámbito.
       notificationClickHandlerMatch: "exact",
       notificationClickHandlerAction: "navigate",
       notifyButton: { enable: false }
