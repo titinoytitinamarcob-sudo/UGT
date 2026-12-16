@@ -189,7 +189,10 @@ export default {
       const attachmentNote = files.length ? ` · ${files.length} archivo(s) adjunto(s)` : "";
       const primaryContent = `${category}: ${question || "Mensaje de audio"}${attachmentNote}`.slice(0, 1900);
       const coordinationContent = `Destinatario original: ${delegateNames[recipient]}\n${category}: ${question || "Mensaje de audio"}${attachmentNote}`.slice(0, 1900);
-      const detailUrl = `https://ugt-consultas-pruebas-git-pwa-consultas-ugt-pruebs.vercel.app/recibidas.html?id=${encodeURIComponent(id)}`;
+      // Mantener el origen estable donde está instalada la PWA del equipo.
+      // No usar la URL temporal de esta vista previa: el aviso debe abrir la app ya instalada.
+      const notificationSiteUrl = "https://ugt-consultas-pruebas-git-pwa-consultas-ugt-pruebs.vercel.app/";
+      const detailUrl = `${notificationSiteUrl}recibidas.html?id=${encodeURIComponent(id)}`;
       // Resolver primero los external_id a suscripciones Push activas.
       // Evita el rechazo invalid_aliases que devuelve /notifications aunque
       // el usuario y su suscripción existan en OneSignal.
