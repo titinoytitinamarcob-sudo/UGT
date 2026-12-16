@@ -189,7 +189,11 @@ export default {
       const attachmentNote = files.length ? ` · ${files.length} archivo(s) adjunto(s)` : "";
       const primaryContent = `${category}: ${question || "Mensaje de audio"}${attachmentNote}`.slice(0, 1900);
       const coordinationContent = `Destinatario original: ${delegateNames[recipient]}\n${category}: ${question || "Mensaje de audio"}${attachmentNote}`.slice(0, 1900);
-      const detailUrl = `${env.PUBLIC_SITE_URL}recibidas.html?id=${encodeURIComponent(id)}`;
+      // Las notificaciones deben abrir el mismo origen donde está instalada la PWA Android.
+      // Este dispositivo tiene asociado el dominio estable de la rama de pruebas de Vercel,
+      // no el dominio github.io; usar este último abre Chrome fuera de la aplicación.
+      const notificationSiteUrl = "https://ugt-consultas-pruebas-git-pwa-consultas-ugt-pruebs.vercel.app/";
+      const detailUrl = `${notificationSiteUrl}recibidas.html?id=${encodeURIComponent(id)}`;
       // Resolver primero los external_id a suscripciones Push activas.
       // Evita el rechazo invalid_aliases que devuelve /notifications aunque
       // el usuario y su suscripción existan en OneSignal.
