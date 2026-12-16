@@ -27,7 +27,7 @@ export default {
     // Orígenes oficiales desde los que se sirve la bandeja de consultas.
     const knownOrigins = [
       "https://titinoytitinamarcob-sudo.github.io",
-      "https://ugt-consultas-pruebas-git-pwa-consultas-ugt-pruebs.vercel.app"
+      "https://titinoytitinamarcob-sudo.github.io/UGT/Consultas"
     ];
     const allowed = new Set([...configuredOrigins, publicOrigin, ...knownOrigins].filter(Boolean));
     // Vercel genera dominios de despliegue distintos para previews y ramas.
@@ -189,9 +189,8 @@ export default {
       const attachmentNote = files.length ? ` · ${files.length} archivo(s) adjunto(s)` : "";
       const primaryContent = `${category}: ${question || "Mensaje de audio"}${attachmentNote}`.slice(0, 1900);
       const coordinationContent = `Destinatario original: ${delegateNames[recipient]}\n${category}: ${question || "Mensaje de audio"}${attachmentNote}`.slice(0, 1900);
-      // Las notificaciones deben abrir el mismo origen donde está instalada la PWA Android.
-      // Este dispositivo tiene asociado el dominio estable de la rama de pruebas de Vercel,
-      // no el dominio github.io; usar este último abre Chrome fuera de la aplicación.
+      // Mantener el origen estable donde está instalada la PWA del equipo.
+      // No usar la URL temporal de esta vista previa: el aviso debe abrir la app ya instalada.
       const notificationSiteUrl = "https://ugt-consultas-pruebas-git-pwa-consultas-ugt-pruebs.vercel.app/";
       const detailUrl = `${notificationSiteUrl}recibidas.html?id=${encodeURIComponent(id)}`;
       // Resolver primero los external_id a suscripciones Push activas.
@@ -199,7 +198,6 @@ export default {
       // el usuario y su suscripción existan en OneSignal.
       const resolvePushSubscriptions = async externalIds => {
         const subscriptionIds = [];
-        const resolutionDiagnostics = [];
         for (const externalId of [...new Set(externalIds)]) {
           const lookupUrl = `https://api.onesignal.com/apps/${encodeURIComponent(env.ONESIGNAL_APP_ID)}/users/by/external_id/${encodeURIComponent(externalId)}`;
           const lookup = await fetch(lookupUrl, {
@@ -207,68 +205,40 @@ export default {
             headers: { "Authorization": `Key ${env.ONESIGNAL_REST_API_KEY}`, "Accept": "application/json" },
             signal: AbortSignal.timeout(10000)
           });
-          const rawBody = await lookup.text();
-          let user = {};
-          try { user = rawBody ? JSON.parse(rawBody) : {}; } catch (_) {
-            resolutionDiagnostics.push({ externalId, httpStatus: lookup.status, responseIsJson: false, responsePreview: rawBody.slice(0, 700) });
-            const error = new Error(`OneSignal devolvió una respuesta que no es JSON para ${externalId} (HTTP ${lookup.status}).`); error.resolutionDiagnostics = resolutionDiagnostics; throw error;
-          }
-          const subscriptions = Array.isArray(user.subscriptions) ? user.subscriptions : [];
-          const activePush = subscriptions.filter(subscription =>
-            (subscription.enabled === true || subscription.enabled === 1 || subscription.enabled === "true") &&
-            Number(subscription.notification_types) > 0
-          );
-          resolutionDiagnostics.push({
-            externalId,
-            httpStatus: lookup.status,
-            responseKeys: Object.keys(user || {}),
-            identity: user.identity || null,
-            subscriptionsIsArray: Array.isArray(user.subscriptions),
-            subscriptionCount: subscriptions.length,
-            subscriptions: subscriptions.map(subscription => ({
-              id: subscription.id || null,
-              type: subscription.type || null,
-              enabled: subscription.enabled,
-              notification_types: subscription.notification_types
-            }))
-          });
+          const user = await lookup.json().catch(() => ({}));
           if (!lookup.ok) {
-            const error = new Error(`No se pudo resolver el usuario ${externalId} en OneSignal (HTTP ${lookup.status}): ${JSON.stringify(user).slice(0, 500)}`); error.resolutionDiagnostics = resolutionDiagnostics; throw error;
+            throw new Error(`No se pudo resolver el usuario ${externalId} en OneSignal (HTTP ${lookup.status}): ${JSON.stringify(user).slice(0, 500)}`);
           }
+          const activePush = (Array.isArray(user.subscriptions) ? user.subscriptions : [])
+            .filter(subscription => subscription.enabled === true && Number(subscription.notification_types) > 0 &&
+              /push/i.test(String(subscription.type || "")));
           if (!activePush.length) {
-            const error = new Error(`OneSignal devolvió ${subscriptions.length} suscripción(es) para ${externalId}, pero ninguna cumple los criterios de Push activo. Revisa el diagnóstico de respuesta.`); error.resolutionDiagnostics = resolutionDiagnostics; throw error;
+            throw new Error(`El usuario ${externalId} existe en OneSignal, pero no tiene una suscripción Push activa.`);
           }
           subscriptionIds.push(...activePush.map(subscription => subscription.id).filter(Boolean));
         }
-        return { subscriptionIds: [...new Set(subscriptionIds)], resolutionDiagnostics };
+        return [...new Set(subscriptionIds)];
       };
       const makePayload = async (externalIds, messageContent) => {
         try {
-          const resolved = await resolvePushSubscriptions(externalIds);
           return {
             externalIds,
-            subscriptionIds: resolved.subscriptionIds,
-            resolutionDiagnostics: resolved.resolutionDiagnostics,
+            subscriptionIds: await resolvePushSubscriptions(externalIds),
             requestBody: {
               app_id: env.ONESIGNAL_APP_ID,
               target_channel: "push",
-              // Igualar la prioridad alta de entrega usada habitualmente en pruebas
-              // para que Chrome en Android reciba el aviso con prioridad urgente.
+              // Prioridad alta para favorecer la entrega urgente en Chrome Android.
               priority: 10,
+              // Icono circular UGT: URL absoluta pública, sin depender de variables de entorno.
+              chrome_web_icon: 'https://titinoytitinamarcob-sudo.github.io/UGT/Consultas/recibidas-192.png?v=20261215-7',
+              chrome_web_badge: 'https://titinoytitinamarcob-sudo.github.io/UGT/Consultas/recibidas-192.png?v=20261215-7',
               headings: { es: title, en: title },
               contents: { es: messageContent, en: messageContent },
-              chrome_web_icon: "https://titinoytitinamarcob-sudo.github.io/UGT/Consultas/logo-ugt-fesmc.png",
-              chrome_web_badge: "https://titinoytitinamarcob-sudo.github.io/UGT/Consultas/logo-ugt-fesmc.png",
               url: detailUrl
             }
           };
         } catch (error) {
-          return {
-            externalIds,
-            subscriptionIds: [],
-            resolutionError: String(error?.message || error),
-            resolutionDiagnostics: error?.resolutionDiagnostics || []
-          };
+          return { externalIds, subscriptionIds: [], resolutionError: String(error?.message || error) };
         }
       };
       const notificationTargets = [{ ids: primaryIds, content: primaryContent }];
@@ -317,23 +287,49 @@ export default {
           if (!accepted) {
             console.error("[UGT Consultas] OneSignal no aceptó la notificación:", result.status, responseBody);
           }
-          return { externalIds, accepted, status: result.status, response: responseBody, resolutionDiagnostics: payload.resolutionDiagnostics || [] };
+          return { externalIds, accepted, status: result.status, response: responseBody };
         } catch (error) {
           const message = String(error?.message || error);
           console.error("[UGT Consultas] Falló el envío de una notificación:", { externalIds, error: message });
-          return { externalIds, accepted: false, error: message, resolutionDiagnostics: payload.resolutionDiagnostics || [] };
+          return { externalIds, accepted: false, error: message };
         }
       }));
-      const notificationSent = notificationResults.length > 0 &&
-        notificationResults.every(result => result.accepted);
-      return json({
-        ok: true,
-        id,
-        notificationQueued: false,
-        notificationSent,
-        notificationResults,
-        coordinationCopySent: coordinationIds.length > 0
-      }, 200, origin);
+      // Solo se considera fallo el aviso dirigido al delegado elegido.
+      // Los avisos secundarios de coordinación no deben generar una falsa
+      // incidencia si el destinatario principal sí recibió/aceptó su aviso.
+      const primaryNotificationResult = notificationResults[0];
+      const failedNotifications = primaryNotificationResult && !primaryNotificationResult.accepted
+        ? [primaryNotificationResult]
+        : [];
+      if (failedNotifications.length) {
+        const failedTargets = failedNotifications.map(result => {
+          const targets = (result.externalIds || []).join(", ");
+          const reason = result.error || JSON.stringify(result.response || {}).slice(0, 900) || "OneSignal rechazó la notificación";
+          return targets + ": " + reason;
+        }).join("\n");
+        const logId = crypto.randomUUID();
+        const logTime = new Date().toISOString();
+        const logQuestion = [
+          "Ha fallado el envío de una notificación de OneSignal.",
+          "Consulta original: " + id,
+          "Destinatario original: " + recipient,
+          "Fecha: " + logTime,
+          "Destinos con error:",
+          failedTargets
+        ].join("\n").slice(0, 1800);
+        try {
+          await env.DB.prepare(
+            "INSERT INTO consultations (id, recipient, category, question, created_at) VALUES (?, ?, ?, ?, ?)"
+          ).bind(logId, "ONESIGNAL", "OneSignal ha fallado", logQuestion, logTime).run();
+          console.error("[UGT Consultas] REGISTRO DE FALLO ONESIGNAL", {logId, consultationId:id, recipient, failedNotifications});
+        } catch (logError) {
+          console.error("[UGT Consultas] No se pudo guardar el registro de fallo OneSignal en la bandeja", {
+            consultationId:id, recipient, error:String(logError?.message || logError), failedNotifications
+          });
+        }
+      }
+      // La respuesta pública nunca expone estados, errores ni datos técnicos de OneSignal.
+      return json({ ok: true, id }, 200, origin);
     }
 
     let body;
