@@ -19,7 +19,7 @@ window.OneSignalDeferred.push(async OneSignalSDK => {
     console.error("[UGT Consultas] No se pudo inicializar OneSignal en la bandeja:", error);
   }
 });
-const worker = window.UGT_CONFIG?.workerUrl || "";
+
 const params = new URLSearchParams(location.search);
 let requestedId = params.get("id");
 let accessKey = "";
