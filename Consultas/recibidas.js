@@ -168,18 +168,18 @@ async function animateResolvedCard(card) {
     layer.appendChild(star);
     const dx = (Math.random()-.5)*Math.max(180,card.clientWidth*.9);
     const dy = (Math.random()-.5)*Math.max(130,card.clientHeight*1.1);
-    const delay = Math.random()*420;
+    const delay = Math.random()*500;
     return star.animate([
       {opacity:0,transform:"translate(-50%,-50%) scale(.2) rotate(0deg)",filter:"blur(0px)"},
       {opacity:1,offset:.18,transform:"translate(-50%,-50%) scale(1) rotate(35deg)"},
       {opacity:0,transform:"translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px)) scale(.12) rotate(190deg)",filter:"blur(3px)"}
-    ],{duration:1250,delay,easing:"ease-out",fill:"forwards"});
+    ],{duration:1750,delay,easing:"ease-out",fill:"forwards"});
   });
   const cardAnimation = card.animate([
     {opacity:1,filter:"blur(0px)",transform:"scale(1)"},
     {opacity:.78,offset:.32,filter:"blur(1.5px)",transform:"scale(.985)"},
     {opacity:0,filter:"blur(13px)",transform:"scale(.9)"}
-  ],{duration:1750,easing:"ease-in-out",fill:"forwards"});
+  ],{duration:2300,easing:"ease-in-out",fill:"forwards"});
   await Promise.all([cardAnimation.finished,...starAnimations.map(animation=>animation.finished)]);
   layer.remove();
 }
