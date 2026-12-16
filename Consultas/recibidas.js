@@ -1,5 +1,25 @@
 const $ = selector => document.querySelector(selector);
 const worker = window.UGT_CONFIG?.workerUrl || "";
+
+// Inicialización OneSignal en la misma PWA que recibe las notificaciones.
+// En GitHub Pages, el Worker debe quedar limitado a /UGT/Consultas/.
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+window.OneSignalDeferred.push(async OneSignalSDK => {
+  try {
+    const isVercelPreview = location.hostname === "ugt-consultas-pruebas-git-pwa-consultas-ugt-pruebs.vercel.app";
+    await OneSignalSDK.init({
+      appId: window.UGT_CONFIG?.oneSignalAppId,
+      serviceWorkerPath: isVercelPreview ? "/OneSignalSDKWorker.js" : "/UGT/Consultas/OneSignalSDKWorker.js",
+      serviceWorkerParam: { scope: isVercelPreview ? "/" : "/UGT/Consultas/" },
+      notificationClickHandlerMatch: "origin",
+      notificationClickHandlerAction: "navigate",
+      notifyButton: { enable: false }
+    });
+  } catch (error) {
+    console.error("[UGT Consultas] No se pudo inicializar OneSignal en la bandeja:", error);
+  }
+});
+const worker = window.UGT_CONFIG?.workerUrl || "";
 const params = new URLSearchParams(location.search);
 let requestedId = params.get("id");
 let accessKey = "";
