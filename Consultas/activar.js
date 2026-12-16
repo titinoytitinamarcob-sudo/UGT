@@ -36,6 +36,10 @@ window.OneSignalDeferred.push(async OneSignalSDK => {
       appId: window.UGT_CONFIG.oneSignalAppId,
       serviceWorkerPath: "/UGT/Consultas/OneSignalSDKWorker.js",
       serviceWorkerParam: { scope: "/UGT/Consultas/" },
+      // Reutilizar la ventana instalada del mismo origen aunque esté en otra ruta,
+      // y navegarla a la URL concreta incluida en la notificación.
+      notificationClickHandlerMatch: "origin",
+      notificationClickHandlerAction: "navigate",
       notifyButton: { enable: false }
     });
 
