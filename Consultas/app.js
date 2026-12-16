@@ -5,63 +5,22 @@
   try { window.history.pushState({ugtConsultasPage:true},"",window.location.href); } catch (_) {}
   window.addEventListener("popstate",()=>{ window.location.replace(homeUrl); });
 })();
-/* Vídeo de bienvenida: reproduce desde el inicio en silencio y el toque activa el audio sin reiniciarlo. */
+/* Entrada ligera: logo UGT y letras de CONSULTAS cayendo en secuencia. */
 (()=>{
   const screen=document.getElementById("introVideoScreen");
-  const video=document.getElementById("introVideo");
-  const consultButton=document.getElementById("introConsult");
-  if(!screen||!video) return;
-
+  if(!screen) return;
   document.body.classList.add("intro-video-running");
-  let finished=false;
-  let userStartedVideo=false;
-
   const revealPage=()=>{
-    if(finished) return;
-    finished=true;
     screen.classList.add("is-ending");
     window.setTimeout(()=>{
       document.body.classList.remove("intro-video-running");
       document.body.classList.add("intro-video-revealed");
       screen.classList.add("is-hidden");
-      window.setTimeout(()=>screen.remove(),1000);
-    },850);
+      window.setTimeout(()=>screen.remove(),900);
+    },650);
   };
-
-  video.autoplay=false;
-  video.removeAttribute("autoplay");
-  video.muted=true;
-  video.volume=1;
-  video.playsInline=true;
-  video.pause();
-  video.currentTime=0;
-  video.addEventListener("play",()=>{
-    if(!userStartedVideo){
-      video.pause();
-      video.currentTime=0;
-    }
-  });
-
-  video.addEventListener("ended",revealPage,{once:true});
-  video.addEventListener("error",revealPage,{once:true});
-
-  if(consultButton){
-    consultButton.addEventListener("click",()=>{
-      // El vídeo permanece detenido hasta este toque; ahora comienza con audio.
-      userStartedVideo=true;
-      video.muted=false;
-      video.volume=1;
-      consultButton.classList.add("is-activated");
-      consultButton.disabled=true;
-      video.currentTime=0;
-      video.play().catch(error=>{
-        console.warn("[UGT Consultas] No se pudo iniciar el vídeo:",error);
-        consultButton.disabled=false;
-        consultButton.classList.remove("is-activated");
-      });
-    },{once:true});
-  }
-
+  const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.setTimeout(revealPage,reducedMotion?900:3600);
 })();
 
 const DELEGATES = [
