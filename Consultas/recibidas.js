@@ -164,22 +164,22 @@ async function animateResolvedCard(card) {
   const starAnimations = symbols.map(symbol => {
     const star = document.createElement("span");
     star.textContent = symbol;
-    star.style.cssText = "position:absolute;left:50%;top:50%;display:block;color:#e2b83f;font-size:"+(11+Math.random()*14)+"px;font-weight:900;text-shadow:0 0 5px #fff4b0,0 0 12px #e6bd4b;opacity:0";
+    star.style.cssText = "position:absolute;left:50%;top:50%;display:block;color:#e2b83f;font-size:"+(13+Math.random()*17)+"px;font-weight:900;text-shadow:0 0 7px #fff8c8,0 0 16px #f0c84b,0 0 24px #e6bd4b;opacity:0";
     layer.appendChild(star);
     const dx = (Math.random()-.5)*Math.max(180,card.clientWidth*.9);
     const dy = (Math.random()-.5)*Math.max(130,card.clientHeight*1.1);
-    const delay = Math.random()*500;
+    const delay = Math.random()*650;
     return star.animate([
       {opacity:0,transform:"translate(-50%,-50%) scale(.2) rotate(0deg)",filter:"blur(0px)"},
       {opacity:1,offset:.18,transform:"translate(-50%,-50%) scale(1) rotate(35deg)"},
       {opacity:0,transform:"translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px)) scale(.12) rotate(190deg)",filter:"blur(3px)"}
-    ],{duration:1750,delay,easing:"ease-out",fill:"forwards"});
+    ],{duration:2200,delay,easing:"ease-out",fill:"forwards"});
   });
   const cardAnimation = card.animate([
     {opacity:1,filter:"blur(0px)",transform:"scale(1)"},
     {opacity:.78,offset:.32,filter:"blur(1.5px)",transform:"scale(.985)"},
     {opacity:0,filter:"blur(13px)",transform:"scale(.9)"}
-  ],{duration:2300,easing:"ease-in-out",fill:"forwards"});
+  ],{duration:2800,easing:"ease-in-out",fill:"forwards"});
   await Promise.all([cardAnimation.finished,...starAnimations.map(animation=>animation.finished)]);
   layer.remove();
 }
@@ -213,7 +213,7 @@ async function loadList() {
     $("#status").classList.toggle("is-empty", items.length === 0);
     const toggleButton = $("#toggle-list");
     const wasEmpty = toggleButton.classList.contains("hidden");
-    toggleButton.classList.toggle("hidden", items.length === 0);
+    toggleButton.classList.toggle("hidden", items.length < 2);
     if (!items.length) {
       $("#all-consultations").classList.remove("hidden");
       toggleButton.setAttribute("aria-expanded", "false");
