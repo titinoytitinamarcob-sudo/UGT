@@ -337,7 +337,16 @@ document.addEventListener("click", async event => {
     }
   }
 });
-$("#toggle-push-code").addEventListener("click", () => {\n  const input = $("#push-code");\n  const visible = input.type === "password";\n  input.type = visible ? "text" : "password";\n  $("#toggle-push-code").setAttribute("aria-label", visible ? "Ocultar código" : "Mostrar código");\n  $("#toggle-push-code").setAttribute("aria-pressed", String(visible));\n  $("#toggle-push-code").textContent = visible ? "🙈" : "👁";\n});\n$("#toggle-password").addEventListener("click", () => {
+$("#toggle-push-code").addEventListener("click", () => {
+  const input = $("#push-code");
+  const visible = input.type === "password";
+  input.type = visible ? "text" : "password";
+  $("#toggle-push-code").setAttribute("aria-label", visible ? "Ocultar código" : "Mostrar código");
+  $("#toggle-push-code").setAttribute("aria-pressed", String(visible));
+  $("#toggle-push-code").textContent = visible ? "🙈" : "👁";
+});
+
+$("#toggle-password").addEventListener("click", () => {
   const input = $("#access-password");
   const visible = input.type === "password";
   input.type = visible ? "text" : "password";
