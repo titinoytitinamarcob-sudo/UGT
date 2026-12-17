@@ -239,7 +239,13 @@ export default {
         }
       };
       const notificationTargets = [{ ids: primaryIds, content: primaryContent }];
-      if (coordinationIds.length) notificationTargets.push({ ids: coordinationIds, content: coordinationContent });
+      if (coordinationIds.length) {
+        // Cada miembro de coordinación se resuelve y notifica por separado:
+        // si uno no está registrado o no tiene Push activo, no bloquea a los demás.
+        for (const coordinationId of coordinationIds) {
+          notificationTargets.push({ ids: [coordinationId], content: coordinationContent });
+        }
+      }
       const notifications = await Promise.all(notificationTargets.map(item => makePayload(item.ids, item.content)));
       console.info("[UGT Consultas] Diagnóstico OneSignal: notificaciones preparadas", {
         recipient,
