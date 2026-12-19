@@ -1,4 +1,5 @@
 name: Desplegar Worker UGT Consultas en Cloudflare
+# El cambio de CORS en las rutas autenticadas requiere desplegar el Worker.
 
 on:
   workflow_dispatch:
