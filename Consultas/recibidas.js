@@ -153,36 +153,6 @@ async function api(path, options = {}) {
   if (!response.ok) throw new Error(data.error || "No se ha podido completar la operación.");
   return data;
 }
-async function animateResolvedCard(card) {
-  if (!card) return;
-  card.style.position = "relative";
-  card.style.overflow = "hidden";
-  const layer = document.createElement("div");
-  layer.style.cssText = "position:absolute;inset:0;z-index:20;pointer-events:none;overflow:visible";
-  card.appendChild(layer);
-  const symbols = ["✦","✧","⋆","✦","·","✧","⋆","✦","✧","⋆","✦","·","✧","✦","⋆","✧","✦","⋆","✧","✦","⋆","✧"];
-  const starAnimations = symbols.map(symbol => {
-    const star = document.createElement("span");
-    star.textContent = symbol;
-    star.style.cssText = "position:absolute;left:50%;top:50%;display:block;color:#e2b83f;font-size:"+(13+Math.random()*17)+"px;font-weight:900;text-shadow:0 0 7px #fff8c8,0 0 16px #f0c84b,0 0 24px #e6bd4b;opacity:0";
-    layer.appendChild(star);
-    const dx = (Math.random()-.5)*Math.max(180,card.clientWidth*.9);
-    const dy = (Math.random()-.5)*Math.max(130,card.clientHeight*1.1);
-    const delay = Math.random()*650;
-    return star.animate([
-      {opacity:0,transform:"translate(-50%,-50%) scale(.2) rotate(0deg)",filter:"blur(0px)"},
-      {opacity:1,offset:.18,transform:"translate(-50%,-50%) scale(1) rotate(35deg)"},
-      {opacity:0,transform:"translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px)) scale(.12) rotate(190deg)",filter:"blur(3px)"}
-    ],{duration:2200,delay,easing:"ease-out",fill:"forwards"});
-  });
-  const cardAnimation = card.animate([
-    {opacity:1,filter:"blur(0px)",transform:"scale(1)"},
-    {opacity:.78,offset:.32,filter:"blur(1.5px)",transform:"scale(.985)"},
-    {opacity:0,filter:"blur(13px)",transform:"scale(.9)"}
-  ],{duration:2800,easing:"ease-in-out",fill:"forwards"});
-  await Promise.all([cardAnimation.finished,...starAnimations.map(animation=>animation.finished)]);
-  layer.remove();
-}
 function renderCard(item, selected = false, showRecipient = true) {
   const attachmentMarkup = item.attachments?.length ? item.attachments.map(file => {
     const url = `${worker}/file?id=${encodeURIComponent(item.id)}&fileId=${encodeURIComponent(file.id)}`;
@@ -209,11 +179,10 @@ async function loadList() {
   try {
     const data = await api("/list");
     const items = data.consultations || [];
-    $("#status").textContent = items.length ? `${items.length} consulta(s) pendiente(s).` : "No hay consultas.";
-    $("#status").classList.toggle("is-empty", items.length === 0);
+    $("#status").textContent = items.length ? `${items.length} consulta(s) pendiente(s).` : "No hay más consultas.";
     const toggleButton = $("#toggle-list");
     const wasEmpty = toggleButton.classList.contains("hidden");
-    toggleButton.classList.toggle("hidden", items.length < 2);
+    toggleButton.classList.toggle("hidden", items.length === 0);
     if (!items.length) {
       $("#all-consultations").classList.remove("hidden");
       toggleButton.setAttribute("aria-expanded", "false");
@@ -248,26 +217,21 @@ $("#access-form").addEventListener("submit", async event => {
   try {
     if (!worker) throw new Error("No se ha cargado la dirección del servicio de acceso.");
     let response;
-    const loginController = new AbortController();
-    const loginTimeout = window.setTimeout(() => loginController.abort(), 12000);
     try {
-      response = await fetch(worker + "/login", {
+      response = await fetch(worker.replace(/\/$/, "") + "/login", {
         method: "POST",
         mode: "cors",
         cache: "no-store",
         credentials: "omit",
         headers: { "Content-Type": "text/plain" },
         body: JSON.stringify({ password }),
-        signal: loginController.signal
+        signal: AbortSignal.timeout(12000)
       });
     } catch (networkError) {
-      console.error("[UGT Consultas] Fallo al validar el acceso:", networkError);
-      if (networkError?.name === "AbortError") {
+      if (networkError?.name === "TimeoutError" || networkError?.name === "AbortError") {
         throw new Error("El servicio de acceso no ha respondido en 12 segundos. No es un rechazo de contraseña.");
       }
-      throw new Error("No se pudo conectar con el servicio de acceso (" + (networkError?.name || "error de red") + ").");
-    } finally {
-      window.clearTimeout(loginTimeout);
+      throw new Error("No se pudo conectar con el servicio de acceso (red o CORS).");
     }
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "No se ha podido validar la clave.");
@@ -275,6 +239,7 @@ $("#access-form").addEventListener("submit", async event => {
     $("#access-error").textContent = "";
     await playUnlockSequence();
     showProtected();
+    configurePushPanel();
     await loadList();
   } catch (error) { $("#access-error").textContent = error.message; }
   finally { button.disabled = false; }
@@ -325,9 +290,7 @@ document.addEventListener("click", async event => {
     const ok = window.confirm("¿Quieres marcar esta consulta como resuelta y eliminarla definitivamente?");
     if (!ok) return;
     resolve.disabled = true;
-    const card = resolve.closest(".consultation-item");
     try {
-      await animateResolvedCard(card);
       await api("/resolve", { method:"POST", body:JSON.stringify({ id:resolve.dataset.id }) });
       if (requestedId === resolve.dataset.id) {
         $("#detail").classList.add("hidden");
@@ -337,20 +300,9 @@ document.addEventListener("click", async event => {
     } catch (error) {
       alert(error.message);
       resolve.disabled = false;
-      if (card) card.classList.remove("is-resolving");
-      await loadList();
     }
   }
 });
-$("#toggle-push-code").addEventListener("click", () => {
-  const input = $("#push-code");
-  const visible = input.type === "password";
-  input.type = visible ? "text" : "password";
-  $("#toggle-push-code").setAttribute("aria-label", visible ? "Ocultar código" : "Mostrar código");
-  $("#toggle-push-code").setAttribute("aria-pressed", String(visible));
-  $("#toggle-push-code").textContent = visible ? "🙈" : "👁";
-});
-
 $("#toggle-password").addEventListener("click", () => {
   const input = $("#access-password");
   const visible = input.type === "password";
@@ -396,15 +348,6 @@ window.addEventListener("pageshow", event => {
 let deferredInstallPrompt = null;
 const installButton = $("#install-app");
 const installHelp = $("#install-help");
-const installPanel = installButton.closest(".pwa-install");
-let pushActivationConfirmed = false;
-function updateInstallVisibility() {
-  const isInstalled = window.matchMedia("(display-mode: standalone)").matches
-    || window.navigator.standalone === true;
-  installPanel.classList.toggle("hidden", isInstalled || !pushActivationConfirmed);
-}
-updateInstallVisibility();
-window.matchMedia("(display-mode: standalone)").addEventListener?.("change", updateInstallVisibility);
 window.addEventListener("beforeinstallprompt", event => {
   event.preventDefault();
   deferredInstallPrompt = event;
@@ -420,7 +363,8 @@ installButton.addEventListener("click", async () => {
   installHelp.classList.add("hidden");
 });
 window.addEventListener("appinstalled", () => {
-  installPanel.classList.add("hidden");
+  installButton.textContent = "Aplicación instalada";
+  installButton.disabled = true;
   installHelp.classList.add("hidden");
 });
 
@@ -437,8 +381,6 @@ window.OneSignalDeferred.push(async OneSignalSDK => {
       appId: window.UGT_CONFIG.oneSignalAppId,
       serviceWorkerPath: isVercelPreview ? "/OneSignalSDKWorker.js" : "/UGT/Consultas/OneSignalSDKWorker.js",
       serviceWorkerParam: { scope: isVercelPreview ? "/" : "/UGT/Consultas/" },
-      notificationClickHandlerMatch: "exact",
-      notificationClickHandlerAction: "navigate",
       notifyButton: { enable: false }
     });
     resolveOneSignalReady(OneSignalSDK);
@@ -451,23 +393,6 @@ window.OneSignalDeferred.push(async OneSignalSDK => {
 
 let existingPushExternalId = null;
 let pendingPushExternalId = null;
-const delegateNamesByExternalId = {
-  "ugt-toscano":"Toscano", "ugt-rumy":"Rumy", "ugt-neno":"Neno",
-  "ugt-jose":"Jose", "ugt-bineta":"Bineta", "ugt-marcelo":"Marcelo",
-  "ugt-juanma":"Juanma", "ugt-rafa":"Rafa"
-};
-function setPushActivated(externalId) {
-  const name = delegateNamesByExternalId[String(externalId || "").toLowerCase()];
-  const indicator = $("#activation-indicator");
-  const delegateName = $("#delegate-name");
-  pushActivationConfirmed = true;
-  indicator.querySelector("span").textContent = "Activado";
-  indicator.classList.remove("hidden");
-  delegateName.textContent = name || "";
-  delegateName.classList.toggle("visible", Boolean(name));
-  updateInstallVisibility();
-  $("#push-setup").classList.add("hidden");
-}
 async function configurePushPanel() {
   const panel = $("#push-setup");
   const state = $("#push-state");
@@ -475,11 +400,6 @@ async function configurePushPanel() {
   const identity = $("#push-identity");
   const action = $("#push-action");
   panel.classList.remove("hidden");
-  $("#activation-indicator").classList.add("hidden");
-  $("#delegate-name").classList.remove("visible");
-  $("#delegate-name").textContent = "";
-  pushActivationConfirmed = false;
-  installPanel.classList.add("hidden");
   state.textContent = "Comprobando…";
   message.textContent = "Comprobando si este móvil ya tiene las notificaciones activadas.";
   const sdk = await Promise.race([
@@ -499,7 +419,9 @@ async function configurePushPanel() {
     identity.classList.add("hidden");
     action.classList.remove("hidden");
     if (optedIn) {
-      setPushActivated(existingPushExternalId);
+      state.textContent = "Activadas";
+      message.textContent = "Este dispositivo ya está vinculado a tu usuario de OneSignal. Se conserva la activación existente; no necesitas registrarlo otra vez.";
+      action.textContent = "Comprobar notificaciones";
     } else {
       state.textContent = "Pendientes";
       message.textContent = "Este dispositivo conserva su identidad, pero las notificaciones están desactivadas. Puedes volver a autorizarlas.";
@@ -513,8 +435,6 @@ async function configurePushPanel() {
     action.textContent = "Comprobar identidad";
   }
 }
-
-configurePushPanel();
 
 $("#push-action").addEventListener("click", async () => {
   const button = $("#push-action");
@@ -564,14 +484,17 @@ $("#push-action").addEventListener("click", async () => {
   message.textContent = "Registrando el dispositivo y solicitando permiso…";
   try {
     const externalId = existingPushExternalId || pendingPushExternalId;
-    // Mantener el mismo orden que activar.js: primero vincular identidad y
-    // después activar Push. No ejecutar login() y optIn() en paralelo.
-    await sdk.login(externalId);
-    await sdk.User.PushSubscription.optIn();
+    const loginPromise = existingPushExternalId ? Promise.resolve() : sdk.login(externalId);
+    const optInPromise = sdk.User.PushSubscription.optIn();
+    await Promise.all([loginPromise, optInPromise]);
     if (!sdk.User.PushSubscription.optedIn) throw new Error("El dispositivo aún no figura como suscrito. Comprueba los permisos del navegador.");
     existingPushExternalId = externalId;
     pendingPushExternalId = null;
-    setPushActivated(externalId);
+    $("#push-identity").classList.add("hidden");
+    $("#push-state").textContent = "Activadas";
+    message.textContent = "Dispositivo activado correctamente. Recibirás los avisos que correspondan a tu función.";
+    button.textContent = "Dispositivo activado";
+    button.classList.add("hidden");
   } catch (error) {
     errorBox.textContent = error.message || "No se ha podido activar este dispositivo.";
     button.textContent = "Reintentar";
