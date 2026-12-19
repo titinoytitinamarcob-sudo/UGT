@@ -53,16 +53,3 @@ jobs:
             fi
           done
           echo "OK: /login responde 401 a clave de prueba incorrecta y CORS admite ambos dominios."
-          elif [ "$code" = "503" ]; then
-            echo "ERROR: Cloudflare indica que INBOX_PASSWORD no está configurada en el Worker."
-            cat /tmp/ugt-login-body
-            exit 1
-          elif [ "$code" = "403" ]; then
-            echo "ERROR: Cloudflare está rechazando el origen de GitHub Pages."
-            cat /tmp/ugt-login-body
-            exit 1
-          else
-            echo "ERROR: respuesta inesperada o Worker inaccesible."
-            cat /tmp/ugt-login-body 2>/dev/null || true
-            exit 1
-          fi
