@@ -33,9 +33,16 @@ export default {
     // Vercel genera dominios de despliegue distintos para previews y ramas.
     // Se acepta cualquier origen HTTPS de vercel.app para que el preflight
     // de /login no quede bloqueado cuando cambia el alias del despliegue.
+    const requestUrl = new URL(request.url);
     const isVercelPreview = /^https:\/\/(?:[a-z0-9-]+\.)*vercel\.app$/i.test(origin);
-    const isDirectFileDownload = new URL(request.url).pathname === "/file" && request.method === "GET";
-    if (!allowed.has(origin) && !isVercelPreview && !(isDirectFileDownload && !origin)) {
+    // La bandeja puede abrirse desde distintas instalaciones HTTPS (GitHub Pages,
+    // WebAPK y despliegues de vista previa). CORS no sustituye la autenticación:
+    // /login valida INBOX_PASSWORD y el resto de rutas protegidas exige Bearer.
+    const inboxPaths = ["/login", "/list", "/get", "/file", "/resolve"];
+    const isSecureInboxOrigin = inboxPaths.includes(requestUrl.pathname) &&
+      /^https:\/\/[a-z0-9.-]+(?::[0-9]+)?$/i.test(origin);
+    const isDirectFileDownload = requestUrl.pathname === "/file" && request.method === "GET";
+    if (!allowed.has(origin) && !isVercelPreview && !isSecureInboxOrigin && !(isDirectFileDownload && !origin)) {
       console.error("[UGT Consultas] Origen rechazado:", origin, "Orígenes configurados:", [...allowed]);
       return new Response("Origin not allowed", { status: 403, headers: { "Vary": "Origin" } });
     }
