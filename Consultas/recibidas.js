@@ -214,40 +214,36 @@ $("#access-form").addEventListener("submit", async event => {
   const password = $("#access-password").value;
   button.disabled = true;
   $("#access-error").textContent = "Comprobando clave…";
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 6000);
   try {
     if (!worker) throw new Error("No se ha cargado la dirección del servicio de acceso.");
-    let response;
-    const loginController = new AbortController();
-    const loginTimeout = window.setTimeout(() => loginController.abort(), 12000);
-    try {
-      response = await fetch(worker.replace(/\/$/, "") + "/login", {
-        method: "POST",
-        mode: "cors",
-        cache: "no-store",
-        credentials: "omit",
-        headers: { "Content-Type": "text/plain" },
-        body: JSON.stringify({ password }),
-        signal: loginController.signal
-      });
-    } catch (networkError) {
-      console.error("[UGT Consultas] Fallo al validar el acceso:", networkError);
-      if (networkError?.name === "AbortError") {
-        throw new Error("El servicio de acceso no ha respondido en 12 segundos. No es un rechazo de contraseña.");
-      }
-      throw new Error("No se pudo conectar con el servicio de acceso (" + (networkError?.name || "error de red") + ").");
-    } finally {
-      window.clearTimeout(loginTimeout);
-    }
+    // Validar contra el mismo endpoint protegido que entrega las consultas.
+    // Esto evita depender de la ruta /login y mantiene la clave en el servidor.
+    const response = await fetch(worker.replace(/\/$/, "") + "/list", {
+      method: "GET",
+      mode: "cors",
+      cache: "no-store",
+      credentials: "omit",
+      headers: { "Authorization": "Bearer " + password },
+      signal: controller.signal
+    });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || "No se ha podido validar la clave.");
+    if (!response.ok) throw new Error(data.error || (response.status === 401 ? "Clave incorrecta." : "No se ha podido validar la clave."));
     accessKey = password;
     $("#access-error").textContent = "";
     await playUnlockSequence();
     showProtected();
     configurePushPanel();
     await loadList();
-  } catch (error) { $("#access-error").textContent = error.message; }
-  finally { button.disabled = false; }
+  } catch (error) {
+    $("#access-error").textContent = error?.name === "AbortError"
+      ? "El servicio de la bandeja no ha respondido. Inténtalo de nuevo."
+      : (error.message || "No se ha podido validar la clave.");
+  } finally {
+    window.clearTimeout(timeout);
+    button.disabled = false;
+  }
 });
 document.addEventListener("click", async event => {
   const audioButton = event.target.closest(".protected-audio");
