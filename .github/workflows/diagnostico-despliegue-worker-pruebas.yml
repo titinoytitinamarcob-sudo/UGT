@@ -121,3 +121,23 @@ jobs:
             }
           })();
           NODE
+
+  diagnostico-worker-pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comprobar secreto y respuesta del Worker de pruebas sin revelar credenciales
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          api="https://api.cloudflare.com/client/v4"
+          base="$api/accounts/$CF_ACCOUNT_ID/workers/scripts/ugt-consultas-pruebas"
+          auth=(-H "Authorization: Bearer $CF_API_TOKEN")
+          curl -fsS "${auth[@]}" "$base/secrets" -o /tmp/test-secrets.json
+          echo "=== SECRET NAMES ON TEST WORKER ==="
+          jq -r 'if .success then ((.result // [])[]? | "secret_name=" + (.name // "?")) else "secrets_error=" + ([.errors[]?.message]|join("; ")) end' /tmp/test-secrets.json
+          echo "=== TEST WORKER LOGIN WITH FAKE KEY ==="
+          curl --silent --show-error --max-time 15 -X POST             -H 'Origin: https://ugt-consultas-pruebas-git-pwa-consultas-ugt-pruebs.vercel.app'             -H 'Content-Type: text/plain;charset=UTF-8'             --data '{"password":"__diagnostico_clave_invalida__"}'             -o /tmp/test-login.body -w 'test_login_http=%{http_code} total=%{time_total}s\n'             "https://ugt-consultas-pruebas.titinoytitina-marcob.workers.dev/login" || echo "test_login_curl_exit=$?"
+          head -c 250 /tmp/test-login.body; echo
