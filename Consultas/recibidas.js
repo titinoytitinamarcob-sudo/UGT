@@ -251,7 +251,7 @@ $("#access-form").addEventListener("submit", async event => {
     const loginController = new AbortController();
     const loginTimeout = window.setTimeout(() => loginController.abort(), 12000);
     try {
-      response = await fetch(worker.replace(/\\/$/, "") + "/login", {
+      response = await fetch(worker.replace(/\/$/, "") + "/login", {
         method: "POST",
         mode: "cors",
         cache: "no-store",
