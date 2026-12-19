@@ -31,3 +31,33 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: Consultas
           command: deploy --config wrangler.jsonc
+
+      - name: Comprobar acceso y CORS del Worker
+        shell: bash
+        run: |
+          set -euo pipefail
+          endpoint="https://ugt-consultas.titinoytitina-marcob.workers.dev/login"
+          origin="https://titinoytitinamarcob-sudo.github.io"
+          code=$(curl --silent --show-error --max-time 15 --dump-header /tmp/ugt-login-headers --output /tmp/ugt-login-body --write-out '%{http_code}' --request POST "$endpoint" --header "Origin: $origin" --header "Content-Type: text/plain" --data '{"password":"__ugt_automated_invalid_password_check__"}' || true)
+          echo "HTTP de /login: ${code:-sin respuesta}"
+          if [ "$code" = "401" ]; then
+            if grep -Eiq "^access-control-allow-origin:[[:space:]]*${origin//./\\.}[[:space:]]*\\r?$" /tmp/ugt-login-headers; then
+              echo "OK: Worker responde, la clave de acceso está configurada y CORS admite GitHub Pages."
+            else
+              echo "ERROR: /login responde, pero falta la cabecera CORS correcta para GitHub Pages."
+              cat /tmp/ugt-login-headers
+              exit 1
+            fi
+          elif [ "$code" = "503" ]; then
+            echo "ERROR: Cloudflare indica que INBOX_PASSWORD no está configurada en el Worker."
+            cat /tmp/ugt-login-body
+            exit 1
+          elif [ "$code" = "403" ]; then
+            echo "ERROR: Cloudflare está rechazando el origen de GitHub Pages."
+            cat /tmp/ugt-login-body
+            exit 1
+          else
+            echo "ERROR: respuesta inesperada o Worker inaccesible."
+            cat /tmp/ugt-login-body 2>/dev/null || true
+            exit 1
+          fi
