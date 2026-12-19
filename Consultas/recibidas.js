@@ -215,7 +215,7 @@ $("#access-form").addEventListener("submit", async event => {
   button.disabled = true;
   $("#access-error").textContent = "Comprobando clave…";
   const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), 6000);
+  const timeout = window.setTimeout(() => controller.abort(), 20000);
   try {
     if (!worker) throw new Error("No se ha cargado la dirección del servicio de acceso.");
     // La ruta /login valida la clave sin consultar la base de datos ni cargar la bandeja.
@@ -229,6 +229,8 @@ $("#access-form").addEventListener("submit", async event => {
       body: JSON.stringify({ password }),
       signal: controller.signal
     });
+    // El límite solo protege la conexión de acceso; no debe afectar a la animación ni a la carga posterior.
+    window.clearTimeout(timeout);
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || (response.status === 401 ? "Clave incorrecta." : "No se ha podido validar la clave."));
     accessKey = password;
