@@ -1,0 +1,56 @@
+name: Diagnostico real del acceso desde navegador
+on:
+  push:
+    branches: [pwa-consultas]
+    paths:
+      - '.github/workflows/test-login-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser-login:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Instalar navegador de prueba
+        run: |
+          npm init -y
+          npm install playwright
+          npx playwright install --with-deps chromium
+      - name: Probar el formulario real con clave ficticia
+        run: |
+          node <<'NODE'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({ headless: true });
+            const page = await browser.newPage();
+            const errors = [];
+            page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+            page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+            page.on('requestfailed', r => errors.push('requestfailed: ' + r.url() + ' ' + (r.failure()?.errorText || '')));
+            try {
+              await page.goto('https://ugt-consultas-pruebas-git-pwa-consultas-ugt-pruebs.vercel.app/recibidas.html', { waitUntil: 'domcontentloaded', timeout: 30000 });
+              await page.waitForSelector('#access-password', { timeout: 10000 });
+              await page.locator('#access-password').fill('__diagnostico_clave_invalida__');
+              await page.locator('#access-form button[type="submit"]').click();
+              await page.waitForFunction(() => {
+                const value = document.querySelector('#access-error')?.textContent?.trim() || '';
+                return value !== '' && value !== 'Comprobando clave…';
+              }, { timeout: 10000 });
+              const message = (await page.locator('#access-error').textContent()).trim();
+              console.log('BROWSER_LOGIN_RESULT=' + message);
+              console.log('BROWSER_ERRORS=' + JSON.stringify(errors));
+              if (message !== 'Clave incorrecta.') process.exitCode = 1;
+            } catch (e) {
+              console.log('BROWSER_LOGIN_FAILURE=' + e.message);
+              console.log('BROWSER_ERROR_TEXT=' + (await page.locator('#access-error').textContent().catch(() => 'no disponible')));
+              console.log('BROWSER_ERRORS=' + JSON.stringify(errors));
+              process.exitCode = 1;
+            } finally {
+              await browser.close();
+            }
+          })();
+          NODE
