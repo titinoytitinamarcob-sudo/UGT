@@ -64,5 +64,13 @@ jobs:
             -o /tmp/login.body -w 'login_http=%{http_code} total=%{time_total}s remote=%{remote_ip}\\n' \
             "https://ugt-consultas.titinoytitina-marcob.workers.dev/login" || echo "login_curl_exit=$?"
           head -c 250 /tmp/login.body; echo
+          echo "=== CORS RESPONSE HEADERS ==="
+          curl --silent --show-error --max-time 20 -X POST \
+            -H 'Origin: https://ugt-consultas-pruebas-git-pwa-consultas-ugt-pruebs.vercel.app' \
+            -H 'Content-Type: text/plain;charset=UTF-8' \
+            --data '{"password":"__diagnostico_clave_invalida__"}' \
+            -D /tmp/login.headers -o /dev/null \
+            "https://ugt-consultas.titinoytitina-marcob.workers.dev/login"
+          grep -iE '^(HTTP/|access-control-|vary:|content-type:)' /tmp/login.headers | tr -d '\\r'
 
 # Diagnóstico de despliegue ejecutado tras actualizar el icono UGT.
