@@ -218,14 +218,15 @@ $("#access-form").addEventListener("submit", async event => {
   const timeout = window.setTimeout(() => controller.abort(), 6000);
   try {
     if (!worker) throw new Error("No se ha cargado la dirección del servicio de acceso.");
-    // Validar contra el mismo endpoint protegido que entrega las consultas.
-    // Esto evita depender de la ruta /login y mantiene la clave en el servidor.
-    const response = await fetch(worker.replace(/\/$/, "") + "/list", {
-      method: "GET",
+    // La ruta /login valida la clave sin consultar la base de datos ni cargar la bandeja.
+    // text/plain evita el preflight CORS; el Worker lee el cuerpo como JSON igualmente.
+    const response = await fetch(worker.replace(/\/$/, "") + "/login", {
+      method: "POST",
       mode: "cors",
       cache: "no-store",
       credentials: "omit",
-      headers: { "Authorization": "Bearer " + password },
+      headers: { "Content-Type": "text/plain;charset=UTF-8" },
+      body: JSON.stringify({ password }),
       signal: controller.signal
     });
     const data = await response.json().catch(() => ({}));
