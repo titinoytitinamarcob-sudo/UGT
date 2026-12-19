@@ -248,6 +248,8 @@ $("#access-form").addEventListener("submit", async event => {
   try {
     if (!worker) throw new Error("No se ha cargado la dirección del servicio de acceso.");
     let response;
+    const loginController = new AbortController();
+    const loginTimeout = window.setTimeout(() => loginController.abort(), 12000);
     try {
       response = await fetch(worker.replace(/\/$/, "") + "/login", {
         method: "POST",
@@ -256,13 +258,16 @@ $("#access-form").addEventListener("submit", async event => {
         credentials: "omit",
         headers: { "Content-Type": "text/plain" },
         body: JSON.stringify({ password }),
-        signal: AbortSignal.timeout(12000)
+        signal: loginController.signal
       });
     } catch (networkError) {
-      if (networkError?.name === "TimeoutError" || networkError?.name === "AbortError") {
+      console.error("[UGT Consultas] Fallo al validar el acceso:", networkError);
+      if (networkError?.name === "AbortError") {
         throw new Error("El servicio de acceso no ha respondido en 12 segundos. No es un rechazo de contraseña.");
       }
-      throw new Error("No se pudo conectar con el servicio de acceso (red o CORS).");
+      throw new Error("No se pudo conectar con el servicio de acceso (" + (networkError?.name || "error de red") + ").");
+    } finally {
+      window.clearTimeout(loginTimeout);
     }
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "No se ha podido validar la clave.");
