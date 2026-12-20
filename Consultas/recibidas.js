@@ -403,7 +403,10 @@ async function configurePushPanel() {
   const message = $("#push-message");
   const identity = $("#push-identity");
   const action = $("#push-action");
+  const activeStatus = $("#delegate-active-status");
+  const activeName = $("#delegate-active-name");
   panel.classList.remove("hidden");
+  activeStatus.classList.add("hidden");
   state.textContent = "Comprobando…";
   message.textContent = "Comprobando si este móvil ya tiene las notificaciones activadas.";
   const sdk = await Promise.race([
@@ -420,6 +423,12 @@ async function configurePushPanel() {
   existingPushExternalId = sdk.User?.externalId || null;
   const optedIn = Boolean(sdk.User?.PushSubscription?.optedIn && sdk.User?.PushSubscription?.id);
   if (existingPushExternalId) {
+    const delegateNames = { "ugt-toscano":"Toscano", "ugt-rumy":"Rumy", "ugt-neno":"Neno", "ugt-jose":"Jose", "ugt-bineta":"Bineta", "ugt-marcelo":"Marcelo", "ugt-juanma":"Juanma", "ugt-rafa":"Rafa" };
+    const delegateName = delegateNames[String(existingPushExternalId).toLowerCase()];
+    if (delegateName) {
+      activeName.textContent = "Delegado identificado: " + delegateName;
+      activeStatus.classList.remove("hidden");
+    }
     identity.classList.add("hidden");
     action.classList.remove("hidden");
     if (optedIn) {
@@ -494,6 +503,12 @@ $("#push-action").addEventListener("click", async () => {
     if (!sdk.User.PushSubscription.optedIn) throw new Error("El dispositivo aún no figura como suscrito. Comprueba los permisos del navegador.");
     existingPushExternalId = externalId;
     pendingPushExternalId = null;
+    const delegateNames = { "ugt-toscano":"Toscano", "ugt-rumy":"Rumy", "ugt-neno":"Neno", "ugt-jose":"Jose", "ugt-bineta":"Bineta", "ugt-marcelo":"Marcelo", "ugt-juanma":"Juanma", "ugt-rafa":"Rafa" };
+    const delegateName = delegateNames[String(externalId).toLowerCase()];
+    if (delegateName) {
+      $("#delegate-active-name").textContent = "Delegado identificado: " + delegateName;
+      $("#delegate-active-status").classList.remove("hidden");
+    }
     $("#push-identity").classList.add("hidden");
     $("#push-state").textContent = "Activadas";
     message.textContent = "Dispositivo activado correctamente. Recibirás los avisos que correspondan a tu función.";
