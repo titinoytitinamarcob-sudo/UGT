@@ -494,7 +494,12 @@ body.intro-video-revealed .shell{opacity:1;visibility:visible;transform:translat
 
 /* Bandeja común de consultas */
 .inbox-page .shell{max-width:900px}
-.inbox-brand{min-height:112px}
+.inbox-brand{min-height:112px;position:relative;padding-bottom:38px}
+.delegate-header-status{position:absolute;right:4px;top:8px;display:flex;align-items:center;gap:8px;color:#666;font-size:13px;font-weight:700}
+.delegate-header-status .active-dot{width:10px;height:10px;border-radius:50%;background:#20a348;box-shadow:0 0 0 0 #20a34855;animation:delegatePulse 1.5s infinite}
+.delegate-header-name{position:absolute;right:4px;bottom:8px;font-size:16px;font-weight:800;font-style:italic;color:#222}
+@keyframes delegatePulse{0%{box-shadow:0 0 0 0 #20a34870;opacity:1}70%{box-shadow:0 0 0 7px #20a34800;opacity:.75}100%{box-shadow:0 0 0 0 #20a34800;opacity:1}}
+@media(max-width:520px){.inbox-brand{padding-top:28px;min-height:94px}.delegate-header-status{top:2px;font-size:11px}.delegate-header-name{font-size:14px;bottom:7px}}
 .inbox-card{margin:18px 0;padding:20px;background:#fff;border:1px solid #eee;border-radius:18px;box-shadow:0 12px 35px #3010180d}
 .inbox-card h2{margin:0;font-size:19px}
 .inbox-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
