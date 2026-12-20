@@ -491,14 +491,16 @@ async function configurePushPanel() {
   existingPushExternalId = sdk.User?.externalId || null;
   const optedIn = Boolean(sdk.User?.PushSubscription?.optedIn && sdk.User?.PushSubscription?.id);
   if (existingPushExternalId) {
+    // Un externalId existente identifica al delegado: nunca volver a pedir nombre ni código.
     identity.classList.add("hidden");
-    action.classList.remove("hidden");
+    action.classList.add("hidden");
     if (optedIn) {
       setPushActivated(existingPushExternalId);
     } else {
       state.textContent = "Pendientes";
-      message.textContent = "Este dispositivo conserva su identidad, pero las notificaciones están desactivadas. Puedes volver a autorizarlas.";
+      message.textContent = "Este dispositivo reconoce tu identidad, pero las notificaciones están desactivadas. Puedes volver a autorizarlas sin introducir de nuevo tu nombre ni tu código.";
       action.textContent = "Reactivar notificaciones";
+      action.classList.remove("hidden");
     }
   } else {
     state.textContent = "Sin vincular";
