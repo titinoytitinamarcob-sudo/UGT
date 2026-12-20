@@ -187,7 +187,7 @@ export default {
 
       const title = "UGT · Nueva consulta";
       const attachmentNote = files.length ? ` · ${files.length} archivo(s) adjunto(s)` : "";
-      const primaryContent = `${category}: ${question || "Mensaje de audio"}${attachmentNote}`.slice(0, 1900);
+      const primaryContent = `Dirigido a: ${delegateNames[recipient]}\n${category}: ${question || "Mensaje de audio"}${attachmentNote}`.slice(0, 1900);
       const coordinationContent = `Destinatario original: ${delegateNames[recipient]}\n${category}: ${question || "Mensaje de audio"}${attachmentNote}`.slice(0, 1900);
       const detailUrl = `https://ugt-consultas-pruebas-git-pwa-consultas-ugt-pruebs.vercel.app/recibidas.html?id=${encodeURIComponent(id)}`;
       // Resolver primero los external_id a suscripciones Push activas.
