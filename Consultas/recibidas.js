@@ -397,6 +397,14 @@ window.OneSignalDeferred.push(async OneSignalSDK => {
 
 let existingPushExternalId = null;
 let pendingPushExternalId = null;
+const delegateDisplayNames = { "ugt-toscano":"Toscano", "ugt-rumy":"Rumy", "ugt-neno":"Neno", "ugt-jose":"Jose", "ugt-bineta":"Bineta", "ugt-marcelo":"Marcelo", "ugt-juanma":"Juanma", "ugt-rafa":"Rafa" };
+function showDelegateHeader(externalId) {
+  const name = delegateDisplayNames[String(externalId || "").toLowerCase()];
+  if (!name) return;
+  $("#delegate-header-name").textContent = name;
+  $("#delegate-header-name").classList.remove("hidden");
+  $("#delegate-header-status").classList.remove("hidden");
+}
 async function configurePushPanel() {
   const panel = $("#push-setup");
   const state = $("#push-state");
@@ -421,14 +429,10 @@ async function configurePushPanel() {
     return;
   }
   existingPushExternalId = sdk.User?.externalId || null;
+  showDelegateHeader(existingPushExternalId);
   const optedIn = Boolean(sdk.User?.PushSubscription?.optedIn && sdk.User?.PushSubscription?.id);
   if (existingPushExternalId) {
-    const delegateNames = { "ugt-toscano":"Toscano", "ugt-rumy":"Rumy", "ugt-neno":"Neno", "ugt-jose":"Jose", "ugt-bineta":"Bineta", "ugt-marcelo":"Marcelo", "ugt-juanma":"Juanma", "ugt-rafa":"Rafa" };
-    const delegateName = delegateNames[String(existingPushExternalId).toLowerCase()];
-    if (delegateName) {
-      activeName.textContent = "Delegado identificado: " + delegateName;
-      activeStatus.classList.remove("hidden");
-    }
+    showDelegateHeader(existingPushExternalId);
     identity.classList.add("hidden");
     action.classList.remove("hidden");
     if (optedIn) {
@@ -503,12 +507,7 @@ $("#push-action").addEventListener("click", async () => {
     if (!sdk.User.PushSubscription.optedIn) throw new Error("El dispositivo aún no figura como suscrito. Comprueba los permisos del navegador.");
     existingPushExternalId = externalId;
     pendingPushExternalId = null;
-    const delegateNames = { "ugt-toscano":"Toscano", "ugt-rumy":"Rumy", "ugt-neno":"Neno", "ugt-jose":"Jose", "ugt-bineta":"Bineta", "ugt-marcelo":"Marcelo", "ugt-juanma":"Juanma", "ugt-rafa":"Rafa" };
-    const delegateName = delegateNames[String(externalId).toLowerCase()];
-    if (delegateName) {
-      $("#delegate-active-name").textContent = "Delegado identificado: " + delegateName;
-      $("#delegate-active-status").classList.remove("hidden");
-    }
+    showDelegateHeader(externalId);
     $("#push-identity").classList.add("hidden");
     $("#push-state").textContent = "Activadas";
     message.textContent = "Dispositivo activado correctamente. Recibirás los avisos que correspondan a tu función.";
