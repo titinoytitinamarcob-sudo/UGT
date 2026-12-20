@@ -194,7 +194,7 @@ export default {
 
       const title = "UGT · Nueva consulta";
       const attachmentNote = files.length ? ` · ${files.length} archivo(s) adjunto(s)` : "";
-      const primaryContent = `${category}: ${question || "Mensaje de audio"}${attachmentNote}`.slice(0, 1900);
+      const primaryContent = `Dirigido a: ${delegateNames[recipient]}\n${category}: ${question || "Mensaje de audio"}${attachmentNote}`.slice(0, 1900);
       const coordinationContent = `Destinatario original: ${delegateNames[recipient]}\n${category}: ${question || "Mensaje de audio"}${attachmentNote}`.slice(0, 1900);
       // Mantener el origen estable donde está instalada la PWA del equipo.
       // No usar la URL temporal de esta vista previa: el aviso debe abrir la app ya instalada.
