@@ -195,7 +195,7 @@ function renderCard(item, selected = false, showRecipient = true) {
   }).join("") : "";
   return `<article class="consultation-item ${selected ? "is-selected" : ""}">
     <div class="consultation-meta"><strong>${escapeText(item.category || "Consulta")}</strong><time>${escapeText(formatDate(item.created_at))}</time></div>
-    ${showRecipient ? `<p class="consultation-recipient">Dirigida originalmente a: <span class="recipient-name">${escapeText(item.recipient)}</span></p>` : ""}
+    ${showRecipient ? `<p class="consultation-recipient">Dirigido a: <span class="recipient-name">${escapeText(item.recipient)}</span></p>` : ""}
     <p class="consultation-question">${escapeText(item.question || "Consulta enviada mediante mensaje de audio.")}</p>
     ${attachmentMarkup ? `<div class="consultation-attachments"><strong>Archivos adjuntos (${item.attachments.length})</strong><ul>${attachmentMarkup}</ul></div>` : ""}
     <div class="consultation-actions">
@@ -233,7 +233,7 @@ async function showRequested(id) {
   try {
     const data = await api("/get?id=" + encodeURIComponent(id));
     $("#detail").classList.remove("hidden");
-    $("#detail").innerHTML = `<div class="inbox-heading"><h2>Consulta abierta desde la notificación</h2><a href="recibidas.html">Ver bandeja</a></div>${renderCard(data.consultation, true, false)}`;
+    $("#detail").innerHTML = `<div class="inbox-heading"><h2>Consulta abierta desde la notificación</h2><a href="recibidas.html">Ver bandeja</a></div>${renderCard(data.consultation, true, true)}`;
   } catch (error) {
     $("#detail").classList.remove("hidden");
     $("#detail").textContent = error.message;
